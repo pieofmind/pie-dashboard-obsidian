@@ -11,8 +11,7 @@ export function renderRefLinesField(container: HTMLElement, f: WidgetField, ctx:
   const { cfg } = ctx;
   container.createDiv({ cls: "pd-config-section-label", text: f.label });
   container.createDiv({ cls: "pd-config-hint", text: "Tính trên Chỉ số đầu, theo dữ liệu đang lọc. Mục tiêu để trống giá trị thì lấy ngưỡng Tốt của Chỉ số." });
-  const host = container.createDiv({ cls: "pd-pairitems" });
-  host.style.setProperty("--pd-pa-cols", "4");
+  const host = container.createDiv({ cls: "pd-pairitems pd-pa-cols-4" });
   const read = (): RefLineCfg[] => parseRefLines(cfg[f.key]);
   const write = (rows: RefLineCfg[]) => {
     cfg[f.key] = rows;

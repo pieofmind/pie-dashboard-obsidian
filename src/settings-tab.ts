@@ -145,7 +145,7 @@ export class PieSettingTab extends PluginSettingTab {
       const head = cd.createDiv({ cls: "pds-cn" });
       badge(head, typeLabel, "var(--pd-accent, var(--interactive-accent))");
       const tx = head.createDiv({ cls: "pds-grow" });
-      tx.createEl("h4", { text: c.label });
+      tx.createDiv({ cls: "pds-h4", text: c.label, attr: { role: "heading", "aria-level": "4" } });
       const hp = tx.createEl("p");
       const health = healthOf(this.plugin.history.get(c.id));
       chip(hp, health.status === "ok" ? "Đang chạy" : health.status === "error" ? "Lỗi" : "Chưa chạy", health.status === "ok" ? "ok" : health.status === "error" ? "err" : "");
@@ -190,7 +190,7 @@ export class PieSettingTab extends PluginSettingTab {
 
   private renderTypeChooser(container: HTMLElement): void {
     const wrap = container.createDiv("pd-settings-form");
-    wrap.createEl("h4", { text: "Chọn loại kết nối" });
+    wrap.createDiv({ cls: "pds-h4", text: "Chọn loại kết nối", attr: { role: "heading", "aria-level": "4" } });
     addableConnectionTypes(CONNECTION_TYPES).forEach((ct) => {
       new Setting(wrap).setName(ct.label).addButton((b) =>
         b.setButtonText("Chọn").onClick(() => this.openAddForm(ct))
@@ -292,8 +292,10 @@ export class PieSettingTab extends PluginSettingTab {
       return;
     }
     const wrap = container.createDiv("pd-settings-form");
-    wrap.createEl("h4", {
+    wrap.createDiv({
+      cls: "pds-h4",
       text: f.editingId ? `Sửa kết nối — ${f.ct.label}` : `Thêm kết nối — ${f.ct.label}`,
+      attr: { role: "heading", "aria-level": "4" },
     });
 
     new Setting(wrap).setName("Label").addText((t) =>

@@ -30,8 +30,8 @@ export class SetupWizardModal extends PdModal {
     this.modalEl.addClass("pd-wz");
     // Không có dashboard đang mở thì PdModal không chép được token → nền SVG lấy màu theme Obsidian.
     const cs = getComputedStyle(this.modalEl);
-    if (!cs.getPropertyValue("--pd-accent").trim()) this.modalEl.style.setProperty("--pd-accent", "var(--interactive-accent)");
-    if (!cs.getPropertyValue("--pd-main-bg").trim()) this.modalEl.style.setProperty("--pd-main-bg", "var(--background-primary)");
+    if (!cs.getPropertyValue("--pd-accent").trim()) this.modalEl.addClass("pd-wz-fallback-accent");
+    if (!cs.getPropertyValue("--pd-main-bg").trim()) this.modalEl.addClass("pd-wz-fallback-bg");
     this.render();
   }
 

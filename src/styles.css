@@ -3626,9 +3626,9 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 .pds-cd.is-pick:hover { transform: translateY(-2px); }
 .pds-cd.is-pick:focus-visible { outline: 2px solid var(--pds-ac); outline-offset: 2px; }
 .pds-cd.is-on { box-shadow: 0 0 0 2px var(--pds-ac), 0 10px 30px color-mix(in srgb, var(--pds-ac) 18%, transparent); }
-.pds .pds-cd h4 { margin: 0; padding-left: 0; text-indent: 0; font-size: var(--font-ui-medium); font-weight: 600; }
+.pds .pds-cd :is(h4, .pds-h4) { margin: 0; padding-left: 0; text-indent: 0; font-size: var(--font-ui-medium); font-weight: 600; }
 .pds-cd p { margin: 4px 0 0; color: var(--text-muted); font-size: var(--font-ui-small); line-height: 1.5; }
-.pds-cd.has-tr h4, .pds-cd.has-tr > p { padding-right: 46px; }
+.pds-cd.has-tr :is(h4, .pds-h4), .pds-cd.has-tr > p { padding-right: 46px; }
 .pds-tr { position: absolute; top: 14px; right: 14px; }
 .pds-note { margin-top: 14px; }
 
@@ -3749,7 +3749,7 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 .pds-backup { display: flex; align-items: center; gap: 12px; }
 .pds-bar { position: sticky; bottom: 16px; z-index: 4; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: 0 12px 40px rgba(0,0,0,.35); font-size: var(--font-ui-small); }
 .pds .pd-settings-form { margin-top: 16px; padding: 16px 16px 4px; border-radius: 14px; border: 1px solid var(--background-modifier-border); background: var(--pds-surf); }
-.pds .pd-settings-form h4 { margin: 0 0 8px; padding-left: 0; font-size: var(--font-ui-medium); }
+.pds .pd-settings-form :is(h4, .pds-h4) { margin: 0 0 8px; padding-left: 0; font-size: var(--font-ui-medium); }
 .pds .pd-settings-form .setting-item:first-of-type { border-top: 0; }
 
 /* Note hôm nay: xem bản render, tick việc, sửa tại chỗ */
@@ -5013,7 +5013,7 @@ button.pd-too-large-btn { flex: none; }
 .pd-ldh-list { margin: 0 0 var(--pd-s2); padding-left: var(--pd-s5); }
 .pd-ldh-code { margin: 0; padding: var(--pd-s2); border-radius: var(--pd-radius-sm); background: var(--pd-block-bg); font-size: var(--pd-fs-sub); overflow-x: auto; }
 
-/* #79 — nguồn API JSON (màn 20 prototype). Form ở Settings (.pds không khai --pd-s*/--pd-bad → kèm biến Obsidian dự phòng). */
+/* #79 — nguồn API JSON (màn 20 prototype). Form ở Settings (.pds không khai biến --pd-s* và --pd-bad → kèm biến Obsidian dự phòng). */
 .pds input.pd-aj-bad { border-color: var(--pd-bad, var(--text-error)); }
 .pds input.pd-aj-mono { font-family: var(--font-monospace); font-size: var(--pd-fs-row, var(--font-ui-smaller)); }
 .pds .pd-aj-ok { color: var(--pd-ok, var(--color-green)); }
@@ -5068,3 +5068,14 @@ button.pd-too-large-btn { flex: none; }
 .pd-zoom-sel.is-active { display: block; }
 .pd-mdl .pd-mdl-etw.pd-mdl-etw-gap { margin-top: 14px; }
 .pd-mdl .pd-mdp-note.pd-mdp-note-flush { margin: 0; }
+
+/* Tiêu đề trong tab Settings: div role=heading (bot duyệt Obsidian cấm tạo h1–h6 tay trong PluginSettingTab).
+   Chép kiểu h4 của Obsidian trong khung settings (h4 gốc + .vertical-tab-content h4); cỡ chữ, lề do luật .pds-cd / .pd-settings-form ở trên. */
+.pds .pds-h4 {
+  font-variant: var(--h4-variant); letter-spacing: var(--h4-letter-spacing); line-height: var(--h4-line-height);
+  font-style: var(--h4-style); font-family: var(--h4-font);
+  color: var(--setting-group-heading-color); font-weight: var(--setting-group-heading-weight);
+  padding: 0 var(--size-4-4);
+}
+/* Bảng Ghép cặp 4 cột cố định (đường tham chiếu). */
+.pd-pairitems.pd-pa-cols-4 { --pd-pa-cols: 4; }

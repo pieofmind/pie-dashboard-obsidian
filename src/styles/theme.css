@@ -378,3 +378,8 @@ body.theme-dark :is(.pd-root, .pd-scope)[data-mode="light"] {
 .pd-root[data-font="mono"] {
   --font-interface: var(--font-monospace);
 }
+
+/* Wizard mở khi không có dashboard → không có token chép sang modal; dự phòng màu theme Obsidian.
+   Class chỉ gắn khi token đang rỗng; token chép inline (copyThemeSurface) vẫn thắng. */
+.modal.pd-wz.pd-wz-fallback-accent { --pd-accent: var(--interactive-accent); }
+.modal.pd-wz.pd-wz-fallback-bg { --pd-main-bg: var(--background-primary); }

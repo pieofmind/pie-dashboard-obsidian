@@ -92,10 +92,10 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
     panel.style.left = `${Math.max(ICONPICK_PAD, Math.min(rect.left, window.innerWidth - ICONPICK_PANEL_W - ICONPICK_PAD))}px`;
     if (openUp) {
       panel.style.bottom = `${window.innerHeight - rect.top + ICONPICK_GAP}px`;
-      panel.style.top = "";
+      panel.style.removeProperty("top");
     } else {
       panel.style.top = `${rect.bottom + ICONPICK_GAP}px`;
-      panel.style.bottom = "";
+      panel.style.removeProperty("bottom");
     }
   };
 
