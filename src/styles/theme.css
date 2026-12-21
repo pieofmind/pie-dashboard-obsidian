@@ -1,0 +1,380 @@
+/* ============================================================================
+   pie-dashboard — THEME LAYER (S28b: tách khỏi component để dễ đọc từng theme).
+   Nội dung: token thiết kế + palette theo THEME × MODE + modifier (glass/density/font).
+   Build ghép: gridstack.min.css + theme.css + styles.css (đúng thứ tự này).
+
+   MODE chỉ có 2 nhánh CSS: dark | light. "Theo theme" (auto) KHÔNG có CSS riêng —
+   view.ts resolveThemeMode() quy nó về dark|light NGAY lúc render (theo body.theme-dark
+   của Obsidian, cập nhật live qua workspace 'css-change'). Nên đọc file này như 2 nhánh.
+
+   Bố cục:
+     1. TOKEN GỐC (mặc định = dark)                         .pd-root/.pd-scope
+     2. PALETTE THEME × DARK
+     3. LỚP ĐỀN BÙ  — CHỈ chạy khi mode dashboard NGƯỢC mode Obsidian
+                       (vd chọn Sáng cứng trong khi Obsidian đang Tối). "Theo theme"
+                       KHÔNG kích hoạt khối này (mode luôn khớp Obsidian).
+     4. PALETTE LIGHT (base) + PALETTE THEME × LIGHT
+     5. MODIFIER: glass / density / font
+   ============================================================================ */
+/* pie-dashboard — style bám THEME Obsidian (flexible), accent brand là lớp phủ.
+   Nền/chữ/viền dùng biến Obsidian → tự hợp mọi theme (light/dark/Pie Cool).
+   gridstack CSS được ghép sẵn phía trên khi build. */
+
+/* ══════════ 1. TOKEN GỐC (mặc định = dark) — .pd-root (dashboard) + .pd-scope (modal ngoài) ══════════ */
+:is(.pd-root, .pd-scope) {
+  /* accent brand (lớp phủ) — có thể đổi về var(--interactive-accent) nếu muốn thuần theme */
+  --pd-accent: #2f6db0;
+  /* Vai trò màu mặc định (ADR-0011) cho Theme "Tuỳ chỉnh" cũ không có bộ Vai trò; Theme theo Vai trò ghi đè inline (themes.ts). */
+  --pd-ok: var(--color-green, #4b915f);
+  --pd-warn: #e0a82e;
+  --pd-bad: var(--color-red, #c05656);
+  --pd-over: #6e5a9e;
+  --pd-c1: var(--pd-accent);
+  --pd-c2: #4b8fd6;
+  --pd-c3: #2f9c9c;
+  --pd-c4: #d08a5b;
+  --pd-c5: var(--text-faint);
+  --pd-t1: var(--pd-accent);
+  --pd-t2: color-mix(in oklab, var(--pd-accent) 72%, var(--pd-card-bg));
+  --pd-t3: color-mix(in oklab, var(--pd-accent) 50%, var(--pd-card-bg));
+  --pd-t4: color-mix(in oklab, var(--pd-accent) 32%, var(--pd-card-bg));
+  --pd-t5: color-mix(in oklab, var(--pd-accent) 16%, var(--pd-card-bg));
+  --pd-chart: #c9557d;
+  --pd-hair: var(--pd-card-border);
+  --pd-card-2: color-mix(in srgb, var(--pd-card-bg) 78%, #fff 4%);
+  --pd-faint: var(--text-faint);
+  /* Mực chữ chung cho mọi widget/popover (trước chỉ khai trong .pdw-lp → ngoài đó rỗng, color-mix hỏng). */
+  --pd-text: var(--text-normal);
+  --pd-muted: var(--text-muted);
+
+  --pd-radius: 14px;
+  --pd-radius-sm: 9px;
+  /* Bo cho ô điều khiển (ô tìm, nút, bộ chọn), chip/nhãn và thanh tiến độ; mức Bo góc đặt lại cả 3. */
+  --pd-radius-ctl: var(--pd-radius-sm);
+  --pd-radius-chip: 5px;
+  --pd-radius-bar: 3px;
+  /* Đơn vị bo cho chi tiết nhỏ trong widget: calc(N * var(--pd-ru)). Mềm = 1px, Sắc = 0.5px, Tròn = 1.5px. */
+  --pd-ru: calc(var(--pd-radius-sm) / 8);
+  --pd-card-bg: var(--background-secondary);
+  --pd-main-bg: var(--background-primary);
+  /* Nền gốc để kiểu Glass pha accent lên. Mặc định tối; [data-mode="light"] đặt lại thành trắng. */
+  --pd-glass-base: #19191d;
+  --pd-card-border: var(--background-modifier-border);
+  --pd-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  /* Thang lớp nổi (--pd-overlay-bg / --pd-block-bg / --pd-block-bg-2): xem module THANG LỚP NỔI sau khối [data-mode="light"]. */
+
+  /* === DESIGN SYSTEM (AD-8) — docs/design-system.md. Widget CHỈ dùng token, cấm px thô. === */
+  /* Spacing scale 4px */
+  --pd-s1: 4px;  --pd-s2: 8px;  --pd-s3: 12px;  --pd-s4: 16px;  --pd-s5: 24px;  --pd-s6: 32px;
+  --pd-s0_5: 2px;  --pd-s1_5: 6px;  --pd-s2_5: 10px;  --pd-s3_5: 14px;
+  /* Alias ngữ nghĩa */
+  --pd-pad-card: var(--pd-s4);
+  --pd-pad-tight: var(--pd-s3);
+  --pd-gap: var(--pd-s2);        /* khe lưới (grid margin) */
+  --pd-gap-row: var(--pd-s3);    /* khe giữa hàng trong widget */
+  --pd-gap-inline: var(--pd-s2); /* icon↔chữ, chip↔chip */
+  --pd-sec-gap: var(--pd-s3);    /* section title → nội dung */
+  /* Type scale */
+  --pd-fs-micro: 9px;  --pd-fs-label: 10px;  --pd-fs-sub: 11px;
+  --pd-fs-body: 13px;  --pd-fs-title: 14px;  --pd-fs-lg: 18px;  --pd-fs-metric: 28px;
+  --pd-fs-row: 12px;   /* body dày đặc: hàng bảng/list */
+  --pd-fs-card-title: 13.5px; /* tiêu đề card = .wc-t của card() prototype */
+  --pd-fs-item: 12.5px;       /* tên mục trong card (todo, thẻ board/gallery) */
+
+}
+
+/* S21.1b — LAYOUT của gốc dashboard, KHÔNG được chảy sang .pd-scope. Scope chỉ mang token; nếu
+   nó mang cả thuộc tính thật thì `padding: 0` + `background` này đổ thẳng lên `.modal`, modal mất
+   sạch padding và ăn nền dashboard (Nguyên bắt được 2026-07-24). */
+.pd-root {
+  display: flex;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--pd-main-bg);
+}
+
+/* Modal của plugin PHẢI cuộn được khi nội dung dài hơn màn hình. Data Manager 18 entity + danh
+   sách View cao 3384px trong khi modal giới hạn ~982px, mà `.modal-content` để `overflow: visible`
+   nên phần dưới (mục "Saved Views") tràn khỏi màn hình, không cuộn tới được (Nguyên bắt 2026-07-24).
+   `min-height: 0` để flex-item co lại được — không có nó thì overflow không kích hoạt. Đây là
+   thuộc tính của chrome modal (đặt trên .modal-content, không phải .pd-scope) nên không vi phạm
+   luật "scope chỉ mang token". */
+.pd-scope .modal-content {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ══════════ 2. PALETTE THEME × DARK — mỗi theme đổi accent/nền/viền khi ở chế độ tối ══════════ */
+:is(.pd-root, .pd-scope)[data-theme="cozy"][data-mode="dark"] {
+  --pd-main-bg: #151412;
+  --pd-card-bg: #211e1a;
+  --pd-card-border: rgba(208, 138, 91, 0.22);
+}
+:is(.pd-root, .pd-scope)[data-theme="cozy"][data-mode="dark"] { color-scheme: dark; }
+:is(.pd-root, .pd-scope)[data-theme="academia"][data-mode="dark"] {
+  --pd-main-bg: #0e1210;
+  --pd-card-bg: #16211b;
+  --pd-card-border: rgba(113, 150, 123, 0.24);
+  --pd-radius: 6px;
+  --pd-radius-sm: 4px;
+}
+:is(.pd-root, .pd-scope)[data-theme="academia"][data-mode="dark"] { color-scheme: dark; }
+:is(.pd-root, .pd-scope)[data-theme="soft-pink"][data-mode="dark"] {
+  --pd-main-bg: #181316;
+  --pd-card-bg: #24191f;
+  --pd-card-border: rgba(215, 124, 149, 0.26);
+  --pd-accent: #d77c95;
+}
+:is(.pd-root, .pd-scope)[data-theme="soft-pink"][data-mode="dark"] { color-scheme: dark; }
+:is(.pd-root, .pd-scope)[data-theme="operations"][data-mode="dark"] {
+  /* E5d — token bê thẳng từ file gốc (docs/design-handoff/Pie Dashboard - Student Life OS.html, dòng 27-59). */
+  --pd-accent: #4f9f78;
+  --pd-main-bg: #0f1211;
+  --pd-card-bg: #181b19;
+  --pd-card-2: #1e221f;
+  --pd-card-border: rgba(255, 255, 255, 0.09);
+  --pd-hair: rgba(255, 255, 255, 0.07);
+  --pd-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --pd-radius: 10px;
+  --pd-radius-sm: 7px;
+}
+:is(.pd-root, .pd-scope)[data-theme="operations"][data-mode="dark"] { color-scheme: dark; }
+/* "Obsidian Theme" (spec #1) — bề mặt trỏ THẲNG token Obsidian, KHÔNG hex, nên bám live theme
+   Obsidian đang dùng. Dark & light map giống nhau vì chính token Obsidian tự đổi theo Obsidian.
+   accent bám --interactive-accent qua inline (preset), không cần khai ở đây. color-scheme không
+   ép (để auto khớp Obsidian). */
+:is(.pd-root, .pd-scope)[data-theme="obsidian"][data-mode="dark"] {
+  --pd-main-bg: var(--background-primary);
+  --pd-card-bg: var(--background-secondary);
+  --pd-card-2: var(--background-secondary-alt);
+  --pd-card-border: var(--background-modifier-border);
+  --pd-hair: var(--background-modifier-border);
+}
+:is(.pd-root, .pd-scope)[data-theme="obsidian"][data-mode="light"] {
+  --pd-main-bg: var(--background-primary);
+  --pd-card-bg: var(--background-secondary);
+  --pd-card-2: var(--background-secondary-alt);
+  --pd-card-border: var(--background-modifier-border);
+  --pd-hair: var(--background-modifier-border);
+}
+/* ══════════ 3. LỚP ĐỀN BÙ — CHỈ chạy khi mode dashboard NGƯỢC mode Obsidian ══════════
+   (vd user chọn "Sáng" cứng trong khi Obsidian đang Tối). "Theo theme" (auto) KHÔNG kích hoạt
+   khối này vì mode luôn khớp Obsidian. Đây là 2 khối ~95 token trông "trùng lặp" nhưng KHÔNG phải. */
+/* S12.2 - Bu token khi che do dashboard LECH voi theme Obsidian.
+   styles.css dung token Obsidian o ~276 cho, nen dashboard toi + Obsidian sang se lan mau
+   (card trang chu den tren nen den). Khong the sua 276 cho -> khai lai token trong pham vi
+   .pd-root. Bu ca BANG GOC (--color-base-*) lan token DAN XUAT: Obsidian tinh dan xuat tai
+   <body> roi ke thua xuong dang gia tri da tinh, nen chi bu bang goc thi khong toi.
+   Chi can thiep khi LECH; khop thi giu nguyen theme ca nhan cua nguoi dung. */
+body.theme-light :is(.pd-root, .pd-scope)[data-mode="dark"] {
+  /* Bảng GỐC của Obsidian (theme-dark). ~95 token còn lại đều dẫn xuất từ đây. */
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+  --color-base-00: #1e1e1e;
+  --color-base-05: #212121;
+  --color-base-10: #242424;
+  --color-base-20: #262626;
+  --color-base-25: #2a2a2a;
+  --color-base-30: #363636;
+  --color-base-35: #3f3f3f;
+  --color-base-40: #555555;
+  --color-base-50: #666666;
+  --color-base-60: #999999;
+  --color-base-70: #b3b3b3;
+  --color-base-100: #dadada;
+  /* Token DẪN XUẤT: Obsidian tính chúng TẠI <body> rồi kế thừa xuống dạng giá trị đã tính, nên
+     chỉ bù bảng gốc là KHÔNG tới (nút/ô nhập vẫn giữ màu cũ). Khai lại đúng công thức của
+     Obsidian tại đây để chúng được tính LẠI theo bảng gốc phía trên. */
+  --background-primary: var(--color-base-00);
+  --background-primary-alt: var(--color-base-10);
+  --background-secondary: var(--color-base-20);
+  --background-secondary-alt: var(--color-base-25);
+  --background-modifier-hover: rgba(var(--mono-rgb-100), 0.067);
+  --background-modifier-border: var(--color-base-30);
+  --background-modifier-border-hover: var(--color-base-35);
+  --background-modifier-border-focus: var(--color-base-40);
+  --background-modifier-form-field: var(--color-base-00);
+  --text-normal: var(--color-base-100);
+  --text-muted: var(--color-base-70);
+  --text-faint: var(--color-base-50);
+  --interactive-normal: var(--color-base-00);
+  --interactive-hover: var(--color-base-10);
+  --divider-color: var(--color-base-30);
+  --canvas-dot-pattern: var(--color-base-30);
+  --modal-border-color: var(--color-base-40);
+  --prompt-border-color: var(--color-base-40);
+  --indentation-guide-color: rgba(var(--mono-rgb-100), 0.12);
+  --scrollbar-bg: rgba(var(--mono-rgb-100), 0.05);
+  --scrollbar-thumb-bg: rgba(var(--mono-rgb-100), 0.1);
+  --scrollbar-active-thumb-bg: rgba(var(--mono-rgb-100), 0.2);
+  --workspace-background-translucent: rgba(var(--mono-rgb-0), 0.6);
+  /* Chu va nen phai dat LAI tai day: phan lon phan tu khong tu khai `color` ma ke thua gia tri
+     DA TINH tu <body>. Bu bien khong thoi thi chu van giu mau cua theme Obsidian. */
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+
+  color-scheme: dark;
+}
+body.theme-dark :is(.pd-root, .pd-scope)[data-mode="light"] {
+  /* Bảng GỐC của Obsidian (theme-light). ~95 token còn lại đều dẫn xuất từ đây. */
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+  --color-base-00: #ffffff;
+  --color-base-05: #fcfcfc;
+  --color-base-10: #fafafa;
+  --color-base-20: #f6f6f6;
+  --color-base-25: #e3e3e3;
+  --color-base-30: #e0e0e0;
+  --color-base-35: #d4d4d4;
+  --color-base-40: #bdbdbd;
+  --color-base-50: #ababab;
+  --color-base-60: #707070;
+  --color-base-70: #5c5c5c;
+  --color-base-100: #222222;
+  /* Token DẪN XUẤT: Obsidian tính chúng TẠI <body> rồi kế thừa xuống dạng giá trị đã tính, nên
+     chỉ bù bảng gốc là KHÔNG tới (nút/ô nhập vẫn giữ màu cũ). Khai lại đúng công thức của
+     Obsidian tại đây để chúng được tính LẠI theo bảng gốc phía trên. */
+  --background-primary: var(--color-base-00);
+  --background-primary-alt: var(--color-base-10);
+  --background-secondary: var(--color-base-20);
+  --background-secondary-alt: var(--color-base-25);
+  --background-modifier-hover: rgba(var(--mono-rgb-100), 0.067);
+  --background-modifier-border: var(--color-base-30);
+  --background-modifier-border-hover: var(--color-base-35);
+  --background-modifier-border-focus: var(--color-base-40);
+  --background-modifier-form-field: var(--color-base-00);
+  --text-normal: var(--color-base-100);
+  --text-muted: var(--color-base-70);
+  --text-faint: var(--color-base-50);
+  --interactive-normal: var(--color-base-00);
+  --interactive-hover: var(--color-base-10);
+  --divider-color: var(--color-base-30);
+  --canvas-dot-pattern: var(--color-base-30);
+  --modal-border-color: var(--color-base-40);
+  --prompt-border-color: var(--color-base-40);
+  --indentation-guide-color: rgba(var(--mono-rgb-100), 0.12);
+  --scrollbar-bg: rgba(var(--mono-rgb-100), 0.05);
+  --scrollbar-thumb-bg: rgba(var(--mono-rgb-100), 0.1);
+  --scrollbar-active-thumb-bg: rgba(var(--mono-rgb-100), 0.2);
+  --workspace-background-translucent: rgba(var(--mono-rgb-0), 0.6);
+  /* Chu va nen phai dat LAI tai day: phan lon phan tu khong tu khai `color` ma ke thua gia tri
+     DA TINH tu <body>. Bu bien khong thoi thi chu van giu mau cua theme Obsidian. */
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+
+  color-scheme: light;
+}
+
+/* ══════════ 4. PALETTE LIGHT — base sáng + từng theme × light ══════════ */
+/* ── S12.1 — bảng màu SÁNG. Mỗi theme giữ nguyên accent (bản sắc), chỉ đổi nền/viền.
+   Trước đây theme chỉ có một chế độ nên Operations dark không dùng được ban ngày. ── */
+/* Giá trị TUYỆT ĐỐI, không trỏ vào var(--background-*): khối bù ở trên đã đặt
+   --background-* = var(--pd-*), trỏ ngược lại sẽ thành vòng lặp và biến rỗng sạch. */
+:is(.pd-root, .pd-scope)[data-mode="light"] {
+  --pd-main-bg: #f7f8fa;
+  --pd-card-bg: #ffffff;
+  --pd-card-2: #f2f4f7;
+  --pd-card-border: rgba(16, 24, 40, 0.12);
+  --pd-hair: rgba(16, 24, 40, 0.08);
+  --pd-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --pd-glass-base: #ffffff;
+}
+:is(.pd-root, .pd-scope)[data-mode="light"] { color-scheme: light; }
+
+/* ═══ THANG LỚP NỔI — MODULE CHUNG cho MỌI màn cài đặt ═══
+   Popover (Giao diện, Thêm widget…), hộp (Cài đặt widget, Quản lý dữ liệu, Kết nối nguồn…) và màn Cài đặt plugin (.pds)
+   cùng ba tầng: cửa sổ --pd-overlay-bg → khối --pd-block-bg → ô điều khiển --pd-block-bg-2. Gate verify:overlay-surface.
+   Đầu vào: --pd-main-bg, --pd-card-bg, --pd-text, --pd-accent — dashboard lấy từ theme của nó, .pds lấy từ theme Obsidian
+   (settings-tab: .pds khai đầu vào). Tối: Nền pha Nhấn 5/10/16%. Sáng: trung tính, Nhấn chỉ ở nút chọn/viền focus. */
+/* Đầu vào của màn Cài đặt plugin: theo theme Obsidian (Mặt thẻ = --background-primary, Nền = --background-secondary). */
+.pds {
+  --pd-accent: var(--interactive-accent);
+  --pd-card-bg: var(--background-primary);
+  --pd-main-bg: var(--background-secondary);
+  --pd-text: var(--text-normal);
+}
+:is(.pd-root, .pd-scope, .pds) {
+  --pd-overlay-bg: color-mix(in srgb, var(--pd-accent) 5%, var(--pd-main-bg));
+  --pd-block-bg: color-mix(in srgb, var(--pd-accent) 10%, var(--pd-main-bg));
+  --pd-block-bg-2: color-mix(in srgb, var(--pd-accent) 16%, var(--pd-main-bg));
+}
+:is(.pd-root, .pd-scope)[data-mode="light"], body.theme-light .pds {
+  --pd-overlay-bg: var(--pd-card-bg);
+  --pd-block-bg: var(--pd-main-bg);
+  --pd-block-bg-2: color-mix(in srgb, var(--pd-text) 6%, var(--pd-main-bg));
+}
+:is(.pd-root, .pd-scope)[data-theme="cozy"][data-mode="light"] {
+  --pd-main-bg: #faf6f1;
+  --pd-card-bg: #fffdfa;
+  --pd-card-border: rgba(208, 138, 91, 0.3);
+}
+:is(.pd-root, .pd-scope)[data-theme="academia"][data-mode="light"] {
+  --pd-main-bg: #f3f7f4;
+  --pd-card-bg: #ffffff;
+  --pd-card-border: rgba(83, 120, 93, 0.3);
+  --pd-radius: 6px;
+  --pd-radius-sm: 4px;
+}
+:is(.pd-root, .pd-scope)[data-theme="soft-pink"][data-mode="light"] {
+  --pd-main-bg: #fdf5f8;
+  --pd-card-bg: #ffffff;
+  --pd-card-border: rgba(196, 96, 122, 0.28);
+  --pd-accent: #d77c95;
+}
+:is(.pd-root, .pd-scope)[data-theme="operations"][data-mode="light"] {
+  --pd-main-bg: #f2f6f3;
+  --pd-card-bg: #ffffff;
+  --pd-card-2: #f7faf8;
+  --pd-card-border: rgba(31, 74, 54, 0.16);
+  --pd-hair: rgba(31, 74, 54, 0.1);
+  --pd-radius: 10px;
+  --pd-radius-sm: 7px;
+}
+
+/* ══════════ Màu TUỲ CHỈNH — accent + màu nền (--pd-surface) do người dùng chọn ══════════
+   Sáng/tối (data-mode) do applier suy từ độ chói màu nền. Card/viền tính từ nền + accent. */
+:is(.pd-root, .pd-scope)[data-theme="custom"] {
+  /* Chưa chọn màu nền (surface trống → applier gỡ biến inline) thì dùng nền tối này; customMode("") cũng là dark.
+     Thiếu dòng này mọi nền suy từ --pd-surface rỗng → trang và popover trong suốt (lỗi 2026-11-21). */
+  --pd-surface: #161a24;
+  --pd-main-bg: var(--pd-surface);
+  --pd-glass-base: var(--pd-surface);
+  --pd-card-border: color-mix(in srgb, var(--pd-accent) 22%, transparent);
+  --pd-hair: color-mix(in srgb, var(--pd-accent) 13%, transparent);
+}
+:is(.pd-root, .pd-scope)[data-theme="custom"][data-mode="dark"] {
+  --pd-card-bg: color-mix(in srgb, var(--pd-surface) 91%, #fff);
+  --pd-card-2: color-mix(in srgb, var(--pd-surface) 84%, #fff);
+  --pd-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+:is(.pd-root, .pd-scope)[data-theme="custom"][data-mode="light"] {
+  --pd-card-bg: color-mix(in srgb, var(--pd-surface) 35%, #fff);
+  --pd-card-2: color-mix(in srgb, var(--pd-surface) 60%, #fff);
+  color-scheme: light;
+}
+
+.pd-root[data-theme="operations"] .pd-main {
+  /* E5f: gutter đo trên MÉP CARD thấy được (content-rect) lệch đúng 11px = 25-14 ở mọi density → cân 25/25.
+     Kết luận cũ "gridstack thừa 11px phải" dựa trên khung item vô hình, không khớp mắt nhìn.
+     padding-top = 25 để gutter TRÊN (từ đáy cover xuống widget đầu) cân với trái/phải. */
+  padding: 25px 25px 30px 25px;
+}
+/* ══════════ 5. MODIFIER — glass / density / font (không phụ thuộc mode) ══════════ */
+/* Glass chỉ khác ở NỀN trong mờ. Trước đây block này còn nâng --pd-card-shadow lên
+   0 12px 30px, mà nó nằm sau [data-mode="light"] và cùng specificity nên đè luôn bóng
+   0 1px 2px của mọi theme — Soft pink (theme duy nhất đặt cardStyle:"glass") vì thế đổ
+   bóng nặng hẳn so với các theme còn lại (Nguyên 2026-07-23). Bóng dùng chung của mode. */
+:is(.pd-root, .pd-scope)[data-card-style="glass"] {
+  --pd-card-bg: color-mix(in srgb, var(--pd-accent) 12%, var(--pd-glass-base));
+}
+:is(.pd-root, .pd-scope)[data-density="compact"] {
+  --pd-gap: 6px;
+}
+.pd-root[data-font="serif"] {
+  --font-interface: Georgia, "Times New Roman", serif;
+}
+.pd-root[data-font="mono"] {
+  --font-interface: var(--font-monospace);
+}

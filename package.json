@@ -1,0 +1,32 @@
+{
+  "name": "pie-dashboard",
+  "version": "0.1.0",
+  "description": "Build drag-and-drop dashboards in Obsidian from pluggable widgets.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "obsidian",
+    "dashboard",
+    "widgets",
+    "gridstack"
+  ],
+  "author": "Pie of Mind",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "esbuild": "^0.20.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "latest",
+    "tslib": "^2.6.2",
+    "typescript": "^5.4.0",
+    "typescript-eslint": "^8.76.0"
+  },
+  "dependencies": {
+    "gridstack": "^11.3.0"
+  }
+}
