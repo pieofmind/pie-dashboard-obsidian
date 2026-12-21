@@ -270,8 +270,8 @@ function isCollectionViewType(v: unknown): v is CollectionViewType {
 // S21.5 — stringList() chuyển sang data/view-merge.ts (dùng chung với mergeViewFields(), panel Sửa
 // widget cần đúng công thức này để soi gương — import ở đầu file, không giữ bản riêng ở đây nữa.
 
-function objectMap(v: unknown): Record<string, any> | undefined {
-  if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, any>;
+function objectMap(v: unknown): JsonObj | undefined {
+  if (v && typeof v === "object" && !Array.isArray(v)) return v as JsonObj;
   if (typeof v !== "string" || !v.trim()) return undefined;
   try {
     const parsed: unknown = JSON.parse(v);
@@ -314,7 +314,7 @@ function buildLegacyView(c: JsonObj): CollectionViewConfig {
   return {
     view: isCollectionViewType(c.view) ? c.view : "list",
     visibleProps: stringList(c.visibleProps),
-    propTypes: objectMap(c.propTypes),
+    propTypes: objectMap(c.propTypes) as CollectionViewConfig["propTypes"],
     propLabels: labelMap(c.propLabels),
     titleProp: (c.titleProp || undefined) as string | undefined,
     statusProp: (c.statusProp || undefined) as string | undefined,
@@ -333,7 +333,7 @@ function buildLegacyQuery(c: JsonObj): CollectionQuery | undefined {
 
 /** Lấy {source, query, view} từ config phẳng — dùng chung bởi kpi/collection/chart-pack (S3). */
 export function resolveCollectionSpec(
-  cfg: any,
+  cfg: unknown,
   ctx: WidgetCtx,
   fallbackView: CollectionViewType = "list"
 ): { source: DataSourceDef; query: CollectionQuery | undefined; view: CollectionViewConfig } {
@@ -406,7 +406,7 @@ export function resolveCollectionSpec(
 export function resolveCollectionSpecOrError(
   el: HTMLElement,
   context: string,
-  c: any,
+  c: unknown,
   ctx: WidgetCtx,
   fallbackView: CollectionViewType = "list"
 ): { source: DataSourceDef; query: CollectionQuery | undefined; view: CollectionViewConfig } | undefined {

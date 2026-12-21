@@ -106,7 +106,7 @@ export class SetupWizardModal extends PdModal {
     for (const [k, name] of BG_PATTERNS) {
       const t = tiles.createEl("button", { cls: "pd-wz-tile" + (this.pattern === k ? " is-on" : ""), attr: { "aria-label": name } });
       const art = t.createDiv({ cls: "pd-bg is-pattern" });
-      art.appendChild(document.importNode(new DOMParser().parseFromString(bgPatternSvg(k), "image/svg+xml").documentElement, true));
+      art.appendChild(art.doc.importNode(new DOMParser().parseFromString(bgPatternSvg(k), "image/svg+xml").documentElement, true));
       t.createSpan({ text: name });
       t.onclick = () => { this.pattern = k; this.render(); };
     }

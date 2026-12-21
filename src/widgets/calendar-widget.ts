@@ -75,7 +75,7 @@ function paintTimeGrid(box: HTMLElement, days: string[], today: string, byDay: M
     if (d === today) col.createDiv({ cls: "pdw-calw-now" }).style.top = `${(nowMin / 60) * HOUR_PX}px`;
   });
   // Mở ở quanh giờ hiện tại (hoặc 7h) thay vì nửa đêm.
-  requestAnimationFrame(() => { scroll.scrollTop = Math.max(0, ((days.includes(today) ? nowMin / 60 - 2 : 7) * HOUR_PX)); });
+  window.requestAnimationFrame(() => { scroll.scrollTop = Math.max(0, ((days.includes(today) ? nowMin / 60 - 2 : 7) * HOUR_PX)); });
 }
 
 function paintList(box: HTMLElement, cursor: string, today: string, byDay: Map<string, C.CalEvent[]>, app: App): void {

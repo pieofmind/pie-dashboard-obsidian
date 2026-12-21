@@ -413,7 +413,7 @@ export const heatCalendarWidget: WidgetDef = {
     const ro = new ResizeObserver(() => draw());
     ro.observe(card);
     ro.observe(box);
-    requestAnimationFrame(draw);
+    window.requestAnimationFrame(draw);
     const stop = bindItems(body, "life-heatmap", c, ctx, () => draw(), (items, today) => {
       model = (weeks) => M.heatModel(items, today, { dateProp: dp(c), prop: str(c.valueProp, ""), weeks });
       body.appendChild(box); // bindItems đã empty() thân thẻ

@@ -70,8 +70,7 @@ const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 async function ensureFolder(app: App, dir: string): Promise<TFolder> {
   const ex = app.vault.getAbstractFileByPath(dir);
   if (ex instanceof TFolder) return ex;
-  await app.vault.createFolder(dir);
-  return app.vault.getAbstractFileByPath(dir) as TFolder;
+  return app.vault.createFolder(dir);
 }
 
 /** Tạo note theo cấu hình (thư mục, mẫu, tên) rồi trả file; tên trùng thì thêm " 2", " 3"… */

@@ -33,7 +33,7 @@ export interface BoundOpts {
 export function loadBound(
   el: HTMLElement,
   context: string,
-  c: any,
+  c: Record<string, unknown>,
   ctx: WidgetCtx,
   paint: (items: CollectionItem[], spec: BoundSpec) => void,
   opts: BoundOpts = {}

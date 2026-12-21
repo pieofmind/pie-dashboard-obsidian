@@ -197,8 +197,8 @@ export async function listAirtableTables(ctx: {
   let tablesBody: unknown;
   try {
     [basesBody, tablesBody] = await Promise.all([
-      httpGetJson(`${BASE_URL}/v0/meta/bases`, headers) as Promise<unknown>,
-      httpGetJson(`${BASE_URL}/v0/meta/bases/${baseId}/tables`, headers) as Promise<unknown>,
+      httpGetJson(`${BASE_URL}/v0/meta/bases`, headers),
+      httpGetJson(`${BASE_URL}/v0/meta/bases/${baseId}/tables`, headers),
     ]);
   } catch (e) {
     if (e instanceof HttpStatusError) {

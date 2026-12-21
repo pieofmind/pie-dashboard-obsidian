@@ -12,11 +12,11 @@ function splitProps(value: string | undefined): string[] | undefined {
   return raw ? raw.split(",").map((p) => p.trim()).filter(Boolean) : undefined;
 }
 
-function parsePropTypes(value: string | undefined): Record<string, any> | undefined {
+function parsePropTypes(value: string | undefined): CollectionViewConfig["propTypes"] {
   const raw = nonEmpty(value || "");
   if (!raw) return undefined;
   const parsed: unknown = JSON.parse(raw);
-  return isObj(parsed) ? parsed : undefined;
+  return isObj(parsed) ? (parsed as CollectionViewConfig["propTypes"]) : undefined;
 }
 
 /**
@@ -185,7 +185,7 @@ export function buildViewConfigFromDraft(
   const filterProp = nonEmpty(draft.filterProp);
   const filterValue = nonEmpty(draft.filterValue);
   const sortProp = nonEmpty(draft.sortProp);
-  let propTypes: Record<string, any> | undefined;
+  let propTypes: CollectionViewConfig["propTypes"];
   try {
     propTypes = parsePropTypes(draft.propTypes);
   } catch (e) {

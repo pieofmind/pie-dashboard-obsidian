@@ -13,7 +13,8 @@ import { renderBuildCard, scrollArrows } from "./settings/settings-build";
 import { renderSearch } from "./settings/settings-search";
 import { renderGoogleGuide } from "./settings/settings-google";
 import { agoVi, healthOf, sparkPath, sparkValues } from "./data/connection-health";
-import { badge, button, card, chip, grid, iconButton } from "./settings/settings-ui";
+import { badge, card, chip, grid, iconButton } from "./settings/settings-ui";
+import { confirmModal } from "./modals/confirm-modal";
 import { clearGarminCache } from "./data/garmin";
 import { renderApiJsonForm } from "./settings/settings-apijson";
 
@@ -261,7 +262,7 @@ export class PieSettingTab extends PluginSettingTab {
   }
 
   private async deleteConnection(c: Connection): Promise<void> {
-    const ok = window.confirm(`Xoá kết nối "${c.label}"? Widget đang dùng nguồn này sẽ lỗi.`);
+    const ok = await confirmModal(this.app, `Xoá kết nối "${c.label}"? Widget đang dùng nguồn này sẽ lỗi.`);
     if (!ok) return;
     const s = this.plugin.store.getSettings();
     const connections = (s.connections ?? []).filter((x) => x.id !== c.id);
@@ -390,7 +391,7 @@ export class PieSettingTab extends PluginSettingTab {
     const value = raw === undefined || raw === null || raw === "" ? spec.default ?? "" : raw;
     if (spec.type === "select") {
       setting.addDropdown((d) => {
-        (spec.options ?? []).forEach((o) => d.addOption(o, o));
+        (spec.options ?? []).forEach((o) => { d.addOption(o, o); });
         d.setValue(`${value as string}`);
         d.onChange((v) => onChange(v));
       });

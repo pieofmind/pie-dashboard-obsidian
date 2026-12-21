@@ -284,17 +284,6 @@ export function screenModel(items: CollectionItem[], today: string, o: { datePro
 
 /* ============ Đợt 2: 10 widget còn lại của gallery Personal Life ============ */
 
-/** Giá trị mới nhất (theo ngày) của property số; trả cả ngày. */
-function latestNum(items: CollectionItem[], prop: string, dateProp: string): { day: string; value: number } | null {
-  let best: { day: string; value: number } | null = null;
-  for (const it of items) {
-    const day = itemDay(it, dateProp);
-    const v = readNum(it, prop);
-    if (day && v !== null && (!best || day >= best.day)) best = { day, value: v };
-  }
-  return best;
-}
-
 /** Chuỗi (ngày tăng dần) các giá trị số của property — mỗi ngày lấy bản ghi cuối. */
 function seriesByDay(items: CollectionItem[], prop: string, dateProp: string): { day: string; value: number }[] {
   const byDay = new Map<string, number>();

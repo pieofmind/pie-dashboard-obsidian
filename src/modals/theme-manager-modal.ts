@@ -7,6 +7,7 @@ import type { DashboardThemeConfig } from "../types";
 import { DRAFT_ID, userThemes } from "../theme-store";
 import { renderThemeEditor } from "./theme-editor";
 import { renderThemeImport } from "./theme-import-view";
+import { confirmModal } from "./confirm-modal";
 import { cleanThemeName, fillVariant, normHex, toDtcg, type UserThemeData, type UserVariant } from "../theme-file";
 import { findTheme, type ThemeDef } from "../theme-roles";
 
@@ -75,7 +76,7 @@ export class ThemeManagerModal extends PdModal {
       .setName("Áp cho")
       .setDesc("Bấm một Theme là áp ngay. Chọn \"Dashboard mới\" để đặt Theme mặc định.")
       .addDropdown((d) => {
-        this.deps.targets().forEach((t) => d.addOption(t.key, t.label));
+        this.deps.targets().forEach((t) => { d.addOption(t.key, t.label); });
         d.setValue(this.target).onChange((v) => {
           this.target = v;
           this.render();
@@ -167,7 +168,7 @@ export class ThemeManagerModal extends PdModal {
   private toHex(css: string): string {
     const direct = normHex(css);
     if (direct) return direct;
-    const probe = document.body.createDiv();
+    const probe = activeDocument.body.createDiv();
     probe.style.color = css;
     const m = getComputedStyle(probe).color.match(/[\d.]+/g) ?? ["0", "0", "0"];
     probe.remove();
@@ -193,7 +194,14 @@ export class ThemeManagerModal extends PdModal {
       this.editor = { initial: pending.data, editingId };
       return this.render();
     }
-    if (def.id === "obsidian" && !window.confirm("Theo Obsidian đang đọc màu theme Obsidian đang chạy. Tuỳ chỉnh sẽ CHỤP LẠI màu hiện tại thành Theme riêng — sau đó không đổi theo Obsidian nữa. Tiếp tục?")) return;
+    if (def.id !== "obsidian") return this.captureEdit(def, editingId);
+    void confirmModal(this.app, "Theo Obsidian đang đọc màu theme Obsidian đang chạy. Tuỳ chỉnh sẽ CHỤP LẠI màu hiện tại thành Theme riêng — sau đó không đổi theo Obsidian nữa. Tiếp tục?").then((ok) => {
+      if (ok) this.captureEdit(def, editingId);
+    });
+  }
+
+  /** Chụp màu của `def` thành bản nháp và mở trình sửa. */
+  private captureEdit(def: ThemeDef, editingId?: string): void {
     const variants: UserThemeData["variants"] = {};
     for (const [m, v] of Object.entries(def.variants)) {
       const mode = m === "auto" ? (this.deps.obsidianIsDark() ? "dark" : "light") : (m as "light" | "dark");
@@ -253,7 +261,7 @@ export class ThemeManagerModal extends PdModal {
 
   private async remove(id: string): Promise<void> {
     const e = userThemes.get(id);
-    if (!e || !window.confirm(`Xoá Theme "${e.data.name}"? Dashboard đang dùng nó sẽ về Theme mặc định.`)) return;
+    if (!e || !(await confirmModal(this.app, `Xoá Theme "${e.data.name}"? Dashboard đang dùng nó sẽ về Theme mặc định.`))) return;
     await userThemes.remove(id);
     await this.deps.onDeleted(id);
     this.syncSurface();
@@ -262,7 +270,7 @@ export class ThemeManagerModal extends PdModal {
 
   /** Dashboard phía sau đã đổi màu: sao lại bề mặt theme sang chính hộp thoại để nó đổi theo. */
   private syncSurface(): void {
-    const src = document.querySelector<HTMLElement>(".pd-root");
+    const src = activeDocument.querySelector<HTMLElement>(".pd-root");
     if (src) copyThemeSurface(src, this.modalEl);
   }
 

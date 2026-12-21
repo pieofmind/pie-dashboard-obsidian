@@ -71,7 +71,7 @@ export function sizedSvg(body: HTMLElement, draw: (s: Svg, W: number, H: number)
     const ro = new ResizeObserver(() => (box.isConnected ? run() : ro.disconnect()));
     ro.observe(box);
   }
-  if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(run);
+  if (typeof requestAnimationFrame !== "undefined") window.requestAnimationFrame(run);
   return box;
 }
 

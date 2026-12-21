@@ -283,7 +283,7 @@ export function copyThemeSurface(src: HTMLElement, dst: HTMLElement): void {
 export function scopePopupToTheme(popup: HTMLElement, anchor: HTMLElement): void {
   const src =
     anchor.closest<HTMLElement>(".pd-scope, .pd-root") ||
-    document.querySelector<HTMLElement>(".pd-root");
+    activeDocument.querySelector<HTMLElement>(".pd-root");
   popup.addClass("pd-scope");
   if (src) copyThemeSurface(src, popup);
 }

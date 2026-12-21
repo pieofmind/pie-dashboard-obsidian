@@ -55,7 +55,7 @@ export const pluginSearchWidget: WidgetDef = {
   ],
   render(el, inst, ctx) {
     const c = inst.config;
-    const omni = (globalThis as { omnisearch?: { search(q: string): Promise<{ path: string; basename: string; excerpt?: string }[]> } }).omnisearch;
+    const omni = (window as { omnisearch?: { search(q: string): Promise<{ path: string; basename: string; excerpt?: string }[]> } }).omnisearch;
     const body = lifeCard(el, { title: str(c.title, "Tìm kiếm"), icon: "search", type: omni ? "Omnisearch" : "Tìm kiếm", sub: "", cls: "pdw-psearch" });
     const input = h(body, "input", "width:100%;margin-bottom:10px");
     input.type = "search";

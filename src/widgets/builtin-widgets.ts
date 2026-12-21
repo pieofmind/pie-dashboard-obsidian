@@ -6,7 +6,7 @@ import { LIFE_DATA, lifeConfig } from "../data/life-data-spec";
 import { guardUrl } from "../data/net-gate"; import { openNote, animPaused } from "../prefs";
 import { App, MarkdownRenderer, setIcon, TFile } from "obsidian";
 import type { WidgetDef } from "../registry";
-import { deriveSourceTag, appendSectionChip, sampleDate, SOURCE_FIELD, hasBinding } from "../registry";
+import { deriveSourceTag, sampleDate, SOURCE_FIELD, hasBinding } from "../registry";
 import { formatClock, modeSeconds, photoMode } from "./pomodoro";
 import { planNewRecord, whyNoNewRecord } from "../data/new-record";
 import { createRecordNoteSafe } from "../new-record-note";
@@ -25,7 +25,7 @@ import { customWidget } from "./custom-widget";
 import { kpiTile, linkList, periodBars, periodRows, plainList, stickerTile, timetable } from "./workspace-render";
 import { renderView } from "../views/render-view";
 import { coverArt, escapeSvgText } from "../views/cover-art";
-import { CollectionItem, CollectionViewType, DataSourceDef } from "../data/source-types";
+import { CollectionItem, DataSourceDef } from "../data/source-types";
 import { radarSeriesFromItems, autoRadarMax } from "../data/goal-radar-map";
 import { loadBound } from "./bound-rows";
 import { taskRowsFromItems, timetableRowsFromItems } from "../data/manual-data-migration";
@@ -568,7 +568,7 @@ export const clockWidget: WidgetDef = {
       faceHands = { h: hand(3, 26, "var(--pd-text)"), m: hand(2, 34, "var(--pd-text)"), s: hand(1, 38, "var(--pd-accent)") };
       lh(face, "div", "position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--pd-accent);transform:translate(-50%,-50%)");
       const digi = lh(wrap, "div", "font-size:17px;font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.2", undefined, "pdw-lp-mono");
-      digT = document.createTextNode("--:--:--");
+      digT = activeDocument.createTextNode("--:--:--");
       digi.appendChild(digT);
       digD = lh(wrap, "div", "font-size:11px;color:var(--pd-muted);text-align:center;margin-top:1px;white-space:nowrap");
     } else if (analog) {
@@ -588,13 +588,13 @@ export const clockWidget: WidgetDef = {
     } else if (rail) {
       const wrap = lh(body, "div", "text-align:center;padding:4px 0 12px;border-bottom:1px solid var(--pd-hair);margin-bottom:12px");
       const big = lh(wrap, "div", "font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.2", undefined, "pdw-lp-mono");
-      digT = document.createTextNode("--:--");
+      digT = activeDocument.createTextNode("--:--");
       big.appendChild(digT);
       digD = lh(wrap, "div", "font-size:11px;color:var(--pd-muted)");
     } else {
       const wrap = lh(body, "div", "text-align:center;padding:8px 0");
       const big = lh(wrap, "div", "font-size:52px;font-weight:800;letter-spacing:-1px;line-height:1", undefined, "pdw-lp-mono");
-      digT = document.createTextNode("--:--");
+      digT = activeDocument.createTextNode("--:--");
       big.appendChild(digT);
       digS = lh(big, "span", "font-size:22px;color:var(--pd-muted)", ":--");
       digD = lh(wrap, "div", "font-size:12.5px;color:var(--pd-muted);margin-top:10px");

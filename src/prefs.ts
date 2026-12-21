@@ -51,6 +51,6 @@ export function openNote(app: App, path: string | undefined): void {
 /** Bỏ qua một nhịp hoạt ảnh/đồng hồ khi bật "Dừng hoạt ảnh khi tab ẩn" mà cửa sổ hoặc tab đang khuất. */
 export function animPaused(el?: HTMLElement | null): boolean {
   if (!prefs.pauseAnimHidden) return false;
-  if (typeof document !== "undefined" && document.hidden) return true;
+  if (typeof activeDocument !== "undefined" && activeDocument.hidden) return true;
   return !!el && (!el.isConnected || el.offsetParent === null);
 }

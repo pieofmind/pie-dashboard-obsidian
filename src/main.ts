@@ -148,8 +148,8 @@ export default class PieDashboardPlugin extends Plugin {
     this.addRibbonIcon("layout-dashboard", "Mở Pie Dashboard", () => void this.activateView());
 
     this.addCommand({
-      id: "open-pie-dashboard",
-      name: "Mở Pie Dashboard",
+      id: "open-main",
+      name: "Mở trang chính",
       callback: () => void this.activateView(),
     });
     this.addCommand({ id: "open-data-model", name: "Mở Mô hình dữ liệu", callback: () => new DataModelModal({ app: this.app, store: this.store, data: this.data }).open() });

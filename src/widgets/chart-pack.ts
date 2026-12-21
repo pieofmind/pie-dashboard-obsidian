@@ -1,6 +1,6 @@
 import { setSvgMarkup } from "../svg-markup";
-import type { WidgetCtx, WidgetDef, WidgetField } from "../registry";
-import { resolveCollectionSpec, SOURCE_FIELD, hasBinding } from "../registry";
+import type { WidgetDef, WidgetField } from "../registry";
+import { SOURCE_FIELD, hasBinding } from "../registry";
 import type { CollectionItem, DataSpec, Measure } from "../data/source-types";
 import { aggregate } from "../data/query";
 import { MEASURE_AGGS } from "../data/source-types";

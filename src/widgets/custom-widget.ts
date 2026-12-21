@@ -77,7 +77,7 @@ function renderHtml(el: HTMLElement, html: string): () => void {
   const mo = new MutationObserver(push);
   const root = el.closest(".pd-root");
   if (root) mo.observe(root, { attributes: true });
-  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  mo.observe(activeDocument.body, { attributes: true, attributeFilter: ["class"] });
   return () => mo.disconnect();
 }
 

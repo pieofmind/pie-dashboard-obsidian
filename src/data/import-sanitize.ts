@@ -22,7 +22,6 @@ import {
   DashboardTemplateCategory,
   DashboardThemeConfig,
   DashboardThemeId,
-  EntitySchema,
   SavedDashboardBundle,
   SavedDashboardTemplate,
   SavedViewDef,

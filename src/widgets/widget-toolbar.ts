@@ -71,7 +71,7 @@ export function aggRowsToCsv(rows: AggRow[], spec: DataSpec, fields: FieldSpec[]
 /** Tải CSV về máy (BOM để Excel đọc đúng tiếng Việt). */
 export function downloadCsv(name: string, csv: string): void {
   const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
+  const a = createEl("a");
   a.href = url;
   a.download = `${name.replace(/[\\/:*?"<>|]/g, "-")}.csv`;
   a.click();

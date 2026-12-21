@@ -2,7 +2,7 @@
 // Cùng khuôn hàng với renderPairItemsField (`.pd-pairitems` / `.pd-pa-row`, nút `.pd-navbtn`, "Thêm" `.pd-navg-add`).
 import { setIcon } from "obsidian";
 import type { WidgetField } from "../registry";
-import { parseRefLines, REF_COLOR_LABEL, REF_KIND_LABEL, REF_KINDS, type RefColor, type RefKind, type RefLineCfg } from "../data/ref-lines";
+import { parseRefLines, REF_COLOR_LABEL, REF_KIND_LABEL, type RefColor, type RefKind, type RefLineCfg } from "../data/ref-lines";
 import type { ItemFieldCtx } from "./widget-item-fields";
 
 const KIND_TEXT: Record<RefKind, string> = { ...REF_KIND_LABEL, const: "Hằng số / Mục tiêu" };

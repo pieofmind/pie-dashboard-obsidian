@@ -4,9 +4,9 @@
 // đường mà lọc chéo (bấm vào chart) đã dùng. Khác `dispatchFilter` ở chỗ THAY THẾ cả nhóm
 // clause của chính nó — dùng toggle thì chọn giá trị thứ hai sẽ AND với giá trị cũ ⇒ 0 dòng.
 import { setIcon } from "obsidian";
-import type { WidgetCtx, WidgetDef, WidgetField } from "../registry";
+import type { WidgetDef, WidgetField } from "../registry";
 import { SOURCE_FIELD, hasBinding } from "../registry";
-import type { CollectionItem, DateRange, FilterClause } from "../data/source-types";
+import type { CollectionItem, DateRange } from "../data/source-types";
 import { dateRangeToClauses } from "../data/query";
 import { scopePopupToTheme } from "../themes";
 import { DATE_PRESETS, dayStamp, monthGrid, parseDayStamp, rangeLabel, readRange } from "../data/date-range";
@@ -166,8 +166,8 @@ const MONTH_VN = (y: number, m: number) => `THG ${m} ${y}`;
  * Chỉ ghi khi bấm "Áp dụng" — bấm nhầm ngày không làm dashboard nhảy lung tung.
  */
 function openRangePopover(anchor: HTMLElement, current: DateRange | undefined, onApply: (r: DateRange) => void): void {
-  document.querySelectorAll(".pdw-dr-pop").forEach((e) => e.remove());
-  const pop = document.body.createDiv({ cls: "pdw-dr-pop" });
+  activeDocument.querySelectorAll(".pdw-dr-pop").forEach((e) => e.remove());
+  const pop = activeDocument.body.createDiv({ cls: "pdw-dr-pop" });
   scopePopupToTheme(pop, anchor); // popup ngoài .pd-root → copy theme để token --pd-* phân giải
   const rect = anchor.getBoundingClientRect();
   pop.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 380)}px`;
@@ -180,12 +180,12 @@ function openRangePopover(anchor: HTMLElement, current: DateRange | undefined, o
 
   const close = () => {
     pop.remove();
-    document.removeEventListener("mousedown", onOutside, true);
+    activeDocument.removeEventListener("mousedown", onOutside, true);
   };
   const onOutside = (ev: MouseEvent) => {
     if (!pop.contains(ev.target as Node) && ev.target !== anchor) close();
   };
-  document.addEventListener("mousedown", onOutside, true);
+  activeDocument.addEventListener("mousedown", onOutside, true);
 
   const main = pop.createDiv({ cls: "pdw-dr-main" });
   const left = main.createDiv({ cls: "pdw-dr-presets" });

@@ -138,7 +138,7 @@ export const comboChart: ChartDef<ComboModel> = {
     const ro = new ResizeObserver(() => (box.isConnected ? draw() : ro.disconnect()));
     ro.observe(card);
     ro.observe(box);
-    requestAnimationFrame(draw);
+    window.requestAnimationFrame(draw);
     // Cột và đường trải trọn bề ngang khung vẽ (N cột đều nhau) → phần bề ngang = phần của trục kỳ.
     if (io.zoom && m.keys) {
       const keys = m.keys;

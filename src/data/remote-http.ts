@@ -48,7 +48,7 @@ export async function httpReq(opts: {
   method?: string;
   headers: Record<string, string>;
   body?: unknown;
-}): Promise<{ status: number; headers: Record<string, string>; json: any; text: string; arrayBuffer: ArrayBuffer }> {
+}): Promise<{ status: number; headers: Record<string, string>; json: unknown; text: string; arrayBuffer: ArrayBuffer }> {
   assertNetAllowed(opts.url);
   const res = await requestUrl({
     url: opts.url,
@@ -68,13 +68,13 @@ export async function httpJson(opts: {
   method?: string;
   headers: Record<string, string>;
   body?: unknown;
-}): Promise<any> {
+}): Promise<unknown> {
   const res = await httpReq(opts);
   return res.json;
 }
 
 /** GET JSON — tương thích ngược, giờ chỉ là lớp mỏng gọi `httpJson()` với method mặc định GET. */
-export async function httpGetJson(url: string, headers: Record<string, string>): Promise<any> {
+export async function httpGetJson(url: string, headers: Record<string, string>): Promise<unknown> {
   return httpJson({ url, headers });
 }
 

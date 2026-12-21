@@ -39,12 +39,12 @@ const installed = new WeakSet<HTMLElement>();
 /** Gắn bộ khớp vào khung vẽ của widget (một lần cho mỗi khung) và khớp ngay sau khi vẽ. */
 export function fitChartSvgs(el: HTMLElement): void {
   // Không có DOM thật (gate dựng biểu đồ bằng phần tử giả) → không có gì để đo.
-  if (typeof ResizeObserver === "undefined" || typeof requestAnimationFrame === "undefined" || typeof el.querySelectorAll !== "function") return;
+  if (typeof ResizeObserver === "undefined" || typeof requestAnimationFrame === "undefined" || typeof (el as { querySelectorAll?: unknown }).querySelectorAll !== "function") return;
   let queued = false;
   const run = () => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
       queued = false;
       if (el.isConnected) fitAll(el);
     });

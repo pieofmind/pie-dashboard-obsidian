@@ -1,6 +1,6 @@
 // Thanh tìm kiếm: gom kết quả theo nhóm (tên, nội dung, tag, thuộc tính, lệnh, lịch sử, duyệt theo loại).
 import { formatEn } from "../data/format-number";
-import { TFile, TFolder, type App } from "obsidian";
+import { TFile, TFolder, type App, type TAbstractFile } from "obsidian";
 import type { WidgetCtx } from "../registry";
 import { findSnippet } from "./home-models";
 import { fileKind, fuzzyScore, histLabel, type FileKind } from "./search-models";
@@ -45,18 +45,18 @@ export const fmtCount = (n: number) => formatEn(n);
 export interface Openers {
   file: (f: TFile, how: How) => void;
   at: (f: TFile, text: string, index: number, how: How) => void | Promise<void>;
-  folder: (f: TFolder) => void;
+  folder: (f: TFile | TFolder) => void;
   dash: (id: string) => void | Promise<void>;
 }
 
-function chipOf(f: TFile | TFolder): Chip | null {
+function chipOf(f: TAbstractFile): Chip | null {
   return f instanceof TFolder ? (f.isRoot() ? null : "folder") : fileKind(f.path);
 }
 
 export function countByChip(app: App): Record<Chip, number> {
   const c = Object.fromEntries(CHIPS.map(([k]) => [k, 0])) as Record<Chip, number>;
   for (const f of app.vault.getAllLoadedFiles()) {
-    const k = chipOf(f as TFile);
+    const k = chipOf(f);
     if (k) { c[k]++; c.all++; }
   }
   return c;
@@ -74,7 +74,7 @@ function fileItem(f: TFile | TFolder, op: Openers, mark?: string): Item {
 
 /** Ô tìm trống + đã chọn loại: liệt kê A→Z. */
 export function browseGroup(app: App, chip: Exclude<Chip, "all">, total: number, label: string, op: Openers): Group {
-  const all = app.vault.getAllLoadedFiles().filter((f) => chipOf(f as TFile) === chip) as Array<TFile | TFolder>;
+  const all = app.vault.getAllLoadedFiles().filter((f): f is TFile | TFolder => (f instanceof TFile || f instanceof TFolder) && chipOf(f) === chip);
   const items = all.map((f) => fileItem(f, op)).sort((a, b) => a.title.localeCompare(b.title, "vi")).slice(0, BROWSE_MAX);
   return { title: `Tất cả ${label.toLowerCase()}, A đến Z`, count: fmtCount(total), items };
 }

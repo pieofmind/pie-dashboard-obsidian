@@ -90,7 +90,7 @@ const DATE_FORMATS: Array<{ value: ApiJsonDateFormat; label: string }> = [
 
 /** Lần gọi của wizard không treo: quá giờ chờ thì báo "Không kết nối được". */
 function withTimeout<T>(p: Promise<T>, config: ApiJsonConfig): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   const host = (() => {
     try {
       return new URL(String(config.baseUrl)).hostname;
@@ -99,12 +99,12 @@ function withTimeout<T>(p: Promise<T>, config: ApiJsonConfig): Promise<T> {
     }
   })();
   const t = new Promise<never>((_, reject) => {
-    timer = setTimeout(
+    timer = window.setTimeout(
       () => reject(new ApiJsonError("Không kết nối được", `${host} không phản hồi sau ${Math.round(REMOTE_FETCH_TIMEOUT_MS / 1000)} giây. Kiểm mạng hoặc URL gốc.`)),
       REMOTE_FETCH_TIMEOUT_MS
     );
   });
-  return Promise.race([p, t]).finally(() => clearTimeout(timer));
+  return Promise.race([p, t]).finally(() => window.clearTimeout(timer));
 }
 
 export const errText = (e: unknown): { title: string; detail: string } =>

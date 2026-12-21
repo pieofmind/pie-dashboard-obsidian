@@ -17,7 +17,7 @@ The interface is in Vietnamese. An English interface is not available yet.
 
 ## Getting started
 
-1. Enable the plugin, then open it from the ribbon icon or with the command "Mở Pie Dashboard" (Open Pie Dashboard).
+1. Enable the plugin, then open it from the ribbon icon or with the command "Pie Dashboard: Mở trang chính" (open the main page).
 2. Pick a template, or start from an empty dashboard.
 3. Switch to Edit mode to add widgets. Each widget has its own settings panel, where you choose its data source.
 

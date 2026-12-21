@@ -40,7 +40,7 @@ export function renderBgControls(
   for (const [key, label] of BG_PATTERNS) {
     const t = tile(label, bg?.pattern === key, () => onPatch({ ...PATTERN_DEFAULTS, placement, src: "", pattern: key }));
     const art = t.createDiv({ cls: "pd-bg is-pattern pd-bgc-tile-art" });
-    art.appendChild(document.importNode(new DOMParser().parseFromString(bgPatternSvg(key), "image/svg+xml").documentElement, true));
+    art.appendChild(art.doc.importNode(new DOMParser().parseFromString(bgPatternSvg(key), "image/svg+xml").documentElement, true));
   }
   if (!bg) return;
 

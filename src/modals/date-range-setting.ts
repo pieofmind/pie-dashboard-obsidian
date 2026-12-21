@@ -25,7 +25,7 @@ export function renderDateRangeSetting(container: HTMLElement, ctx: DateRangeSet
     .addDropdown((d) => {
       d.addOption("", "Theo Field của bộ lọc");
       const keys = scope.prop && !ctx.dateFields.includes(scope.prop) ? [scope.prop, ...ctx.dateFields] : ctx.dateFields;
-      keys.forEach((k) => d.addOption(k, k));
+      keys.forEach((k) => { d.addOption(k, k); });
       d.setValue(scope.prop ?? "").onChange((v) => {
         ctx.cfg.dateRangeProp = v;
         ctx.rerender();
@@ -40,7 +40,7 @@ export function renderDateRangeSetting(container: HTMLElement, ctx: DateRangeSet
     .setDesc("Áp khi Dashboard chưa chọn bộ lọc khoảng ngày nào.")
     .addDropdown((d) => {
       d.addOption(AUTO, "Tự động (mọi ngày có dữ liệu)");
-      PRESETS.forEach((p) => d.addOption(JSON.stringify(p.range), p.label));
+      PRESETS.forEach((p) => { d.addOption(JSON.stringify(p.range), p.label); });
       d.addOption(FIXED, "Khoảng cố định");
       d.setValue(mode).onChange((v) => {
         const next: DateRange | undefined = v === AUTO ? undefined : v === FIXED ? { from: cur && "from" in cur ? cur.from : "", to: cur && "to" in cur ? cur.to : "" } : (JSON.parse(v) as DateRange);

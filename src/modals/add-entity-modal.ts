@@ -54,7 +54,7 @@ export class AddEntityModal extends PdModal {
       t.setPlaceholder("Task, Lead, Project...").onChange((v) => (this.draft.entityType = v))
     );
     new Setting(contentEl).setName("Nguồn").addDropdown((d) => {
-      ["property", "folder", "tag", "task", "bases", "dataview"].forEach((kind) => d.addOption(kind, kind));
+      ["property", "folder", "tag", "task", "bases", "dataview"].forEach((kind) => { d.addOption(kind, kind); });
       d.setValue(this.draft.kind).onChange((v) => (this.draft.kind = v));
     });
     new Setting(contentEl).setName("Property").addText((t) =>
@@ -79,7 +79,7 @@ export class AddEntityModal extends PdModal {
       });
     });
     new Setting(contentEl).setName("Task status").addDropdown((d) => {
-      ["open", "done", "any"].forEach((status) => d.addOption(status, status));
+      ["open", "done", "any"].forEach((status) => { d.addOption(status, status); });
       d.setValue(this.draft.taskStatus).onChange((v) => (this.draft.taskStatus = v));
     });
     new Setting(contentEl).setName(".base file").addText((t) =>

@@ -11,7 +11,6 @@ import {
   DashboardTemplateBundle,
   DATA_VERSION,
   DEFAULT_SETTINGS,
-  EntitySchema,
   PluginData,
   PluginSettings,
   SavedDashboardBundle,

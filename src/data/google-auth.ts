@@ -280,7 +280,7 @@ export async function refreshToken(cfg: GoogleOAuthConfig, refresh: string, now:
 /** Mở URL bằng trình duyệt ngoài (Electron shell ưu tiên; fallback window.open). */
 function openExternal(url: string): void {
   try {
-    const electron = require("electron") as { shell?: { openExternal?: (url: string) => Promise<void> } } | undefined;
+    const electron = window.require?.("electron") as { shell?: { openExternal?: (url: string) => Promise<void> } } | undefined;
     if (electron?.shell?.openExternal) {
       void electron.shell.openExternal(url);
       return;
@@ -303,9 +303,9 @@ export async function runLoopbackAuth(
   makeAuthorizeUrl: (redirectUri: string) => string,
   expectedState: string
 ): Promise<{ code: string; redirectUri: string }> {
-  let http: typeof import("http");
+  let http: typeof import("http") | undefined;
   try {
-    http = require("http") as typeof import("http");
+    http = window.require?.("http") as typeof import("http") | undefined;
   } catch {
     throw new Error("Google: đăng nhập loopback chưa hỗ trợ trên mobile (dùng bản desktop)");
   }
@@ -326,7 +326,7 @@ export async function runLoopbackAuth(
       const state = url.searchParams.get("state");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end("<html><body>Đã kết nối Google. Bạn có thể đóng tab này và quay lại Obsidian.</body></html>");
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       server.close();
       if (!code || state !== expectedState) {
         reject(new Error("Google: callback thiếu code hoặc state không khớp (nghi giả mạo)"));
@@ -334,12 +334,12 @@ export async function runLoopbackAuth(
       }
       resolve({ code, redirectUri });
     });
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       server.close();
       reject(new Error("Google: hết thời gian chờ đăng nhập (120s)"));
     }, LOOPBACK_TIMEOUT_MS);
     server.on("error", (e) => {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       reject(e);
     });
     server.listen(0, "127.0.0.1", () => {

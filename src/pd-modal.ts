@@ -22,7 +22,7 @@ import { copyThemeSurface } from "./themes";
 export class PdModal extends Modal {
   constructor(app: App) {
     super(app);
-    const src = document.querySelector<HTMLElement>(".pd-root");
+    const src = window.document.querySelector<HTMLElement>(".pd-root");
     // `modalEl` là `.modal`, tổ tiên của contentEl — đủ phủ toàn bộ nội dung modal.
     this.modalEl.addClass("pd-scope");
     if (!src) return; // không có dashboard nào đang mở → để mặc định, còn hơn hardcode sai theme

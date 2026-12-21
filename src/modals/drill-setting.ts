@@ -61,7 +61,7 @@ export function renderDrillSetting(container: HTMLElement, ctx: DrillSettingCtx)
   const st = drillState(spec, ctx.cfg);
   if (!st) return;
   new Setting(container).setName("Cấp độ chi tiết mặc định").addDropdown((d) => {
-    st.levels.forEach((l) => d.addOption(l, st.isDate ? optionLabel(l) : l));
+    st.levels.forEach((l) => { d.addOption(l, st.isDate ? optionLabel(l) : l); });
     d.setValue(st.def).onChange((v) => {
       if (!st.isDate) ctx.cfg.drillDims = st.levels; // giữ đủ đường đi khi đổi Phương diện chính
       ctx.applySpec(st.isDate ? setDimension(spec, dim.prop, v as DateGranularity) : setDimension(spec, v));

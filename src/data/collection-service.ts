@@ -74,15 +74,15 @@ export { REMOTE_FETCH_TIMEOUT_MS };
  * bảng 85,147 dòng (tải 8–170 s) dù server vẫn trả từng trang đều đặn.
  */
 function withIdleTimeout<T>(start: (poke: () => void) => Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   let stall: (e: Error) => void = () => undefined;
   const idle = new Promise<never>((_, reject) => (stall = reject));
   const poke = (): void => {
-    clearTimeout(timer);
-    timer = setTimeout(() => stall(new Error(`Nguồn không trả lời sau ${Math.round(ms / 1000)} giây`)), ms);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => stall(new Error(`Nguồn không trả lời sau ${Math.round(ms / 1000)} giây`)), ms);
   };
   poke();
-  return Promise.race([start(poke), idle]).finally(() => clearTimeout(timer));
+  return Promise.race([start(poke), idle]).finally(() => window.clearTimeout(timer));
 }
 
 /** #78 — trạng thái một nguồn remote cho dòng "Dữ liệu cập nhật lúc …": giờ của số đang dùng, đang làm mới ngầm, ngoại tuyến. */
@@ -630,12 +630,12 @@ export class CollectionService {
       Array.from(build.subs).forEach((cb) => cb());
     };
     // Bảng lớn tải lâu, nhưng nguồn im lặng quá lâu GIỮA hai trang thì coi là lỗi — không treo "Đang chuẩn bị".
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     let stall: (e: Error) => void = () => undefined;
     const idle = new Promise<never>((_, reject) => (stall = reject));
     const poke = (): void => {
-      clearTimeout(timer);
-      timer = setTimeout(() => stall(new Error(`Nguồn không trả lời sau ${Math.round(this.fetchTimeoutMs / 1000)} giây`)), this.fetchTimeoutMs);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => stall(new Error(`Nguồn không trả lời sau ${Math.round(this.fetchTimeoutMs / 1000)} giây`)), this.fetchTimeoutMs);
     };
     this.setStatus(statusKey, { refreshing: true, offline: false });
     try {
@@ -657,12 +657,12 @@ export class CollectionService {
           }),
           idle,
         ]));
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       // Adapter không trao từng trang: đã có đủ dòng một lần; gộp theo khúc, nhường luồng cho giao diện giữa hai khúc.
       for (let i = 0; i < left.length; i += ROLLUP_CHUNK) {
         builder.add(fresh(left.slice(i, i + ROLLUP_CHUNK)));
         tell(Math.min(i + ROLLUP_CHUNK, left.length), left.length);
-        await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => window.setTimeout(r, 0));
       }
       const rows = builder.rows();
       const t = Date.now();
@@ -678,7 +678,7 @@ export class CollectionService {
       const ref = { ...(connId ? { conn: connId } : {}), src: cacheKeyHash(statusKey) };
       void this.diskCache?.put(cacheKeyHash(key), t, rows, ref, { ...info, fullAt: full }).catch((e) => console.error("[PieDashboard] ghi bảng tổng hợp lỗi", e));
     } catch (e) {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       if (connId && !(e instanceof NetBlockedError)) this.onSync?.(connId, { t: Date.now(), n: 0, ms: Date.now() - started, ok: false });
       this.setStatus(statusKey, { refreshing: false, offline: true });
       throw e;

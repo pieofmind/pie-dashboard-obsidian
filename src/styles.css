@@ -248,13 +248,16 @@
 .pd-root .grid-stack-item-content.pd-widget[data-shell="bare"] > .pd-widget-body {
   padding: 0;
 }
-/* bare = KHÔNG card: body trong suốt. !important vì rule nền theo từng Kiểu thẻ cụ thể hơn, tô lại màu thẻ lên search bar. */
-.pd-root .grid-stack-item-content.pd-widget.pd-bare .pd-widget-body {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+/* bare = KHÔNG card: body trong suốt. Rule nền theo từng Kiểu thẻ cụ thể hơn, tô lại màu thẻ lên search bar → cần thắng chúng.
+   `:not(#pd-boost)` (dùng khắp file thay !important): không khớp id nào, chỉ cộng 1 bậc ID vào độ đặc hiệu → thắng mọi
+   rule chỉ có class/thuộc tính (của plugin lẫn app.css). Khác !important: KHÔNG thắng style inline — chỗ nào phải thắng
+   inline vẫn giữ !important. */
+.pd-root .grid-stack-item-content.pd-widget.pd-bare .pd-widget-body:not(#pd-boost) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 /* rail (operations-dark sb-box): giữ nền/viền card mặc định của body, chỉ bỏ shadow + hover viền accent. */
 .pd-root[data-theme="operations"] .grid-stack-item-content.pd-widget.pd-rail .pd-widget-body {
@@ -1144,7 +1147,7 @@ button.pd-config-tab {
    .pd-cfg-sw (cài đặt widget) · .pds-sw (màn Cài đặt) · .checkbox-container của Obsidian trong vùng plugin.
    Rãnh lõm, núm bo theo mức bo, bật thì núm trắng sang phải kèm dấu tích màu nhấn. ── */
 :is(.pd-cfg-sw, .pds button.pds-sw, .pd-scope .checkbox-container) {
-  all: unset; box-sizing: border-box; position: relative; flex: none; display: inline-block;
+  appearance: unset; -webkit-app-region: unset; align-items: unset; justify-content: unset; text-align: unset; color: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; corner-shape: unset; outline: unset; outline-offset: unset; user-select: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; box-sizing: border-box; position: relative; flex: none; display: inline-block;
   width: 44px; height: 26px; border-radius: var(--pd-radius-ctl, 999px); cursor: pointer;
   background: color-mix(in srgb, var(--text-normal) 32%, var(--background-primary));
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-normal) 40%, transparent); transition: background 0.2s;
@@ -1237,10 +1240,12 @@ button.pd-dm-toggle-btn {
 /* .btn (nút Dùng Entity/Tạo nguồn/Chọn View/Tạo View) */
 .pd-config-modal button.pd-config-connect-btn,
 .pd-config-modal button.pd-view-picker-btn {
-  height: 34px; gap: 8px; padding: 0 13px !important; border-radius: 9px !important;
+  height: 34px; gap: 8px;
   border: 1px solid var(--pd-card-border); background: var(--pd-card-bg); color: var(--text-normal);
   font-size: 12.5px; font-weight: 550;
 }
+.pd-config-modal button.pd-config-connect-btn:not(#pd-boost),
+.pd-config-modal button.pd-view-picker-btn:not(#pd-boost) { padding: 0 13px; border-radius: 9px; }
 .pd-config-modal button.pd-config-connect-btn:hover,
 .pd-config-modal button.pd-view-picker-btn:hover { border-color: color-mix(in srgb, var(--pd-accent) 55%, transparent); background: var(--pd-card-2); }
 .pd-config-modal .pd-config-connect-ic svg,
@@ -1262,11 +1267,12 @@ button.pd-dm-toggle-btn {
 .pd-config-modal .pd-pm-key { font-family: var(--font-monospace); font-size: 12px; }
 /* .addbtn (nút "+ Thêm cột") — số ĐÚNG mockup: 32px · 12px · gap6 · font12 · 550 */
 .pd-config-modal .pd-pm-add .pd-navg-add {
-  height: 32px !important; gap: 6px; padding: 0 12px !important; border-radius: 9px !important;
+  gap: 6px;
   border: 1px dashed color-mix(in srgb, var(--pd-accent) 45%, transparent);
-  background: transparent; color: var(--pd-accent); font-size: 12px !important; font-weight: 550 !important;
+  background: transparent; color: var(--pd-accent);
 }
-.pd-config-modal .pd-pm-add-select { height: 32px !important; }
+.pd-config-modal .pd-pm-add .pd-navg-add:not(#pd-boost) { height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12px; font-weight: 550; }
+.pd-config-modal .pd-pm-add-select:not(#pd-boost) { height: 32px; }
 .pd-config-modal .pd-pm-add .pd-navg-add svg { width: 13px; height: 13px; }
 
 /* Bỏ bố cục hai cột (nhãn-trái ô-phải) của Obsidian — đó là cái làm panel trông như form settings.
@@ -1365,16 +1371,17 @@ button.pd-dm-toggle-btn {
   padding-right: var(--pd-s6);
 }
 
-/* nhịp field: bám mockup. !important vì Obsidian ĐÈ (đo được padding 16px thắng rule 0,2,0 của tôi
+/* nhịp field: bám mockup. Bậc ID (:not(#pd-boost)) vì Obsidian ĐÈ (đo được padding 16px thắng rule 0,2,0 của tôi
    — Obsidian dùng `.modal .setting-item` cùng độ đặc hiệu, nạp sau). Ép để khớp con số mockup. */
-.pd-config-modal .setting-item { padding: 9px 0 !important; display: block !important; border-top: 0 !important; }
-.pd-config-modal .setting-item-info { margin: 0 0 7px !important; padding: 0 !important; }
-.pd-config-modal .setting-item-control { width: 100% !important; justify-content: flex-start !important; }
-.pd-config-modal .setting-item-name { font-size: var(--pd-fs-sub) !important; font-weight: 600 !important; color: var(--pd-muted, var(--text-muted)) !important; }
+.pd-config-modal .setting-item:not(#pd-boost) { padding: 9px 0; display: block; border-top: 0; }
+.pd-config-modal .setting-item-info:not(#pd-boost) { margin: 0 0 7px; padding: 0; }
+.pd-config-modal .setting-item-control:not(#pd-boost) { width: 100%; justify-content: flex-start; }
+.pd-config-modal .setting-item-name:not(#pd-boost) { font-size: var(--pd-fs-sub); font-weight: 600; color: var(--pd-muted, var(--text-muted)); }
 /* tabs bám mockup (.tab: padding 9px 13px, 13px, gạch chân 2px THẲNG accent).
-   border-radius: 0 !important — Obsidian mặc định bo 7px cho <button> làm gạch chân CONG hai đầu. */
+   border-radius: 0 (bậc ID) — Obsidian mặc định bo 7px cho <button> làm gạch chân CONG hai đầu. */
 .pd-config-modal .pd-config-tabs { gap: 2px; margin-bottom: var(--pd-s3); }
-.pd-config-modal .pd-config-tab { padding: 9px 13px; font-size: 13px; font-weight: 550; border-radius: 0 !important; }
+.pd-config-modal .pd-config-tab { padding: 9px 13px; font-size: 13px; font-weight: 550; }
+.pd-config-modal .pd-config-tab:not(#pd-boost) { border-radius: 0; }
 
 .pd-config-connect {
   display: flex;
@@ -1538,7 +1545,8 @@ button.pd-filters-add {
 }
 .pd-filters-chip-x { cursor: pointer; color: var(--text-faint); padding: 0 3px; }
 .pd-filters-chip-x:hover { color: var(--pd-bad); }
-.pd-filters-chip-input { flex: 1 1 90px; min-width: 80px; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 12px; }
+.pd-filters-chip-input { flex: 1 1 90px; min-width: 80px; font-size: 12px; }
+.pd-filters-chip-input:not(#pd-boost) { border: 0; background: transparent; box-shadow: none; }
 
 /* ============ S10.2 (AD-11) — chip Phương diện / Chỉ số trong panel "Dữ liệu" ============
    Modal nằm NGOÀI .pd-root nên token --pd-* không có ở đây → mỗi var() có fallback về token
@@ -1654,8 +1662,9 @@ svg.pd-sti { width: 14px; height: 14px; flex: none; }
 .pdw-coll-link.is-clickable { cursor: pointer; color: var(--pd-accent); }
 .pdw-coll-table td.t { font-weight: 600; }
 /* #65 — Định dạng có điều kiện: nền pha từ Vai trò (--pd-cf = Trạng thái hoặc Thang dữ liệu), chữ giữ mực thường. */
-.pdw-coll-table td.pd-cf-col { padding-left: 8px !important; }
-.pdw-coll-table td.pd-cf { background: color-mix(in srgb, var(--pd-cf) 24%, transparent); color: var(--pd-text) !important; }
+.pdw-coll-table td.pd-cf-col:not(#pd-boost) { padding-left: 8px; }
+.pdw-coll-table td.pd-cf { background: color-mix(in srgb, var(--pd-cf) 24%, transparent); }
+.pdw-coll-table td.pd-cf:not(#pd-boost) { color: var(--pd-text); }
 .pd-prop-empty { color: var(--text-faint); }
 .pd-prop-check {
   width: 15px;
@@ -2933,9 +2942,9 @@ label.pd-ap-accent-pick {
 }
 .pd-navg-head { display: flex; align-items: center; gap: var(--pd-s2, 8px); margin-bottom: var(--pd-s2, 8px); }
 .pd-navg-name {
-  flex: 1 1 auto; min-width: 0; border: 0 !important; background: transparent !important;
-  box-shadow: none !important; font-weight: 700; font-size: var(--pd-fs-body, 13px); padding: 0 !important;
+  flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: var(--pd-fs-body, 13px);
 }
+.pd-navg-name:not(#pd-boost) { border: 0; background: transparent; box-shadow: none; padding: 0; }
 .pd-navg-tools, .pd-navi-tools { display: flex; gap: 2px; flex: 0 0 auto; }
 .pd-navg-empty { font-size: var(--pd-fs-row, 12px); color: var(--text-faint); padding: var(--pd-s1) 0 var(--pd-s2, 8px); }
 
@@ -3535,7 +3544,8 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
    Biến Obsidian ghi đè ở con (> *) trỏ về token đã tính ở .pds — tính ở cha nên không tự tham chiếu vòng. */
 .pds { --pds-ac: var(--pd-accent); --pds-ease: cubic-bezier(.2,.8,.2,1);
   --pds-surf: var(--pd-block-bg); --pds-surf2: var(--pd-block-bg-2);
-  padding-top: 0 !important; background: var(--pd-overlay-bg); }
+  background: var(--pd-overlay-bg); }
+.pds:not(#pd-boost) { padding-top: 0; }
 .pds > * {
   --modal-background: var(--pd-overlay-bg);
   --background-primary: var(--pd-overlay-bg);
@@ -3566,7 +3576,7 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
   -webkit-mask: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
 .pds-presets::-webkit-scrollbar { display: none; }
 .pds-scroll { position: relative; }
-.pds button.pds-arr { all: unset; cursor: pointer; position: absolute; top: 46px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--pds-surf2); color: var(--text-normal); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.pds button.pds-arr { appearance: unset; -webkit-app-region: unset; align-items: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; corner-shape: unset; box-sizing: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; cursor: pointer; position: absolute; top: 46px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--pds-surf2); color: var(--text-normal); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 .pds button.pds-arr:hover { background: var(--pds-ac); color: var(--text-on-accent); }
 .pds button.pds-arr.is-l { left: -6px; } .pds button.pds-arr.is-r { right: -6px; }
 .pds button.pds-arr svg { width: 16px; height: 16px; }
@@ -3595,7 +3605,7 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 .pds-pv-donut { width: 64px; height: 64px; border-radius: 50%; margin: 8px auto 0; background: conic-gradient(var(--pd-accent) 0 55%, color-mix(in srgb, var(--pd-accent) 40%, transparent) 0); -webkit-mask: radial-gradient(circle 21px, transparent 98%, #000); mask: radial-gradient(circle 21px, transparent 98%, #000); }
 
 .pds-tabs { position: sticky; top: calc(-1 * var(--size-4-8, 32px)); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin: 0 calc(-1 * var(--size-4-8, 32px)); padding: 0 var(--size-4-8, 32px); background: var(--modal-background, var(--background-primary)); border-bottom: 1px solid var(--background-modifier-border); box-shadow: 0 8px 16px -12px rgba(0,0,0,.4); }
-.pds-tabs button { all: unset; cursor: pointer; position: relative; padding: 14px 12px 13px; color: var(--text-muted); font-size: var(--font-ui-small); transition: color .2s; }
+.pds-tabs button { appearance: unset; -webkit-app-region: unset; display: unset; align-items: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; border: unset; border-radius: unset; corner-shape: unset; background: unset; box-shadow: unset; box-sizing: unset; width: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; cursor: pointer; position: relative; padding: 14px 12px 13px; color: var(--text-muted); font-size: var(--font-ui-small); transition: color .2s; }
 .pds-tabs button:hover, .pds-tabs button.is-on { color: var(--text-normal); }
 .pds-tabs button.is-on { font-weight: 600; }
 .pds-tabs button.is-on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--pds-ac); }
@@ -3626,7 +3636,7 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 .pds-cd.is-pick:hover { transform: translateY(-2px); }
 .pds-cd.is-pick:focus-visible { outline: 2px solid var(--pds-ac); outline-offset: 2px; }
 .pds-cd.is-on { box-shadow: 0 0 0 2px var(--pds-ac), 0 10px 30px color-mix(in srgb, var(--pds-ac) 18%, transparent); }
-.pds .pds-cd :is(h4, .pds-h4) { margin: 0; padding-left: 0; text-indent: 0; font-size: var(--font-ui-medium); font-weight: 600; }
+.pds .pds-cd :is(h4, .pds-h4) { margin: 0; padding-left: 0; font-size: var(--font-ui-medium); font-weight: 600; }
 .pds-cd p { margin: 4px 0 0; color: var(--text-muted); font-size: var(--font-ui-small); line-height: 1.5; }
 .pds-cd.has-tr :is(h4, .pds-h4), .pds-cd.has-tr > p { padding-right: 46px; }
 .pds-tr { position: absolute; top: 14px; right: 14px; }
@@ -3658,12 +3668,12 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 
 /* Ô chọn bằng hình */
 .pds-sws { display: flex; gap: 10px; }
-.pds button.pds-swc { all: unset; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); transition: transform .15s; }
+.pds button.pds-swc { appearance: unset; -webkit-app-region: unset; display: unset; align-items: unset; justify-content: unset; text-align: unset; color: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; corner-shape: unset; box-sizing: unset; outline: unset; outline-offset: unset; user-select: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); transition: transform .15s; }
 .pds button.pds-swc:hover { transform: scale(1.12); }
 .pds button.pds-swc.is-on { box-shadow: 0 0 0 2px var(--modal-background, var(--background-primary)), 0 0 0 4px var(--c); }
 .pds button.pds-swc:focus-visible { outline: 2px solid var(--text-normal); outline-offset: 3px; }
 .pds-vis { display: flex; flex-wrap: wrap; gap: 12px; }
-.pds button.pds-vo { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.pds button.pds-vo { appearance: unset; -webkit-app-region: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; border-radius: unset; corner-shape: unset; background: unset; box-shadow: unset; box-sizing: unset; width: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .pds-vo.is-on { color: var(--text-normal); }
 .pds-fr { position: relative; width: 76px; height: 54px; border-radius: 10px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); overflow: hidden; transition: box-shadow .2s var(--pds-ease), transform .2s var(--pds-ease); }
 .pds-vo:hover .pds-fr { transform: translateY(-2px); }
@@ -4075,7 +4085,8 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pdw-calw-tg-allday { margin: var(--pd-s1) 0; align-items: start; }
 .pdw-calw-tg-lbl { font-size: var(--pd-fs-micro); color: var(--pd-faint); text-align: right; padding-top: var(--pd-s0_5); }
 .pdw-calw-tg-allday > div { display: flex; flex-direction: column; gap: var(--pd-s0_5); min-width: 0; }
-.pdw-calw-tg-scroll { flex: 1; min-height: 0; overflow-y: auto !important; margin-top: var(--pd-s1); }
+.pdw-calw-tg-scroll { flex: 1; min-height: 0; margin-top: var(--pd-s1); }
+.pdw-calw-tg-scroll:not(#pd-boost) { overflow-y: auto; }
 .pdw-calw-tg-body { position: relative; display: grid; grid-template-columns: 44px repeat(var(--cols, 7), minmax(0, 1fr)); gap: var(--pd-s1); }
 .pdw-calw-tg-hours { position: relative; }
 .pdw-calw-tg-hours > div { position: absolute; right: var(--pd-s1_5); transform: translateY(-50%); font-size: var(--pd-fs-micro); color: var(--pd-faint); font-variant-numeric: tabular-nums; }
@@ -4222,7 +4233,7 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pds-build b { display: block; font-size: var(--font-ui-medium); }
 .pds-build p { margin: 3px 0 10px; color: var(--text-muted); font-size: var(--font-ui-small); }
 .pds-build-acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.pds button.pds-pill { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px; border-radius: 99px; background: var(--pds-surf2); font-size: var(--font-ui-small); font-weight: 600; color: var(--text-normal); }
+.pds button.pds-pill { appearance: unset; -webkit-app-region: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; border: unset; corner-shape: unset; box-shadow: unset; box-sizing: unset; width: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px; border-radius: 99px; background: var(--pds-surf2); font-size: var(--font-ui-small); font-weight: 600; color: var(--text-normal); }
 .pds button.pds-pill.is-pri { background: var(--pds-ac); color: var(--text-on-accent); }
 .pds button.pds-pill svg { width: 15px; height: 15px; }
 .pds-homerow { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--pds-surf); }
@@ -4230,7 +4241,7 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pds-homerow b { display: block; font-size: var(--font-ui-medium); }
 .pds-homerow small { color: var(--text-muted); }
 .pds-homerow .pds-btn { margin-left: auto; }
-.pds button.pds-ib { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--text-muted); }
+.pds button.pds-ib { appearance: unset; -webkit-app-region: unset; align-items: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; corner-shape: unset; background: unset; box-shadow: unset; box-sizing: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--text-muted); }
 .pds button.pds-ib:hover { background: var(--pds-surf2); color: var(--text-normal); }
 .pds button.pds-ib.is-del:hover { color: var(--text-error); background: color-mix(in srgb, var(--text-error) 16%, transparent); }
 .pds button.pds-ib svg { width: 15px; height: 15px; }
@@ -4263,7 +4274,7 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pd-wz-q { margin: 0 0 14px; color: var(--text-faint); font-size: 13px; }
 .pd-wz-lab { margin: 18px 2px 8px; font-size: 12.5px; font-weight: 500; color: var(--text-faint); }
 .pd-wz-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-button.pd-wz-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: var(--wz-blk); box-shadow: inset 0 0 0 1px transparent; }
+button.pd-wz-card { appearance: unset; -webkit-app-region: unset; align-items: unset; justify-content: unset; text-align: unset; color: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; border: unset; corner-shape: unset; width: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: var(--wz-blk); box-shadow: inset 0 0 0 1px transparent; }
 button.pd-wz-card:hover { background: var(--wz-blk2); }
 button.pd-wz-card.is-on { background: var(--wz-blk2); box-shadow: inset 0 0 0 1.5px var(--wz-ac); }
 .pd-wz-card b { font-size: 13.5px; }
@@ -4275,7 +4286,7 @@ button.pd-wz-card.is-on { background: var(--wz-blk2); box-shadow: inset 0 0 0 1.
 .pd-wz-chk svg { width: 16px; height: 16px; }
 .is-on > .pd-wz-card-h > .pd-wz-chk { visibility: visible; }
 .pd-wz-grp { border-radius: 14px; background: var(--wz-blk); padding: 4px; }
-button.pd-wz-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px; }
+button.pd-wz-row { appearance: unset; -webkit-app-region: unset; justify-content: unset; text-align: unset; color: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; border: unset; corner-shape: unset; background: unset; box-shadow: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px; }
 button.pd-wz-row:hover { background: var(--wz-blk2); }
 button.pd-wz-row + button.pd-wz-row { border-top: 1px solid color-mix(in srgb, var(--text-normal) 7%, transparent); }
 .pd-wz-tx { flex: 1; min-width: 0; }
@@ -4287,7 +4298,7 @@ button.pd-wz-row + button.pd-wz-row { border-top: 1px solid color-mix(in srgb, v
 .pd-wz-sw.is-on::after { left: 19px; background: var(--text-on-accent); }
 .pd-wz-count { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--wz-blk); color: var(--text-muted); font-size: 13px; }
 .pd-wz-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-button.pd-wz-tile { all: unset; box-sizing: border-box; cursor: pointer; position: relative; height: 72px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: var(--wz-blk2); color: var(--text-faint); box-shadow: inset 0 0 0 1px var(--background-modifier-border); }
+button.pd-wz-tile { appearance: unset; -webkit-app-region: unset; align-items: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; corner-shape: unset; width: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; box-sizing: border-box; cursor: pointer; position: relative; height: 72px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: var(--wz-blk2); color: var(--text-faint); box-shadow: inset 0 0 0 1px var(--background-modifier-border); }
 button.pd-wz-tile > .pd-bg { position: absolute; inset: 0; }
 button.pd-wz-tile > span { position: absolute; left: 8px; bottom: 6px; font-size: 11.5px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 button.pd-wz-tile.is-on { box-shadow: 0 0 0 2px var(--wz-ac); }
@@ -4500,7 +4511,7 @@ button.pd-cf-pill { position: absolute; top: var(--pd-s2); right: var(--pd-s3); 
 .pd-rp-fi .svg-icon { width: 13px; height: 13px; }
 .pd-rp-g.is-dis .pd-rp-f { color: var(--pd-faint); cursor: default; }
 .pd-rp-g.is-dis .pd-rp-f:hover { background: none; }
-.pd-rp button.pd-rp-more { all: unset; display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 6px; border-radius: 5px; font-size: 11.5px; color: var(--pd-faint); cursor: pointer; }
+.pd-rp button.pd-rp-more { appearance: unset; -webkit-app-region: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; border: unset; corner-shape: unset; background: unset; box-shadow: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 6px; border-radius: 5px; font-size: 11.5px; color: var(--pd-faint); cursor: pointer; }
 .pd-rp button.pd-rp-more:hover { background: var(--pd-card-2); }
 .pd-rp-sug { box-sizing: border-box; margin: var(--pd-s3) 0 0; padding: var(--pd-s2_5) var(--pd-s3); border-radius: 8px; border: 1px solid color-mix(in srgb, var(--pd-accent) 35%, transparent); background: color-mix(in srgb, var(--pd-accent) 6%, transparent); font-size: 12px; }
 .pd-rp-sug.is-done { border-color: color-mix(in srgb, var(--pd-ok) 35%, transparent); background: color-mix(in srgb, var(--pd-ok) 6%, transparent); }
@@ -4778,7 +4789,7 @@ button.pd-dm-model-btn { margin-bottom: var(--pd-s3); }
 .pd-esrc-tag { display: inline-flex; align-items: center; margin-left: auto; font-size: var(--pd-fs-sub); padding: 1px var(--pd-s2); border-radius: 999px; background: var(--pd-card-2); color: var(--pd-muted); white-space: nowrap; flex: 0 0 auto; }
 .pd-esrc-tag.is-man { background: color-mix(in srgb, var(--pd-accent) 11%, transparent); color: var(--pd-accent); }
 .pd-esrc-tag.is-use { background: color-mix(in srgb, var(--pd-ok) 12%, transparent); color: var(--pd-ok); }
-.pd-scope button.pd-esrc-more { all: unset; display: flex; align-items: center; gap: var(--pd-s1_5); width: 100%; box-sizing: border-box; padding: var(--pd-s1_5); border-radius: var(--pd-radius-sm); font-size: var(--pd-fs-sub); color: var(--pd-faint); cursor: pointer; }
+.pd-scope button.pd-esrc-more { appearance: unset; -webkit-app-region: unset; justify-content: unset; text-align: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; border: unset; corner-shape: unset; background: unset; box-shadow: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; display: flex; align-items: center; gap: var(--pd-s1_5); width: 100%; box-sizing: border-box; padding: var(--pd-s1_5); border-radius: var(--pd-radius-sm); font-size: var(--pd-fs-sub); color: var(--pd-faint); cursor: pointer; }
 .pd-scope button.pd-esrc-more:hover { background: var(--pd-card-2); }
 .pd-esrc-hint2 { padding: var(--pd-s1_5) var(--pd-s2); }
 .pd-esrc-note { display: flex; gap: var(--pd-s2); align-items: flex-start; margin-top: var(--pd-s2); padding: var(--pd-s2) var(--pd-s2_5); border-radius: var(--pd-radius-sm); background: color-mix(in srgb, var(--pd-accent) 7%, transparent); font-size: var(--pd-fs-sub); color: var(--pd-muted); line-height: 1.45; }
@@ -4856,7 +4867,7 @@ button.pd-ea-opt.is-on { border-color: var(--pd-accent); background: color-mix(i
 .pd-mdl .pd-mdl-ln.is-suggest .mid { stroke: var(--pd-accent); stroke-dasharray: 2 2; }
 .pd-mdl .pd-mdl-hd button.pd-mdl-cmore { padding: 2px; margin-right: -4px; color: var(--pd-muted); cursor: pointer; }
 .pd-mdl .pd-mdl-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 12px; }
-.pd-mdl button.pd-mdl-opt { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--pd-hair); cursor: pointer; font-size: 13px; }
+.pd-mdl button.pd-mdl-opt { appearance: unset; -webkit-app-region: unset; justify-content: unset; text-align: unset; color: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; corner-shape: unset; background: unset; box-shadow: unset; width: unset; height: unset; outline: unset; outline-offset: unset; user-select: unset; transition: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--pd-hair); cursor: pointer; font-size: 13px; }
 .pd-mdl button.pd-mdl-opt:hover { background: var(--pd-card-2); }
 .pd-mdl button.pd-mdl-opt.is-on { border-color: var(--pd-accent); box-shadow: 0 0 0 1px var(--pd-accent) inset; background: color-mix(in srgb, var(--pd-accent) 6%, transparent); }
 .pd-mdl .pd-mdl-opt > i { color: var(--pd-accent); margin-top: 2px; }
@@ -5043,25 +5054,31 @@ button.pd-too-large-btn { flex: none; }
 .pdw-cw-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: transparent; }
 
 /* ==== Lớp tiện ích thay style inline tĩnh (luật obsidianmd/no-static-styles-assignment) ====
-   Trước đây đặt bằng el.style / setAttribute("style"). Inline style thắng mọi rule thường,
-   nên các lớp này dùng !important để giữ đúng thứ tự ưu tiên cũ. */
+   Trước đây đặt bằng el.style / setAttribute("style"). Inline style thắng mọi rule thường, nên các lớp này
+   lên bậc ID (:not(#pd-boost)) để thắng rule thành phần. Còn !important ở chỗ phần tử CÓ style inline cùng thuộc tính
+   phải thắng: .pd-u-hidden (chân acal có display:flex inline), ink/bg-faint (màu inline của dòng trạng thái),
+   height của svg-118/150/96/fluid (fitChartSvgs đặt style.height inline), abs-fill (containerEl của leaf Obsidian). */
 .pd-u-hidden { display: none !important; }
-.pd-u-invisible { visibility: hidden !important; }
-.pd-u-flex { display: flex !important; }
-.pd-u-block { display: block !important; }
-.pd-u-block-center { display: block !important; margin: 0 auto !important; }
-.pd-u-noflex { flex: 0 0 auto !important; }
-.pd-u-grow { flex: 1 !important; min-height: 0 !important; }
-.pd-u-grow-auto { flex: 1 1 auto !important; min-height: 0 !important; }
+.pd-u-invisible:not(#pd-boost) { visibility: hidden; }
+.pd-u-flex:not(#pd-boost) { display: flex; }
+.pd-u-block:not(#pd-boost) { display: block; }
+.pd-u-block-center:not(#pd-boost) { display: block; margin: 0 auto; }
+.pd-u-noflex:not(#pd-boost) { flex: 0 0 auto; }
+.pd-u-grow:not(#pd-boost) { flex: 1; min-height: 0; }
+.pd-u-grow-auto:not(#pd-boost) { flex: 1 1 auto; min-height: 0; }
 .pd-u-abs-fill { position: absolute !important; inset: 0 !important; }
-.pd-u-svg-11 { width: 11px !important; height: 11px !important; }
-.pd-u-svg-118 { width: 118px !important; height: 118px !important; }
-.pd-u-svg-150 { width: 150px !important; height: 150px !important; }
-.pd-u-svg-158 { width: 158px !important; height: 158px !important; }
-.pd-u-svg-96 { width: 100% !important; max-width: 96px !important; height: auto !important; }
-.pd-u-svg-fluid { width: 100% !important; height: auto !important; }
-.pd-u-svg-full { width: 100% !important; height: 100% !important; display: block !important; }
-.pd-u-svg-cover { position: static !important; width: 100% !important; height: 100% !important; display: block !important; }
+.pd-u-svg-11:not(#pd-boost) { width: 11px; height: 11px; }
+.pd-u-svg-118:not(#pd-boost) { width: 118px; }
+.pd-u-svg-118 { height: 118px !important; }
+.pd-u-svg-150:not(#pd-boost) { width: 150px; }
+.pd-u-svg-150 { height: 150px !important; }
+.pd-u-svg-158:not(#pd-boost) { width: 158px; height: 158px; }
+.pd-u-svg-96:not(#pd-boost) { width: 100%; max-width: 96px; }
+.pd-u-svg-96 { height: auto !important; }
+.pd-u-svg-fluid:not(#pd-boost) { width: 100%; }
+.pd-u-svg-fluid { height: auto !important; }
+.pd-u-svg-full:not(#pd-boost) { width: 100%; height: 100%; display: block; }
+.pd-u-svg-cover:not(#pd-boost) { position: static; width: 100%; height: 100%; display: block; }
 .pd-u-ink-faint { color: var(--pd-faint) !important; }
 .pd-u-bg-faint { background: var(--pd-faint) !important; }
 .pd-pop.pd-pop-anchored { left: 8px; }

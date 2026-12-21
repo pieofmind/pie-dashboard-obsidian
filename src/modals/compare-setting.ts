@@ -36,7 +36,7 @@ export function renderCompareSetting(container: HTMLElement, ctx: CompareSetting
   row.addDropdown((d) => {
     d.selectEl.addClass("pd-cfg-select");
     d.addOption(FOLLOW, "Theo dashboard");
-    (["off", "previous", "yoy"] as CompareMode[]).forEach((m) => d.addOption(m, COMPARE_MODE_LABEL[m]));
+    (["off", "previous", "yoy"] as CompareMode[]).forEach((m) => { d.addOption(m, COMPARE_MODE_LABEL[m]); });
     d.setValue(own ?? FOLLOW).setDisabled(!ctx.hasDateField).onChange((v) => {
       const { compare: _c, comparePeriod: _p, ...rest } = ctx.spec();
       ctx.applySpec(v === FOLLOW ? rest : { ...rest, compare: v as CompareMode, ...(v === "off" ? {} : { comparePeriod: _p ?? dash.period }) });
@@ -52,7 +52,7 @@ export function renderCompareSetting(container: HTMLElement, ctx: CompareSetting
     .setName("Kỳ")
     .setDesc(`Tính từ hôm nay (${now.getDate()}/${now.getMonth() + 1}); kỳ đang dở so cùng số ngày: ${q.currentText} ${q.priorText}.`)
     .addDropdown((d) => {
-      COMPARE_PERIODS.forEach((p) => d.addOption(p, COMPARE_PERIOD_LABEL[p]));
+      COMPARE_PERIODS.forEach((p) => { d.addOption(p, COMPARE_PERIOD_LABEL[p]); });
       d.setValue(eff.period).onChange((v) => {
         ctx.applySpec({ ...ctx.spec(), comparePeriod: v as ComparePeriod });
         ctx.rerender();

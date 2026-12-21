@@ -1,6 +1,6 @@
 import { setIcon } from "obsidian";
 import { hueRole } from "./chart-models";
-import { chip, h, icon, lifeCard, mono } from "./life-kit";
+import { h, icon, lifeCard, mono } from "./life-kit";
 import { asArr, str as toText } from "../data/json-read";
 
 /* ============================================================

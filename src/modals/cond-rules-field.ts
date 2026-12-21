@@ -3,7 +3,7 @@
 // nút `.pd-navbtn`, "Thêm" `.pd-navg-add`). Dùng ở ô Kiểu dáng của widget (có cột Field) và màn Sửa schema (Field là chủ).
 import { setIcon } from "obsidian";
 import type { WidgetField } from "../registry";
-import { COND_COLOR_LABEL, COND_COLORS, COND_OP_LABEL, COND_OPS, parseCondRules, type CondOp, type CondRule } from "../data/cond-format";
+import { COND_COLOR_LABEL, COND_COLORS, COND_OP_LABEL, parseCondRules, type CondOp, type CondRule } from "../data/cond-format";
 import type { StatusLevel } from "../data/status-scale";
 
 const NO_VALUE = new Set<CondOp>(["empty", "scale"]);

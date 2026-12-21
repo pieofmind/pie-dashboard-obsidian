@@ -364,7 +364,7 @@ export class DataModelModal extends PdModal {
     svg.empty();
     const ns = "http://www.w3.org/2000/svg";
     const mk = <K extends keyof SVGElementTagNameMap>(p: Element, tag: K, attrs: Record<string, string>): SVGElementTagNameMap[K] => {
-      const n = document.createElementNS(ns, tag);
+      const n = window.document.createElementNS(ns, tag);
       for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
       p.appendChild(n);
       return n;
@@ -535,7 +535,7 @@ export class DataModelModal extends PdModal {
         if (Math.abs(x - sx) + Math.abs(y - sy) > 4) this.moved = true;
         if (!this.moved || !this.svgEl) return;
         if (!ghost) {
-          ghost = document.createElementNS(ns, "line");
+          ghost = window.document.createElementNS(ns, "line");
           ghost.setAttribute("class", "pd-mdl-ghost");
           this.svgEl.appendChild(ghost);
         }
@@ -551,7 +551,7 @@ export class DataModelModal extends PdModal {
         const wasMoved = this.moved;
         window.setTimeout(() => (this.moved = false));
         if (!wasMoved) return;
-        const t = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-pdf]");
+        const t = window.document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-pdf]");
         const [te, tf] = (t?.dataset.pdf ?? "").split("|");
         if (!te || te === eid) return;
         const ex = this.items.find((i) => i.stored && ((i.rel.fromEntity === eid && i.rel.toEntity === te) || (i.rel.fromEntity === te && i.rel.toEntity === eid)));

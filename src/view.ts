@@ -61,6 +61,7 @@ import { SaveTemplateModal } from "./modals/save-template-modal";
 import { SidebarNavModal } from "./modals/sidebar-nav-modal";
 import { TemplatePickerModal } from "./modals/template-picker-modal";
 import { WidgetConfigModal } from "./modals/widget-config-modal";
+import { confirmModal } from "./modals/confirm-modal";
 import { normalizeDashboardName } from "./dashboard-name";
 import { CollectionService } from "./data/collection-service";
 import { dashboardColumnRefs, type ColumnRefs } from "./data/used-columns";
@@ -105,7 +106,6 @@ import {
   GRID_COLUMNS,
   VIEW_TYPE_DASHBOARD,
   WidgetInstance,
-  DashboardThemeId,
 } from "./types";
 import { DashboardStore } from "./store";
 import { WidgetDef, WidgetRegistry, hasBinding, resolveWidgetShell, hasActiveField } from "./registry";
@@ -323,10 +323,10 @@ export class DashboardView extends ItemView {
 
     // Esc: đóng popover/palette đang mở trước, không thì thoát Edit mode.
     // Chỉ xử lý khi view đang active và không có modal/menu đang mở.
-    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+    this.registerDomEvent(window.document, "keydown", (evt: KeyboardEvent) => {
       if (evt.key !== "Escape") return;
-      if (this.app.workspace.activeLeaf !== this.leaf) return;
-      if (document.querySelector(".modal-container, .menu")) return;
+      if (this.app.workspace.getActiveViewOfType(DashboardView) !== this) return;
+      if (activeDocument.querySelector(".modal-container, .menu")) return;
       if (this.switcherEl) {
         evt.preventDefault();
         this.closeSwitcher();
@@ -357,18 +357,20 @@ export class DashboardView extends ItemView {
       this.exitEditMode();
     });
     // #67 — Cmd/Ctrl+Z hoàn tác, Cmd/Ctrl+Shift+Z làm lại; chỉ trong Edit mode, không khi modal/menu đang mở.
-    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
-      if (!this.editMode || this.app.workspace.activeLeaf !== this.leaf) return;
-      if (document.querySelector(".modal-container, .menu")) return;
+    this.registerDomEvent(window.document, "keydown", (evt: KeyboardEvent) => {
+      if (!this.editMode || this.app.workspace.getActiveViewOfType(DashboardView) !== this) return;
+      if (activeDocument.querySelector(".modal-container, .menu")) return;
       const action = historyKeyAction(evt);
       if (!action) return;
       evt.preventDefault();
       void this.runHistory(action);
     });
     // Click ngoài popover → đóng (palette chỉ đóng qua Esc/×, xem openAddMenu).
-    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+    this.registerDomEvent(window.document, "mousedown", (evt: MouseEvent) => {
       const target = evt.target as Node;
-      if (this.switcherEl && !this.switcherEl.contains(target)) this.closeSwitcher();
+      // Bấm trong modal mở từ switcher (xác nhận xoá) không tính là bấm ra ngoài: switcher giữ mở để refresh danh sách.
+      const inModal = target.instanceOf(Element) && target.closest(".modal-container") !== null;
+      if (this.switcherEl && !inModal && !this.switcherEl.contains(target)) this.closeSwitcher();
       if (this.appearanceEl && !this.appearanceEl.contains(target)) this.closeAppearance();
       if (this.dataMenuEl && !this.dataMenuEl.contains(target)) this.closeDataMenu();
     });
@@ -444,10 +446,10 @@ export class DashboardView extends ItemView {
    *  kéo/đổi cỡ widget không ăn. Chuyển tiếp sự kiện của cửa sổ đó sang document chính. */
   private forwardPopoutPointer(): void {
     const doc = this.containerEl.ownerDocument;
-    if (doc === document || doc === this.forwardedDoc) return;
+    if (doc === window.document || doc === this.forwardedDoc) return;
     this.forwardedDoc = doc;
     for (const type of ["mousemove", "mouseup"] as const) {
-      this.registerDomEvent(doc, type, (e: MouseEvent) => document.dispatchEvent(new MouseEvent(type, e)), { capture: true });
+      this.registerDomEvent(doc, type, (e: MouseEvent) => window.document.dispatchEvent(new MouseEvent(type, e)), { capture: true });
     }
   }
 
@@ -984,7 +986,7 @@ export class DashboardView extends ItemView {
     setIcon(ico, "layout-dashboard");
     const nm = row.createDiv({ cls: "pd-dash-row-nm" });
     nm.createEl("b", { text: d.name });
-    nm.createEl("span", { text: `${d.widgets.length} widget` });
+    nm.createSpan({ text: `${d.widgets.length} widget` });
     // Gom 3 nút vào một cụm để chúng dính sát nhau, không giãn theo gap của cả dòng.
     const tools = row.createDiv({ cls: "pd-dash-row-tools" });
     const ren = tools.createDiv({
@@ -1043,7 +1045,7 @@ export class DashboardView extends ItemView {
       new Notice("Phải giữ lại ít nhất 1 dashboard");
       return;
     }
-    const ok = window.confirm(`Xoá dashboard "${d.name}"?`);
+    const ok = await confirmModal(this.app, `Xoá dashboard "${d.name}"?`);
     if (!ok) return;
     const wasActive = this.store.getActiveId() === d.id;
     const removed = await this.store.removeDashboard(d.id);
@@ -1133,7 +1135,7 @@ export class DashboardView extends ItemView {
       setIcon(ico, COLLECTION_KIND_ICON[c.source.kind] || "database");
       const nm = row.createDiv({ cls: "pd-dm-row-nm" });
       nm.createEl("b", { text: c.name });
-      nm.createEl("span", { text: `${count} view` });
+      nm.createSpan({ text: `${count} view` });
       row.onclick = () => {
         this.closeDataMenu();
         this.openDataManager();
@@ -1603,7 +1605,7 @@ export class DashboardView extends ItemView {
       new Notice("Phải giữ lại ít nhất 1 dashboard");
       return;
     }
-    const ok = window.confirm(`Xoá dashboard "${active.name}"?`);
+    const ok = await confirmModal(this.app, `Xoá dashboard "${active.name}"?`);
     if (!ok) return;
     const removed = await this.store.removeDashboard(active.id);
     if (!removed) {
@@ -1625,7 +1627,7 @@ export class DashboardView extends ItemView {
 
   /** Obsidian đang ở theme tối? (class do chính Obsidian gắn lên body). */
   private obsidianIsDark(): boolean {
-    return document.body.classList.contains("theme-dark");
+    return activeDocument.body.classList.contains("theme-dark");
   }
 
   private applyDashboardTheme(root: HTMLElement, dashboard: DashboardDef | null): void {
@@ -1709,7 +1711,7 @@ export class DashboardView extends ItemView {
       // Nền SVG tự vẽ (chuỗi tĩnh trong data/bg-patterns.ts, không lấy từ người dùng) → parse thành nút SVG.
       const svg = new DOMParser().parseFromString(bgPatternSvg(bg.pattern), "image/svg+xml").documentElement;
       el.addClass("is-pattern");
-      el.appendChild(document.importNode(svg, true));
+      el.appendChild(activeDocument.importNode(svg, true));
     } else {
       const url = guardUrl(this.resolveVaultImage(bg.src));
       if (!url) return;
@@ -2441,8 +2443,8 @@ export class DashboardView extends ItemView {
       this.hugObservers.get(inst.id)?.disconnect();
       let frame = 0;
       const ro = new ResizeObserver(() => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
+        window.cancelAnimationFrame(frame);
+        frame = window.requestAnimationFrame(() => {
           if (item.isConnected) GridStack.resizeToContentCB?.(item);
         });
       });

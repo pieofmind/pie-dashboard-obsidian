@@ -37,7 +37,7 @@ export class DashboardAppearanceModal extends PdModal {
     contentEl.createEl("h3", { text: "Theme & Cover" });
 
     new Setting(contentEl).setName("Theme preset").addDropdown((d) => {
-      Object.values(THEME_PRESETS).forEach((preset) => d.addOption(preset.id, preset.label));
+      Object.values(THEME_PRESETS).forEach((preset) => { d.addOption(preset.id, preset.label); });
       d.setValue(this.themeId).onChange((v) => (this.themeId = v));
     });
 
@@ -47,7 +47,7 @@ export class DashboardAppearanceModal extends PdModal {
     });
 
     new Setting(contentEl).setName("Cover kind").addDropdown((d) => {
-      ["gradient", "image", "url", "none"].forEach((kind) => d.addOption(kind, kind));
+      ["gradient", "image", "url", "none"].forEach((kind) => { d.addOption(kind, kind); });
       d.setValue(this.coverKind).onChange((v) => (this.coverKind = v as DashboardCoverConfig["kind"]));
     });
 
@@ -71,7 +71,7 @@ export class DashboardAppearanceModal extends PdModal {
     );
 
     new Setting(contentEl).setName("Cover position").addDropdown((d) => {
-      ["center", "top", "bottom", "left", "right"].forEach((pos) => d.addOption(pos, pos));
+      ["center", "top", "bottom", "left", "right"].forEach((pos) => { d.addOption(pos, pos); });
       d.setValue(this.coverPosition).onChange((v) => (this.coverPosition = v));
     });
 

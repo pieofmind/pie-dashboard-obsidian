@@ -39,7 +39,7 @@ export class InstallPackModal extends PdModal {
       text: "Gói tạo một dashboard, các thư mục dữ liệu và note Hướng dẫn cập nhật. Không có số mẫu: dashboard chạy trên note của anh/chị.",
     });
     new Setting(contentEl).setName("Gói").addDropdown((d) => {
-      this.packs.forEach((p, i) => d.addOption(String(i), p.manifest.tier === "pro" ? `${p.manifest.name} · Pro` : p.manifest.name));
+      this.packs.forEach((p, i) => { d.addOption(String(i), p.manifest.tier === "pro" ? `${p.manifest.name} · Pro` : p.manifest.name); });
       d.onChange((v) => this.choose(this.packs[Number(v)]));
     });
     this.formEl = contentEl.createDiv();

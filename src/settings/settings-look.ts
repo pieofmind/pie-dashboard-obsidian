@@ -151,6 +151,6 @@ export function renderBackground(host: HTMLElement, ctx: SettingsCtx): void {
 
 function patternEl(key: string): HTMLElement {
   const el = createDiv({ cls: "pd-bg is-pattern" });
-  el.appendChild(document.importNode(new DOMParser().parseFromString(bgPatternSvg(key), "image/svg+xml").documentElement, true));
+  el.appendChild(activeDocument.importNode(new DOMParser().parseFromString(bgPatternSvg(key), "image/svg+xml").documentElement, true));
   return el;
 }

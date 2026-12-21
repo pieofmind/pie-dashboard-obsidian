@@ -1,6 +1,6 @@
 // Widget "Thanh tìm kiếm" (thiết kế v3): ô tìm lớn, bộ lọc loại (hàng nút / cột trái / trong ô tìm),
 // kết quả theo nhóm, khung xem trước khi widget rộng, chân có hành động và phím tắt.
-import { Menu, Notice, TFile, TFolder, setIcon } from "obsidian";
+import { Menu, Notice, setIcon } from "obsidian";
 import { getPrefs } from "../prefs";
 import type { WidgetCtx, WidgetDef } from "../registry";
 import { VIEW_TYPE_DASHBOARD } from "../types";
@@ -213,7 +213,7 @@ export const searchBarWidget: WidgetDef = {
     const pick = (k: Chip) => { chip = k; menu?.removeClass("is-open"); paintFilters(); update(); input.focus(); };
     if (scopeB && menu) {
       scopeB.onclick = (e) => { e.preventDefault(); menu.toggleClass("is-open", !menu.hasClass("is-open")); };
-      ctx.component.registerDomEvent(document, "mousedown", (e) => {
+      ctx.component.registerDomEvent(activeDocument, "mousedown", (e) => {
         if (!menu.contains(e.target as Node) && !scopeB.contains(e.target as Node)) menu.removeClass("is-open");
       });
     }
@@ -240,7 +240,7 @@ export const searchBarWidget: WidgetDef = {
           void navigator.clipboard?.writeText(app.fileManager.generateMarkdownLink(f, ""));
           new Notice("Đã chép link");
         }));
-        m.addItem((i) => i.setTitle("Hiện trong cây thư mục").setIcon("folder-open").onClick(() => op.folder(f as unknown as TFolder)));
+        m.addItem((i) => i.setTitle("Hiện trong cây thư mục").setIcon("folder-open").onClick(() => op.folder(f)));
       }
       if (e instanceof MouseEvent) m.showAtMouseEvent(e);
       else { const r = input.getBoundingClientRect(); m.showAtPosition({ x: r.left, y: r.bottom }); }
@@ -423,12 +423,12 @@ export const searchBarWidget: WidgetDef = {
       el.closest(".grid-stack-item")?.toggleClass("pd-sx-raise", !v);
       if (v) return;
       // Lật lên trên khi phía dưới (trong vùng cuộn dashboard) không đủ chỗ mà phía trên rộng hơn.
-      const box = (el.closest(".pd-scroll") ?? document.body).getBoundingClientRect();
+      const box = (el.closest(".pd-scroll") ?? activeDocument.body).getBoundingClientRect();
       const h = head.getBoundingClientRect();
       panel.toggleClass("is-above", box.bottom - h.bottom < PANEL_MIN && h.top - box.top > box.bottom - h.bottom);
     };
     input.onfocus = () => { pill.addClass("is-focus"); setIdle(false); };
-    ctx.component.registerDomEvent(document, "mousedown", (e) => {
+    ctx.component.registerDomEvent(activeDocument, "mousedown", (e) => {
       // Bấm ra ngoài thì ẩn kết quả, giữ chữ đã gõ; focus lại ô thì hiện lại. Menu Hành động nằm ngoài `el` nên bỏ qua.
       const t = e.target as HTMLElement;
       if (!el.contains(t) && !t.closest?.(".menu")) setIdle(true);

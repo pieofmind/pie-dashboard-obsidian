@@ -96,7 +96,7 @@ export function mountPreview(
   const ro = new ResizeObserver(fit);
   ro.observe(box);
   draw();
-  requestAnimationFrame(fit);
+  window.requestAnimationFrame(fit);
   return {
     refresh: () => { window.clearTimeout(timer); timer = window.setTimeout(draw, 350); },
     destroy: () => { window.clearTimeout(timer); ro.disconnect(); cmp?.unload(); },

@@ -8,7 +8,6 @@ import { DC_AGGS, type CollectionItem } from "../data/source-types";
 import { addDays, itemDay, lastMonths, readNum } from "../data/day-series";
 import { groupLabel } from "../data/aggregate";
 import { formatCompact, formatEn } from "../data/format-number";
-import { fmtGrouped } from "./dc-pure";
 
 /** Dùng CHUNG danh sách phép tính của dc-* (source-types) — cấm chép bản sao (guard verify:agg-registry). */
 export type ComboAgg = (typeof DC_AGGS)[number];

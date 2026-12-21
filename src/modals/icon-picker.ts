@@ -56,8 +56,8 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
   const closePanel = () => {
     panelEl?.remove();
     panelEl = null;
-    if (outsideHandler) document.removeEventListener("mousedown", outsideHandler, true);
-    if (scrollHandler) document.removeEventListener("scroll", scrollHandler, true);
+    if (outsideHandler) window.document.removeEventListener("mousedown", outsideHandler, true);
+    if (scrollHandler) window.document.removeEventListener("scroll", scrollHandler, true);
     outsideHandler = null;
     scrollHandler = null;
     wrap.removeClass("is-open");
@@ -107,7 +107,7 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
     // (Nguyên đo thực tế: panel cao 950px bị modal cao 750px cắt còn 750px, chỉ thấy ô tìm
     // kiếm + 1 nhãn nhóm). position: fixed + z-index: var(--layer-menu) trong CSS thoát hẳn
     // khỏi modal, tự định vị bằng positionPanel() ở trên.
-    const panel = document.body.createDiv({ cls: "pd-iconpick-panel" });
+    const panel = window.document.body.createDiv({ cls: "pd-iconpick-panel" });
     scopePopupToTheme(panel, wrap); // panel ngoài .pd-scope → copy theme để token --pd-* phân giải
     panelEl = panel;
     positionPanel(panel);
@@ -151,11 +151,11 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
     outsideHandler = (ev: MouseEvent) => {
       if (!wrap.contains(ev.target as Node) && !panel.contains(ev.target as Node)) closePanel();
     };
-    document.addEventListener("mousedown", outsideHandler, true);
+    window.document.addEventListener("mousedown", outsideHandler, true);
     // Panel mount ở body, định vị theo toạ độ trigger đo LÚC MỞ — cuộn modal/trang sau đó làm
     // toạ độ đó sai, đóng luôn cho chắc thay vì để panel trôi lệch khỏi trigger.
     scrollHandler = () => closePanel();
-    document.addEventListener("scroll", scrollHandler, true);
+    window.document.addEventListener("scroll", scrollHandler, true);
   };
 
   trigger.onclick = (e) => {

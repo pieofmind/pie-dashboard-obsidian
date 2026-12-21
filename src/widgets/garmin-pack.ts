@@ -1,7 +1,7 @@
 import { formatEn } from "../data/format-number";
-import type { WidgetCtx, WidgetDef, WidgetField } from "../registry";
+import type { WidgetDef } from "../registry";
 import type { CollectionItem } from "../data/source-types";
-import { h, icon, lifeCard, mono, chip, num, str } from "./life-kit";
+import { h, icon, lifeCard, mono, chip, str } from "./life-kit";
 import { bindItems, sourceFields } from "./life-tracker-pack";
 import { garminCap, garminConfig, garminItems } from "../data/garmin-data-spec";
 import type { SeriesPoint } from "../data/garmin";

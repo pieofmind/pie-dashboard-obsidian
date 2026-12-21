@@ -25,9 +25,8 @@ export async function removeEntityWithUndo(store: DashboardStore, id: string, on
   let confirmed = false;
   await new Promise<void>((resolve) => {
     const modal = new EntityDeleteConfirmModal(host.app, entity, impact, nameOf, () => (confirmed = true));
-    const close = modal.onClose.bind(modal) as () => void;
     modal.onClose = () => {
-      close();
+      EntityDeleteConfirmModal.prototype.onClose.call(modal);
       resolve();
     };
     modal.open();

@@ -568,7 +568,7 @@ export class WidgetConfigModal extends PdModal {
       });
     });
     setting.addDropdown((d) => {
-      (["day", "week", "month"] as DateGranularity[]).forEach((g) => d.addOption(g, GRANULARITY_LABEL[g]));
+      (["day", "week", "month"] as DateGranularity[]).forEach((g) => { d.addOption(g, GRANULARITY_LABEL[g]); });
       d.setValue(last.unit).onChange((v) => {
         const cur = this.currentSpec().dateRange;
         const n = cur && "last" in cur ? cur.last : last.last;
@@ -613,7 +613,7 @@ export class WidgetConfigModal extends PdModal {
    */
   private refreshAfterTypes(): void {
     if (!this.bodyEl) return;
-    const focused = document.activeElement;
+    const focused = activeDocument.activeElement;
     const typing =
       !!focused && this.bodyEl.contains(focused) && ["INPUT", "TEXTAREA", "SELECT"].includes(focused.tagName);
     if (!typing) return this.renderBody();
@@ -720,7 +720,7 @@ export class WidgetConfigModal extends PdModal {
       });
       if (dim.showGranularity) {
         setting.addDropdown((d) => {
-          (["day", "week", "month", "quarter", "year"] as DateGranularity[]).forEach((g) => d.addOption(g, GRANULARITY_LABEL[g]));
+          (["day", "week", "month", "quarter", "year"] as DateGranularity[]).forEach((g) => { d.addOption(g, GRANULARITY_LABEL[g]); });
           d.setValue(dim.granularity ?? "day").onChange((v) => {
             const spec = this.currentSpec();
             this.applySpec(setDimension(spec, spec.dimension?.prop ?? dim.prop, v as DateGranularity));
@@ -757,7 +757,7 @@ export class WidgetConfigModal extends PdModal {
       const chipLabel = (m.prop ? m.displayLabel.replace(m.prop, relFieldLabel(this.store, m.prop)) : m.displayLabel) + (unit ? ` (${unit})` : "");
       this.addFieldChip(setting, "measure", m.icon ?? iconFor(undefined), chipLabel, AGG_LABEL[m.agg]);
       setting.addDropdown((d) => {
-        aggs.forEach((a) => d.addOption(a, AGG_LABEL[a]));
+        aggs.forEach((a) => { d.addOption(a, AGG_LABEL[a]); });
         d.setValue(m.agg).onChange((v) =>
           this.applySpec(setMeasure(this.currentSpec(), i, { agg: v as MeasureAgg }), true)
         );

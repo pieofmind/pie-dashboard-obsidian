@@ -13,7 +13,7 @@ export interface PreviewFacts {
 export function renderPreview(host: HTMLElement, theme: DashboardThemeConfig, facts: PreviewFacts, resolveImg: (src: string) => string, compact = false): void {
   host.empty();
   const root = host.createDiv({ cls: "pd-root pds-pv" + (compact ? " is-compact" : "") });
-  applyThemeSurface(root, theme, document.body.classList.contains("theme-dark"));
+  applyThemeSurface(root, theme, activeDocument.body.classList.contains("theme-dark"));
   const main = root.createDiv({ cls: "pd-main" });
   const body = main.createDiv({ cls: "pd-body" });
   const bg = bgStyle(theme.background);

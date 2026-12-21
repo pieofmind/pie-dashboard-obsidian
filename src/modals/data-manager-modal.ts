@@ -127,7 +127,7 @@ export class DataManagerModal extends PdModal {
     this.headEl.empty();
     const ctx = this.entityCtx();
     if (this.scopeLabel && !(ctx && this.showAll)) {
-      this.headEl.createEl("div", { cls: "pd-dm-scope", text: `Chỉ hiện dữ liệu của: ${this.scopeLabel}` });
+      this.headEl.createDiv({ cls: "pd-dm-scope", text: `Chỉ hiện dữ liệu của: ${this.scopeLabel}` });
     }
     if (!this.dashboardScope) return;
     const toggleEl = this.headEl.createDiv({ cls: "pd-dm-toggle" });

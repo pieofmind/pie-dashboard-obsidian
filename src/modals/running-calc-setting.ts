@@ -19,7 +19,7 @@ export function renderRunningCalc(container: HTMLElement, i: number, ctx: Runnin
     .addDropdown((d) => {
       d.selectEl.addClass("pd-cfg-select");
       d.addOption("", "Không");
-      RUNNING_CALCS.forEach((c) => d.addOption(c, RUNNING_CALC_LABEL[c]));
+      RUNNING_CALCS.forEach((c) => { d.addOption(c, RUNNING_CALC_LABEL[c]); });
       d.setValue(m.calc ?? "").onChange((v) => {
         const spec = ctx.spec();
         ctx.apply({ ...spec, measures: spec.measures.map((x, j) => {

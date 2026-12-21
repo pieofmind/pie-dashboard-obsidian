@@ -19,7 +19,7 @@ export function renderBuildCard(host: HTMLElement, plugin: PieDashboardPlugin, c
     b.onclick = fn;
   };
   const store = plugin.store;
-  const done = () => { closeSettings(); (plugin.app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById("pie-dashboard:open-pie-dashboard"); };
+  const done = () => { closeSettings(); (plugin.app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById("pie-dashboard:open-main"); };
   pill("wand-sparkles", "Bắt đầu", () => openSetupWizard(plugin.app, store, plugin.widgetDefs(), done), true);
   pill("package", "Gói dựng sẵn…", () => { closeSettings(); plugin.openInstallPack(); });
   pill("file-up", "Nhập dashboard…", () => new ImportDashboardModal(plugin.app, async (d) => {

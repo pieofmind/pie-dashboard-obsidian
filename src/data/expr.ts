@@ -712,7 +712,7 @@ export function exprParamRefs(ast: ExprNode): string[] {
   const walk = (n: ExprNode): void => {
     if (n.kind === "param") out.add(n.name);
     else if (n.kind === "unary") walk(n.arg);
-    else if (n.kind === "binary") (walk(n.left), walk(n.right));
+    else if (n.kind === "binary") { walk(n.left); walk(n.right); }
     else if (n.kind === "call") n.args.forEach(walk);
     else if (n.kind === "case") {
       n.whens.forEach((w) => (walk(w.when), walk(w.then)));
