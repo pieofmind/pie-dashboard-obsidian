@@ -1,25 +1,19 @@
-// MS — modal Sửa cấu hình 1 widget (nợ #2b: ~2000 dòng, xem allowlist verify-modal-split).
-import { renderDrillSetting } from "./drill-setting";
-import { renderDisplaySetting } from "./display-setting";
-import { renderMetricOptionsSetting } from "./metric-options-setting";
-import { renderDateRangeSetting } from "./date-range-setting";
-import { renderCompareSetting } from "./compare-setting"; import { renderRunningCalc } from "./running-calc-setting";
-import { optionLabel } from "../option-labels";
+// MS — modal Sửa cấu hình 1 widget. Panel "Dữ liệu" → widget-data-panel.ts, ô chọn cột → widget-property-fields.ts (class giữ state, đưa cho hàm tách qua widget-config-host.ts).
 import { CARD_STYLE_FIELDS, sourceFilterField } from "../widgets/card-override";
+import { optionLabel } from "../option-labels";
 import { App, Menu, Notice, Setting, setIcon } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { hasBinding, WidgetDef, WidgetField, WidgetRegistry } from "../registry";
 import { SavedViewDef } from "../types";
 import type { DashboardStore } from "../store";
-import { CollectionViewType, DataSpec, DateGranularity, MEASURE_AGGS, MeasureAgg } from "../data/source-types";
+import { CollectionViewType, DataSpec, MeasureAgg } from "../data/source-types";
 import { PropType, suggestKeys } from "../data/field-types";
 import { checkUnitCompatible } from "../data/entity-schema";
 import { effectiveFields, effectiveSchemasFor } from "../data/effective-schema";
 import { bindEntityToConfig, resolveFieldTypesSource } from "../data/source-binding";
-import { slotRoleOf, type FieldMeta } from "../widgets/prop-roles";
-import { coerceTextareaValue, displayFieldValue, parseCommaList, propertyDropdownOptions, stringifyCommaList, suggestForSlot } from "../config-fields";
+import { type FieldMeta } from "../widgets/prop-roles";
+import { coerceTextareaValue, displayFieldValue } from "../config-fields";
 import { fieldHint, fieldShell, selectInput, textareaInput, textInput, toggleField } from "../config-field-kit";
-import { addMeasure, iconFor, panelModel, removeMeasure, setBreakdown, setColumn, setDateRange, setDimension, setShowEmpty, setMeasure, setSort } from "../data/data-panel";
 import { deriveDataSpec } from "../store";
 import { CollectionService } from "../data/collection-service";
 import { SourceWizardModal } from "../source-wizard";
@@ -27,9 +21,8 @@ import { entityIdOf } from "../data/entity-identity";
 import { isSourceField } from "../data/source-summary";
 import { countWidgetsUsingCollection } from "../data/entity-usage";
 import { isFieldVisibleForView, resolveViewType } from "../data/view-visibility";
-import { mergeViewField, VIEW_MERGE_FIELD_KEYS, type ViewFieldSource } from "../data/view-merge";
+import { mergeViewField, VIEW_MERGE_FIELD_KEYS } from "../data/view-merge";
 import { collectBaseFilePaths, collectFolderPaths, collectMdFilePaths, collectPropertyKeys, collectPropertyValues, collectTags, ListInputSuggest, resetSuggestCache } from "../views/suggest-utils";
-import { AGG_LABEL, TYPE_SAMPLE_LIMIT } from "./labels";
 import { EntityPickerModal } from "./entity-picker-modal";
 import { attachOnSaveId, attachPickedEntity, entitySourceCtx, renderEntitySourceField } from "./widget-entity-source";
 import { ImageSuggestModal } from "./image-suggest-modal";
@@ -40,9 +33,10 @@ import { renderFiltersField, type FilterFieldCtx } from "./widget-filter-field";
 import { renderChartTypeField } from "./chart-type-grid";
 import { fitCtxOf, switchChartType, type TypeGridEntry } from "../widgets/chart-switch";
 import { openDataManager, renderSourceSummary, renderViewPicker, type SourceSectionCtx } from "./widget-source-section";
-import { mountRelationPicker, relFieldLabel, renderAddExprMeasure, renderExprMeasure, renderRelationDimHint } from "./relation-field-picker";
-
-const GRANULARITY_LABEL: Record<DateGranularity, string> = { day: "Ngày", week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm" };
+import { mountRelationPicker } from "./relation-field-picker";
+import { renderDataPanel } from "./widget-data-panel";
+import { renderMergeProvenance, renderPropertyMultiField, renderPropertySuggestField } from "./widget-property-fields";
+import type { WidgetConfigHost } from "./widget-config-host";
 
 /** Chart đã đọc DataSpec (S9.2b) → field ad-hoc trùng vai trò bị panel "Dữ liệu" thay thế, ẩn khỏi form. */
 const DATA_PANEL_TYPES = ["donut", "bar-rank", "line-area", "gauge", "rings"];
@@ -107,27 +101,27 @@ function isFieldVisible(
  * property/value/tag/folder/file gợi ý thật từ vault, filter builder UI, form động qua dependsOn.
  * Không có `def.fields` → fallback JSON như cũ (an toàn cho widget bên thứ 3).
  */
-export class WidgetConfigModal extends PdModal {
-  private cfg: Record<string, unknown>;
+export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
+  cfg: Record<string, unknown>;
   private jsonEl?: HTMLTextAreaElement;
-  private watchedKeys: Set<string>;
+  watchedKeys: Set<string>;
   private dataService: CollectionService;
   /** S10.2 — kiểu field suy từ dữ liệu thật; `undefined` = chưa nạp xong → KHÔNG khoá phép tính nào. */
-  private fieldTypes?: Record<string, PropType>;
+  fieldTypes?: Record<string, PropType>;
   /** S17.6 — unit từng field, song song fieldTypes (AC2/AC5). */
-  private fieldUnits?: Record<string, string | undefined>;
+  fieldUnits?: Record<string, string | undefined>;
   /** Role + type từng cột theo EntitySchema (ADR-0003) — picker property dc-* gắn nhãn/xếp nhóm theo đây. */
-  private fieldMeta?: Record<string, FieldMeta>;
+  fieldMeta?: Record<string, FieldMeta>;
   /** Nguồn đang chờ nạp xong để vẽ lại (một lời hẹn cho mỗi nguồn). */
   private awaitingSchema?: unknown;
   /** Vì sao không suy được kiểu — hiện thẳng trong panel thay vì để người dùng đoán. */
-  private fieldTypesError?: string;
+  fieldTypesError?: string;
   /** Đã hẹn vẽ lại khi rời ô chưa (tránh gắn nhiều listener). */
   private pendingTypeRender = false;
 
   constructor(
     app: App,
-    private def: WidgetDef,
+    public def: WidgetDef,
     config: Record<string, unknown>,
     private onSave: (cfg: Record<string, unknown>, type: string) => void | Promise<void>,
     dataService: CollectionService,
@@ -143,7 +137,7 @@ export class WidgetConfigModal extends PdModal {
      * S16.3 (AD-12 R8) — cần để renderConnectSourceButton() tạo-hoặc-tìm-lại Entity khi wizard
      * chọn nguồn (AC1/AC3): bindEntityToConfig() là hàm THUẦN, không tự đụng store được.
      */
-    private store?: DashboardStore,
+    public store?: DashboardStore,
     /** Có thì chân cửa sổ hiện nút "Xoá widget". */
     private onDelete?: () => void,
     /** Cỡ thật (px) của thẻ trên dashboard → khung xem trước vẽ đúng cỡ đó rồi thu cho vừa. */
@@ -162,7 +156,7 @@ export class WidgetConfigModal extends PdModal {
   /** #34 — loại đang rê chuột trong lưới "Loại biểu đồ" (Xem trước vẽ thử, chưa đổi gì). */
   private hover: TypeGridEntry | null = null;
   /** #34 — gộp mặc định của từng Field theo Entity (Chỉ số chọn Field thì lấy gộp này). */
-  private fieldAggs?: Record<string, MeasureAgg | undefined>;
+  fieldAggs?: Record<string, MeasureAgg | undefined>;
   private preview?: { refresh: () => void; destroy: () => void };
   private kind?: { setKind: (def: WidgetDef) => void };
   private tabsEl?: HTMLElement;
@@ -174,7 +168,7 @@ export class WidgetConfigModal extends PdModal {
   private attachOnSave?: string;
 
   /** Mỗi lần đổi: vẽ lại xem trước + hẹn tự lưu (gom nhiều lần gõ thành 1 lần lưu). */
-  private changed(): void {
+  changed(): void {
     this.preview?.refresh();
     this.footer?.setStatus("Đang lưu…");
     window.clearTimeout(this.saveTimer);
@@ -253,7 +247,7 @@ export class WidgetConfigModal extends PdModal {
   }
 
   /** Vẽ lại body theo tab hiện tại (giữ tabsEl nguyên) — gọi lại khi field cha dependsOn đổi giá trị. */
-  private renderBody(): void {
+  renderBody(): void {
     if (!this.bodyEl) return;
     this.bodyEl.empty();
     const body = this.bodyEl;
@@ -292,7 +286,7 @@ export class WidgetConfigModal extends PdModal {
       // 3 · Hiển thị — AC2: ẩn field nguồn phẳng khi đã bind (trơ vì collectionId thắng, AD-12 R8).
       this.bodyEl.createDiv({ cls: "pd-config-divider" });
       this.renderSectionKick(this.bodyEl, "Hiển thị");
-      if (this.def.data) this.renderDataPanel(this.bodyEl);
+      if (this.def.data) renderDataPanel(this, this.bodyEl);
       this.renderFieldGroup(this.bodyEl, dataFields.filter((f) => !isSourceField(f.key)), fields);
       // 4 · Sắp xếp & giới hạn
       if (sortFields.length) {
@@ -306,7 +300,7 @@ export class WidgetConfigModal extends PdModal {
     // Widget CHƯA bind Entity (cũ) — giữ NGUYÊN hành vi: nút kết nối + field nguồn phẳng, không
     // đánh số (không có mục Nguồn/View để dẫn). AC3/S20.3 không vỡ.
     if (bindable) this.renderConnectSourceButton(this.bodyEl);
-    if (this.def.data) this.renderDataPanel(this.bodyEl);
+    if (this.def.data) renderDataPanel(this, this.bodyEl);
     this.renderFieldGroup(this.bodyEl, dataFields.filter((f) => !isSourceField(f.key)), fields);
     if (sortFields.length) {
       this.bodyEl.createDiv({ cls: "pd-config-divider" });
@@ -452,28 +446,6 @@ export class WidgetConfigModal extends PdModal {
     return viewId ? this.store?.getView(viewId) : undefined;
   }
 
-  /**
-   * S21.5 (AC2/AC3) — badge nguồn gốc cạnh nhãn field + nút "Trả về theo View" khi field đang
-   * override (đối xứng với renderProvenance() của EditEntitySchemaModal, class riêng `.pd-cfg-*`
-   * theo yêu cầu story). `source==="default"` → KHÔNG vẽ gì (AC2: "thật sự trống").
-   */
-  private renderMergeProvenance(host: HTMLElement, source: ViewFieldSource, savedView: SavedViewDef, key: string): void {
-    if (source === "default") return;
-    const row = host.createDiv({ cls: "pd-cfg-prov" });
-    if (source === "override") {
-      row.createSpan({ cls: "pd-cfg-badge is-override", text: "Riêng widget" });
-      const reset = row.createDiv({ cls: "pd-cfg-prov-reset", attr: { role: "button", "aria-label": "Trả về theo View", title: "Trả về theo View" } });
-      setIcon(reset, "rotate-ccw");
-      // AC3 (chiều "trả về") — xoá hẳn ghi đè của widget, quay lại thừa hưởng từ View.
-      reset.onclick = () => {
-        delete this.cfg[key];
-        this.renderBody();
-      };
-    } else {
-      row.createSpan({ cls: "pd-cfg-badge is-view", text: `Từ View "${savedView.name}"` });
-    }
-  }
-
   private renderFieldGroup(container: HTMLElement, fieldsToRender: WidgetField[], allFields: WidgetField[]): void {
     const currentView = this.currentViewType();
     for (const f of fieldsToRender) {
@@ -486,13 +458,13 @@ export class WidgetConfigModal extends PdModal {
   /* ---------- S9.2 (AD-10) — panel "Dữ liệu" (Phương diện / Chỉ số) ---------- */
 
   /** DataSpec đang sửa: `config.dataSpec` nếu có, thiếu thì suy từ field cũ (giống migration). */
-  private currentSpec(): DataSpec {
+  currentSpec(): DataSpec {
     const s = this.cfg.dataSpec;
     return s && typeof s === "object" ? (s as DataSpec) : (deriveDataSpec(this.cfg) as DataSpec);
   }
 
   /** Ghi spec MỚI vào config (bất biến); `rerender` khi thay đổi làm đổi bộ control đang hiện. */
-  private applySpec(next: DataSpec, rerender = false): void {
+  applySpec(next: DataSpec, rerender = false): void {
     this.cfg.dataSpec = next;
     if (rerender) this.renderBody();
   }
@@ -522,7 +494,7 @@ export class WidgetConfigModal extends PdModal {
     return { app: this.app, cfg: this.cfg, suggestFieldKeys: () => this.suggestFieldKeys() };
   }
 
-  private addPropertyInput(
+  addPropertyInput(
     setting: Setting,
     value: string,
     placeholder: string,
@@ -542,48 +514,12 @@ export class WidgetConfigModal extends PdModal {
   }
 
   /**
-   * S9.4b — "Khoảng thời gian" (chỉ chart có trục ngày). Hai chế độ:
-   * "N gần nhất" → `{last, unit}`; "Tất cả" → `{all:true}`. Không đụng tới thì spec KHÔNG có
-   * `dateRange` và chart vẫn suy số mốc từ field `days` cũ (back-compat).
-   */
-  private renderDateRangeControl(container: HTMLElement): void {
-    const range = this.currentSpec().dateRange;
-    const isAll = !!range && "all" in range;
-    const last = range && "last" in range ? range : { last: 30, unit: "day" as "day" | "week" | "month" };
-    const setting = new Setting(container).setName("Khoảng thời gian");
-    setting.addDropdown((d) => {
-      d.addOption("last", "N gần nhất");
-      d.addOption("all", "Tất cả");
-      d.setValue(isAll ? "all" : "last").onChange((v) =>
-        this.applySpec(setDateRange(this.currentSpec(), v === "all" ? { all: true } : { ...last }), true)
-      );
-    });
-    if (isAll) return;
-    setting.addText((t) => {
-      t.inputEl.type = "number";
-      t.setValue(String(last.last)).onChange((v) => {
-        const n = Math.floor(Number(v));
-        if (!Number.isFinite(n) || n <= 0) return;
-        this.applySpec(setDateRange(this.currentSpec(), { last: n, unit: last.unit }));
-      });
-    });
-    setting.addDropdown((d) => {
-      (["day", "week", "month"] as DateGranularity[]).forEach((g) => { d.addOption(g, GRANULARITY_LABEL[g]); });
-      d.setValue(last.unit).onChange((v) => {
-        const cur = this.currentSpec().dateRange;
-        const n = cur && "last" in cur ? cur.last : last.last;
-        this.applySpec(setDateRange(this.currentSpec(), { last: n, unit: v as "day" | "week" | "month" }));
-      });
-    });
-  }
-
-  /**
    * Đồng bộ kiểu Field của panel từ Schema hiệu lực của Entity (data/effective-schema.ts — nơi DUY NHẤT
    * hoà khai tay → kho công bố → suy từ mẫu, nạp và cache). Gọi được mỗi lượt vẽ: luôn theo Entity đang
    * gắn. `fieldTypes === undefined` = đang nạp (không khoá phép tính nào); không nạp được → `fieldTypesError`
    * có lý do, không bao giờ để cả hai cùng trống mãi (gate verify:effective-schema, field-types-source).
    */
-  private ensureFieldTypes(): void {
+  ensureFieldTypes(): void {
     this.fieldTypes = undefined; this.fieldUnits = undefined; this.fieldAggs = undefined; this.fieldMeta = undefined;
     // Nguồn riêng thắng; chưa có thì mượn nguồn của widget khác trên dashboard (control bộ lọc).
     const resolved = resolveFieldTypesSource(this.cfg, this.store, this.fallbackSourceCfg);
@@ -631,46 +567,6 @@ export class WidgetConfigModal extends PdModal {
   }
 
   /**
-   * Chip kiểu Looker: badge phép tính (chỉ số) + icon theo kiểu field + tên field.
-   * Bấm chip mở/đóng các control gốc (ô property, dropdown phép tính) nằm cùng hàng.
-   */
-  private addFieldChip(
-    setting: Setting,
-    role: "dim" | "measure",
-    icon: string,
-    label: string,
-    badge?: string
-  ): void {
-    setting.controlEl.addClass("pd-fchip-ctl");
-    const chip = setting.controlEl.createEl("button", {
-      cls: `pd-fchip pd-fchip-${role}`,
-      attr: { type: "button", "aria-label": "Đổi field" },
-    });
-    if (badge) chip.createSpan({ cls: "pd-fchip-badge", text: badge });
-    setIcon(chip.createSpan({ cls: "pd-fchip-ic" }), icon);
-    chip.createSpan({ cls: "pd-fchip-name", text: label });
-    chip.onclick = () => setting.controlEl.toggleClass("is-editing", !setting.controlEl.hasClass("is-editing"));
-  }
-
-  /**
-   * Phép tính đang chọn không còn hợp lệ với kiểu field (vd Tổng trên field chữ → luôn ra 0)
-   * thì sửa về phép hợp lệ đầu tiên. Chỉ làm khi ĐÃ biết kiểu — chưa biết thì không đụng.
-   */
-  private reconcileAggs(cap: import("../data/data-panel").DataCapability): void {
-    if (!this.fieldTypes) return;
-    let spec = this.currentSpec();
-    if (!spec.measures?.length) return;
-    let changed = false;
-    panelModel(cap, spec, this.fieldTypes).measures.forEach((m, i) => {
-      const allowed = m.availableAggs;
-      if (!allowed || allowed.includes(m.agg)) return;
-      spec = setMeasure(spec, i, { agg: allowed[0] });
-      changed = true;
-    });
-    if (changed) this.cfg.dataSpec = spec;
-  }
-
-  /**
    * S17.6 (AD-12 R13, AC2) — các "Chỉ số" (measure) ĐANG cấu hình có khác `unit` ĐÃ BIẾT không.
    * Chỉ xét khi widget cho phép ≥2 measure (`cap.measures[1] > 1`) VÀ đang thật sự cấu hình ≥2
    * measure — 1 measure thì không có gì để so. `fieldUnits` CHƯA nạp xong (`undefined`) → field
@@ -679,187 +575,13 @@ export class WidgetConfigModal extends PdModal {
    * data-panel.ts). Trả mảng RỖNG = không xung đột; khác rỗng = danh sách unit đang đụng nhau,
    * dùng cả để hiện cảnh báo (renderDataPanel) lẫn CHẶN lưu (save()).
    */
-  private measureUnitConflict(): string[] {
+  measureUnitConflict(): string[] {
     const cap = this.def.data;
     if (!cap || cap.measures[1] <= 1) return [];
     const measures = this.currentSpec().measures ?? [];
     if (measures.length < 2) return [];
     const units = measures.map((m) => (m.prop ? this.fieldUnits?.[m.prop] : undefined));
     return checkUnitCompatible(units).conflicting;
-  }
-
-  private renderDataPanel(container: HTMLElement): void {
-    const cap = this.def.data!;
-    this.ensureFieldTypes();
-    this.reconcileAggs(cap);
-    const model = panelModel(cap, this.currentSpec(), this.fieldTypes);
-    container.createDiv({ cls: "pd-config-section-label", text: "Dữ liệu" });
-    if (this.fieldTypesError) {
-      container
-        .createDiv({ cls: "pd-config-hint is-err" })
-        .setText(`Chưa suy được kiểu field (${this.fieldTypesError}) — icon hiện "?" và mọi phép tính đều chọn được.`);
-    } else if (this.fieldTypes) {
-      // S15.3: kiểu suy từ MẪU (TYPE_SAMPLE_LIMIT dòng đầu), không phải toàn bộ dữ liệu — field
-      // hiếm/thêm muộn có thể chưa xuất hiện đủ trong mẫu, người dùng cần biết đây là suy đoán.
-      container
-        .createDiv({ cls: "pd-config-hint" })
-        .setText(`Kiểu field suy từ ${TYPE_SAMPLE_LIMIT} dòng mẫu đầu, không phải toàn bộ dữ liệu.`);
-    }
-
-    if (model.dimension) {
-      const dim = model.dimension;
-      const setting = new Setting(container).setName("Phương diện");
-      this.addFieldChip(setting, "dim", dim.icon ?? iconFor(undefined), relFieldLabel(this.store, dim.prop) || "Chọn field…"); if (this.store && typeof this.cfg.collectionId === "string") renderRelationDimHint(setting, this.store, this.cfg.collectionId, dim.prop, (k) => { this.applySpec(setDimension(this.currentSpec(), k, undefined), true); this.changed(); });
-      const dimInput = this.addPropertyInput(setting, dim.prop, "status", (v) =>
-        this.applySpec(setDimension(this.currentSpec(), v, dim.granularity))
-      );
-      // Đổi sang field NGÀY thì phải hiện "Gộp theo" — vẽ lại khi rời ô, không giật lúc đang gõ.
-      dimInput.addEventListener("blur", () => {
-        const next = panelModel(cap, this.currentSpec(), this.fieldTypes).dimension;
-        if (next && next.showGranularity !== dim.showGranularity) this.renderBody();
-      });
-      if (dim.showGranularity) {
-        setting.addDropdown((d) => {
-          (["day", "week", "month", "quarter", "year"] as DateGranularity[]).forEach((g) => { d.addOption(g, GRANULARITY_LABEL[g]); });
-          d.setValue(dim.granularity ?? "day").onChange((v) => {
-            const spec = this.currentSpec();
-            this.applySpec(setDimension(spec, spec.dimension?.prop ?? dim.prop, v as DateGranularity));
-          });
-        });
-      }
-      // #52 — Xem chi tiết chỉ có trên hợp đồng biểu đồ chung (chartWidget).
-      if ("switchGroup" in this.def)
-        renderDrillSetting(container, {
-          cfg: this.cfg,
-          spec: () => this.currentSpec(),
-          applySpec: (next) => this.applySpec(next),
-          rerender: () => this.renderBody(),
-          addPropertyInput: (s, onPick) => void this.addPropertyInput(s, "", "owner", onPick),
-        });
-      if ("switchGroup" in this.def)
-        renderDateRangeSetting(container, {
-          cfg: this.cfg,
-          dateFields: Object.entries(this.fieldTypes ?? {}).filter(([, ty]) => ty === "date").map(([k]) => k),
-          rerender: () => this.renderBody(),
-        });
-      if ("switchGroup" in this.def)
-        renderCompareSetting(container, { spec: () => this.currentSpec(), applySpec: (next) => this.applySpec(next), rerender: () => this.renderBody(),
-          dashboard: this.store?.getActive()?.compare, hasDateField: !this.fieldTypes || Object.values(this.fieldTypes).includes("date") });
-    }
-
-    model.measures.forEach((m, i) => { if (renderExprMeasure(container, i, { store: this.store, spec: () => this.currentSpec(), apply: (n, re) => { this.applySpec(n, re); this.changed(); } })) return; // #63 AC1
-      const setting = new Setting(container).setName(m.slotName ?? "Chỉ số");
-      // Chưa biết kiểu field (chưa nạp xong / field lạ) → availableAggs = đủ 8 phép, không khoá.
-      const aggs = m.availableAggs ?? MEASURE_AGGS;
-      // AC5 (S17.6) — unit CHỈ hiện trên chip (siêu dữ liệu hiển thị), KHÔNG đổi tập aggs/phép
-      // tính ở trên — đúng "hiện ra khi hiển thị, không đổi cách tính".
-      const unit = m.prop ? this.fieldUnits?.[m.prop] : undefined;
-      const chipLabel = (m.prop ? m.displayLabel.replace(m.prop, relFieldLabel(this.store, m.prop)) : m.displayLabel) + (unit ? ` (${unit})` : "");
-      this.addFieldChip(setting, "measure", m.icon ?? iconFor(undefined), chipLabel, AGG_LABEL[m.agg]);
-      setting.addDropdown((d) => {
-        aggs.forEach((a) => { d.addOption(a, AGG_LABEL[a]); });
-        d.setValue(m.agg).onChange((v) =>
-          this.applySpec(setMeasure(this.currentSpec(), i, { agg: v as MeasureAgg }), true)
-        );
-      });
-      const measureInput = this.addPropertyInput(
-        setting,
-        m.prop ?? "",
-        m.agg === "count" ? "(không bắt buộc)" : "amount",
-        // #34 — phép gộp mặc định theo gộp của Field (Entity), người dùng vẫn đổi được ngay sau.
-        (v) => this.applySpec(setMeasure(this.currentSpec(), i, this.fieldAggs?.[v] ? { prop: v, agg: this.fieldAggs[v] } : { prop: v }))
-      );
-      // Đổi field → đổi tập phép tính hợp lệ + nhãn/icon chip; vẽ lại khi rời ô, và CHỈ khi
-      // thật sự khác (rời ô mà không sửa gì thì đừng dựng lại DOM dưới tay người dùng).
-      const chipSignature = () => {
-        const c = panelModel(cap, this.currentSpec(), this.fieldTypes).measures[i];
-        return JSON.stringify([c?.displayLabel, c?.icon, c?.availableAggs]);
-      };
-      const before = chipSignature();
-      measureInput.addEventListener("blur", () => {
-        if (chipSignature() !== before) this.renderBody();
-      });
-      if (model.measures.length > cap.measures[0]) {
-        setting.addExtraButton((b) =>
-          b.setIcon("trash").setTooltip("Xoá chỉ số").onClick(() => this.applySpec(removeMeasure(this.currentSpec(), i, cap), true))
-        );
-      } if ("switchGroup" in this.def) renderRunningCalc(container, i, { spec: () => this.currentSpec(), apply: (n) => this.applySpec(n, true) }); // #60
-    });
-
-    // AC2 (S17.6, AD-12 R13) — cảnh báo NGAY TRONG panel khi các chỉ số đang khác unit đã biết;
-    // đây chỉ là hiện trạng để người dùng THẤY trước — chỗ THẬT SỰ chặn là save() (không cho lưu
-    // khi còn xung đột), đúng điểm dễ trượt #2: chặn lúc cấu hình, không phải cảnh báo lúc render.
-    const unitConflict = this.measureUnitConflict();
-    if (unitConflict.length) {
-      container
-        .createDiv({ cls: "pd-config-hint is-err" })
-        .setText(
-          `Các chỉ số đang khác đơn vị (${unitConflict.join(", ")}) — không tự quy đổi được (AD-12), sửa lại cùng đơn vị hoặc bớt bớt trước khi lưu.`
-        );
-    }
-
-    if (model.canAddMeasure) { renderAddExprMeasure(container, { store: this.store, spec: () => this.currentSpec(), apply: (n, re) => { this.applySpec(n, re); this.changed(); } });
-      new Setting(container).addButton((b) =>
-        b.setButtonText("+ Thêm chỉ số").onClick(() => this.applySpec(addMeasure(this.currentSpec(), cap), true))
-      );
-    }
-
-    if ("switchGroup" in this.def) renderMetricOptionsSetting(container, { cfg: this.cfg, rerender: () => this.renderBody() });
-
-    if (model.breakdown) {
-      const setting = new Setting(container).setName("Chi tiết theo (breakdown)");
-      this.addFieldChip(
-        setting,
-        "dim",
-        model.breakdown.icon ?? iconFor(undefined),
-        model.breakdown.prop || "Chọn field…"
-      );
-      this.addPropertyInput(setting, model.breakdown.prop, "priority", (v) =>
-        this.applySpec(setBreakdown(this.currentSpec(), v || undefined))
-      );
-    }
-
-    const col = model.column, colSet = col && new Setting(container).setName("Cột (ma trận)"); // #38 Ma trận
-    if (col && colSet) { this.addFieldChip(colSet, "dim", col.icon ?? iconFor(undefined), col.prop || "Chọn field…"); this.addPropertyInput(colSet, col.prop, "priority", (v) => this.applySpec(setColumn(this.currentSpec(), v || undefined))); }
-    if (model.dimension?.showGranularity) this.renderDateRangeControl(container);
-
-    const spec = this.currentSpec();
-    const isDateDim = !!spec.dimension?.granularity;
-    const sortSetting = new Setting(container).setName("Sắp xếp");
-    sortSetting.addDropdown((d) => {
-      d.addOption("measure", "Theo chỉ số");
-      d.addOption("dimension", "Theo phương diện");
-      d.setValue(spec.sort?.by ?? (isDateDim ? "dimension" : "measure")).onChange((v) => {
-        const cur = this.currentSpec();
-        const dir = cur.sort?.dir ?? (isDateDim ? "asc" : "desc");
-        this.applySpec(setSort(cur, v === "dimension" ? { by: "dimension", dir } : { by: "measure", measureIndex: 0, dir }));
-      });
-    });
-    sortSetting.addDropdown((d) => {
-      d.addOption("desc", "Giảm dần");
-      d.addOption("asc", "Tăng dần");
-      d.setValue(spec.sort?.dir ?? (isDateDim ? "asc" : "desc")).onChange((v) => {
-        const cur = this.currentSpec();
-        const by = cur.sort?.by ?? (isDateDim ? "dimension" : "measure");
-        const dir = v as "asc" | "desc";
-        this.applySpec(setSort(cur, by === "dimension" ? { by, dir } : { by: "measure", measureIndex: 0, dir }));
-      });
-    });
-
-    new Setting(container)
-      .setName("Hiện nhóm rỗng")
-      .setDesc("Mặc định ẩn nhóm không có giá trị số (không áp dụng cho phép Đếm).")
-      .addToggle((t) =>
-        t.setValue(!!spec.showEmpty).onChange((v) => this.applySpec(setShowEmpty(this.currentSpec(), v)))
-      );
-
-    renderDisplaySetting(container, {
-      spec: () => this.currentSpec(),
-      applySpec: (next) => this.applySpec(next),
-      rerender: () => this.renderBody(),
-    });
-
-    container.createDiv({ cls: "pd-config-divider" });
   }
 
   /** Render 1 field theo `type` — type lạ (widget bên thứ 3) rơi vào nhánh else = text input như cũ. */
@@ -899,7 +621,7 @@ export class WidgetConfigModal extends PdModal {
       return;
     }
     if (f.type === "property-multi-suggest") {
-      this.renderPropertyMultiField(container, f, isMergedField ? mergeSavedView : undefined);
+      renderPropertyMultiField(this, container, f, isMergedField ? mergeSavedView : undefined);
       return;
     }
 
@@ -939,7 +661,7 @@ export class WidgetConfigModal extends PdModal {
           if (merged) this.renderBody();
         },
       });
-      if (merged) this.renderMergeProvenance(lblRow, merged.source, mergeSavedView!, f.key);
+      if (merged) renderMergeProvenance(this, lblRow, merged.source, mergeSavedView!, f.key);
       if (lock) {
         swField.addClass("is-disabled");
         sw.onclick = null;
@@ -951,7 +673,7 @@ export class WidgetConfigModal extends PdModal {
     }
 
     const { field, lblRow } = fieldShell(container, f.label);
-    if (merged) this.renderMergeProvenance(lblRow, merged.source, mergeSavedView!, f.key);
+    if (merged) renderMergeProvenance(this, lblRow, merged.source, mergeSavedView!, f.key);
 
     // Gắn ListInputSuggest vào một ô chữ tự dựng — tái dùng cho value/folder/tag/file-suggest.
     const suggestInput = (items: () => string[]): HTMLInputElement => {
@@ -990,7 +712,7 @@ export class WidgetConfigModal extends PdModal {
       setIcon(btn, "image");
       btn.onclick = () => new ImageSuggestModal(this.app, (path) => { this.cfg[f.key] = path; inp.value = path; }).open();
     } else if (f.type === "property-suggest") {
-      this.renderPropertySuggestField(field, f, val, () => {
+      renderPropertySuggestField(this, field, f, val, () => {
         notifyDependents();
         // AC2/AC3 — badge nguồn gốc phải đổi ngay theo lựa chọn mới (dropdown cột thật là sự kiện
         // rời rạc — nhánh gõ chữ tạm thời khi lỗi/đang nạp hiếm gặp, chấp nhận vẽ lại theo cùng đường).
@@ -1009,175 +731,6 @@ export class WidgetConfigModal extends PdModal {
     } else {
       textInput(field, { value: val, placeholder: f.placeholder, onInput: (v) => (this.cfg[f.key] = v) });
     }
-  }
-
-  /**
-   * S21.4 (AC1-4/AC6) — field property-suggest (titleProp/statusProp/coverProp/dateProp/
-   * groupProp/"property"): CỘT THẬT của nguồn, dropdown thay ô gõ tay. Ba trạng thái, mỗi cái xử
-   * lý KHÁC nhau (Dev Notes):
-   *  - LỖI đọc nguồn (`fieldTypesError`) → rơi về ô chữ + gợi ý toàn vault như cũ, kèm lý do
-   *    (AC4) — không cụt đường chỉ vì không đọc nổi schema.
-   *  - CHƯA NẠP xong (`fieldTypes === undefined`) → nói rõ đang nạp, KHÔNG hiện dropdown rỗng
-   *    (AC3 — dropdown rỗng lúc này trông y hệt "nguồn không có cột nào"); `refreshAfterTypes()`
-   *    tự vẽ lại khi nạp xong.
-   *  - ĐÃ NẠP → dropdown dựng từ `propertyDropdownOptions()`: luôn có "(không chọn)" (AC6), giá
-   *    trị đang lưu KHÔNG có trong cột thật vẫn được GIỮ NGUYÊN làm option riêng, đánh dấu rõ
-   *    (AC2 — "điểm chết người": <select> mà value không nằm trong options thì trình duyệt tự
-   *    hiện option đầu, bấm Lưu là cột bị đổi mà không ai bấm gì).
-   */
-  private renderPropertySuggestField(
-    field: HTMLElement,
-    f: WidgetField,
-    val: string,
-    notifyDependents: () => void
-  ): void {
-    this.ensureFieldTypes();
-    // LỖI đọc nguồn → ô chữ + gợi ý toàn vault, kèm lý do (AC4 — không cụt đường).
-    if (this.fieldTypesError) {
-      fieldHint(field, `Không đọc được cột của nguồn (${this.fieldTypesError}) — dùng ô chữ tạm thời.`);
-      const inp = textInput(field, { value: val, placeholder: f.placeholder, onInput: (v) => { this.cfg[f.key] = v; notifyDependents(); } });
-      new ListInputSuggest(this.app, inp, () => collectPropertyKeys(this.app), (v) => {
-        inp.value = v;
-        this.cfg[f.key] = v;
-        notifyDependents();
-      });
-      return;
-    }
-    // CHƯA NẠP → nói rõ, ô chữ khoá (AC3 — KHÔNG dropdown rỗng, trông y "nguồn không có cột nào").
-    if (!this.fieldTypes) {
-      fieldHint(field, "Đang nạp danh sách cột của nguồn…");
-      textInput(field, { value: val, disabled: true });
-      return;
-    }
-    // ĐÃ NẠP → dropdown cột thật. propertyDropdownOptions(val, ...) GIỮ giá trị đang lưu làm option
-    // riêng nếu không còn trong nguồn (AC2 — chống bẫy <select> tự đổi option đầu khi value lạ).
-    const known = Object.keys(this.fieldTypes);
-    const options = propertyDropdownOptions(val, known, { slot: slotRoleOf(f.key), fields: this.fieldMeta ?? {} });
-    selectInput(field, { value: val, options, onChange: (v) => { this.cfg[f.key] = v; notifyDependents(); } });
-    // Ô trống mà widget dùng tên mặc định cứng không có trong nguồn → nói rõ + gợi ý cột đúng nhóm, một chạm để dùng.
-    const sug = suggestForSlot({ key: f.key, label: f.label, placeholder: f.placeholder, value: val }, known, { fields: this.fieldMeta ?? {} });
-    if (sug) {
-      fieldHint(field, `Để trống thì widget tìm cột «${sug.missing}» — nguồn không có cột này nên số liệu sẽ trống.`);
-      if (sug.suggest) {
-        const pick = sug.suggest;
-        const btn = field.createEl("button", { cls: "pd-sug-apply", text: `Dùng «${pick}»` });
-        btn.addEventListener("click", () => { this.cfg[f.key] = pick; notifyDependents(); this.renderBody(); });
-      }
-    }
-  }
-
-  /**
-   * S21.4 (AC1/AC5) — `visibleProps`: chọn NHIỀU cột thật của nguồn, THỨ TỰ CÓ NGHĨA (thứ tự cột
-   * hiển thị — Dev Notes). Định dạng lưu KHÔNG đổi: vẫn chuỗi ngăn phẩy qua `stringifyCommaList()`
-   * (nhiều chỗ đọc bằng `stringList()`/`split(",")`) — control chỉ đổi CÁCH NHẬP, không đổi CÁCH
-   * LƯU. Bắt chước khuôn renderPercentItemsField() (chip + Thêm/Xoá) — KHÔNG dùng checkbox tĩnh:
-   * đọc checkbox theo thứ tự layout sẽ SẮP LẠI lựa chọn của người dùng, đúng điểm dễ trượt AC4.
-   */
-  private renderPropertyMultiField(container: HTMLElement, f: WidgetField, savedView?: SavedViewDef): void {
-    const lblRow = container.createDiv({ cls: "pd-config-section-label pd-cfg-lbl-row" });
-    lblRow.createSpan({ text: f.label });
-    // S21.5 (AC1/AC2) — visibleProps: field DUY NHẤT dạng property-multi-suggest trong 8 field hoà.
-    // Provenance tính RIÊNG (không đợi `this.fieldTypes` nạp xong) vì đây chỉ đọc cfg/View, không
-    // đọc cột thật của nguồn.
-    const merged = savedView ? mergeViewField(f.key, this.cfg, savedView.config) : undefined;
-    if (merged && savedView) this.renderMergeProvenance(lblRow, merged.source, savedView, f.key);
-    const notifyDependents = () => {
-      if (this.watchedKeys.has(f.key)) this.renderBody();
-    };
-    this.ensureFieldTypes();
-
-    if (this.fieldTypesError) {
-      // AC4 — rơi về ô chữ + gợi ý toàn vault như cũ, kèm lý do.
-      container
-        .createDiv({ cls: "pd-config-hint is-err" })
-        .setText(`Không đọc được cột của nguồn (${this.fieldTypesError}) — dùng ô chữ tạm thời.`);
-      // AC1 — kể cả nhánh lỗi vẫn hiện GIÁ TRỊ HOÀ (merged.value), không phải this.cfg trần.
-      const val = displayFieldValue(merged ? merged.value : this.cfg[f.key]);
-      new Setting(container).addText((t) => {
-        if (f.placeholder) t.setPlaceholder(f.placeholder);
-        t.setValue(val).onChange((v) => {
-          this.cfg[f.key] = v;
-          notifyDependents();
-          if (merged) this.renderBody();
-        });
-        new ListInputSuggest(this.app, t.inputEl, () => collectPropertyKeys(this.app), (v) => {
-          t.setValue(v);
-          this.cfg[f.key] = v;
-          notifyDependents();
-          if (merged) this.renderBody();
-        });
-      });
-      return;
-    }
-
-    const host = container.createDiv({ cls: "pd-propmulti" });
-    const known = this.fieldTypes ? Object.keys(this.fieldTypes) : [];
-    // S21.5 (AC1/AC4) — thừa hưởng (view/default): đọc GIÁ TRỊ HOÀ, KHÔNG this.cfg trần và KHÔNG
-    // ghi ngược vào cfg ở đây (AC4) — chỉ đọc để hiện. Đã override (widget tự khai visibleProps) →
-    // đọc thẳng cfg như cũ (đường cũ, không đổi khi không bind View — AC6).
-    const read = (): string[] => {
-      if (savedView) {
-        const m = mergeViewField(f.key, this.cfg, savedView.config);
-        return (m.value as string[] | undefined) ?? [];
-      }
-      return parseCommaList(this.cfg[f.key]);
-    };
-    const write = (list: string[]) => {
-      this.cfg[f.key] = stringifyCommaList(list);
-      notifyDependents();
-      // AC2/AC3 — sau khi người dùng thêm/xoá cột, badge nguồn gốc phải cập nhật ngay (vẽ lại cả
-      // panel để tính lại merge từ cfg mới, không dùng `merged` đóng băng lúc mở panel).
-      if (savedView) this.renderBody();
-      else paint();
-    };
-
-    const paint = () => {
-      host.empty();
-      if (!this.fieldTypes) host.createDiv({ cls: "pd-config-hint", text: "Đang nạp danh sách cột của nguồn…" });
-      const selected = read();
-      if (!selected.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa chọn cột nào." });
-      // AC2 (cùng lý do áp cho property-suggest) — cột đang lưu nhưng KHÔNG còn trong nguồn vẫn
-      // phải hiện + đánh dấu, KHÔNG lọc bỏ trước khi vẽ (lọc trước = âm thầm mất mục khi vẽ lại).
-      selected.forEach((key, i) => {
-        const stale = !!this.fieldTypes && !known.includes(key);
-        const row = host.createDiv({ cls: "pd-pm-row" + (stale ? " is-stale" : "") });
-        setIcon(row.createSpan({ cls: "pd-pm-grip", attr: { "aria-hidden": "true" } }), "grip-vertical");
-        row.createSpan({ cls: "pd-pm-key", text: key });
-        if (stale) row.createSpan({ cls: "pd-pm-hint", text: "(không còn trong nguồn)" });
-        const tools = row.createDiv({ cls: "pd-pm-tools" });
-        const remove = tools.createDiv({ cls: "pd-navbtn is-danger", attr: { "aria-label": "Bỏ cột", role: "button" } });
-        setIcon(remove, "x");
-        remove.onclick = () => write(selected.filter((_, idx) => idx !== i));
-      });
-
-      const addRow = host.createDiv({ cls: "pd-pm-add" });
-      if (this.fieldTypes) {
-        const remaining = known.filter((k) => !selected.includes(k));
-        if (remaining.length) {
-          let pick = remaining[0];
-          const sel = addRow.createEl("select", { cls: "pd-pm-add-select" });
-          remaining.forEach((k) => sel.createEl("option", { value: k, text: k }));
-          sel.value = pick;
-          sel.addEventListener("change", () => (pick = sel.value));
-          const addBtn = addRow.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
-          setIcon(addBtn.createSpan(), "plus");
-          addBtn.createSpan({ text: "Thêm cột" });
-          addBtn.onclick = () => write([...selected, pick]);
-        }
-      } else {
-        const input = addRow.createEl("input", { cls: "pd-pm-add-input", attr: { type: "text", placeholder: "tên cột" } });
-        const addBtn = addRow.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
-        setIcon(addBtn.createSpan(), "plus");
-        addBtn.createSpan({ text: "Thêm cột" });
-        addBtn.onclick = () => {
-          const v = input.value.trim();
-          if (!v) return;
-          input.value = "";
-          write([...selected, v]);
-        };
-      }
-    };
-    paint();
   }
 
   private save(): void {

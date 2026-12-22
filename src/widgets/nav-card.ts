@@ -2,7 +2,7 @@ import { setIcon } from "obsidian";
 import type { WidgetDef } from "../registry";
 import { linkAction, type LinkItem } from "./link-action";
 import { asArr } from "../data/json-read";
-import { renderAssetBackground, runLinkAction } from "./builtin-widgets";
+import { renderAssetBackground, runLinkAction } from "./builtin-media";
 
 /** Thẻ điều hướng: ảnh bìa có tiêu đề đè lên + danh sách link sát bên dưới, không khung thẻ
  *  (kiểu cột "Daily / Planners / Personal / Goals" của template Notion). Link dùng chung linkAction. */

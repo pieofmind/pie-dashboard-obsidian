@@ -1,4 +1,5 @@
-import { App, PluginSettingTab, Setting, Notice } from "obsidian";
+import { App, PluginSettingTab, Setting, SettingPage, Notice, requireApiVersion } from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
 import { setOffline } from "./data/net-gate";
 import type PieDashboardPlugin from "./main";
 import type { Connection } from "./types";
@@ -78,40 +79,104 @@ export class PieSettingTab extends PluginSettingTab {
     return this.plugin.store.getSettings().connections ?? [];
   }
 
-  display(): void {
-    const el = this.containerEl;
-    const keepScroll = el.scrollTop;
-    el.empty();
-    el.addClass("pds");
-    // --pd-main-bg (nền SVG ở tab Nền đọc nó) do module thang lớp nổi trong theme.css khai cho .pds — không đặt inline.
+  /** Vẽ lại chỗ đang hiện: cả trang (Obsidian < 1.13, display) hoặc trang con đang mở (1.13+, getSettingDefinitions). */
+  private repaint: () => void = () => this.display();
+
+  private makeCtx(): SettingsCtx {
     const store = this.plugin.store;
-    if (!this.snapshot) this.snapshot = trackedSettings(store.getSettings());
-    const ctx: SettingsCtx = {
+    return {
       app: this.app,
       plugin: this.plugin,
       store,
       settings: () => store.getSettings(),
       update: (patch) => store.updateSettings(patch, true),
-      rerender: () => this.display(),
+      rerender: () => this.repaint(),
       repaintPreview: () => {},
     };
-    const stage = el.createDiv({ cls: "pds-stage" });
+  }
+
+  /** Logo, thẻ build, dải bộ giao diện. */
+  private renderStage(host: HTMLElement, ctx: SettingsCtx): void {
+    const stage = host.createDiv({ cls: "pds-stage" });
     renderBrand(stage);
     renderBuildCard(stage, this.plugin, () => (this.app as unknown as { setting?: { close(): void } }).setting?.close());
     stage.createDiv({ cls: "pds-sec-h", text: "Bộ giao diện cho dashboard mới" });
     scrollArrows(renderPresets(stage, ctx));
+  }
+
+  /** Nội dung một tab + thanh hoàn tác. */
+  private renderTabBody(host: HTMLElement, ctx: SettingsCtx): void {
+    if (!this.snapshot) this.snapshot = trackedSettings(this.plugin.store.getSettings());
+    const wrap = host.createDiv({ cls: "pds-wrap" });
+    const cur = TABS.find((t) => t.id === this.tab)!;
+    wrap.createEl("p", { cls: "pds-lead", text: cur.desc });
+    if (cur.id === "data") this.renderConnections(wrap);
+    else RENDER[cur.id](wrap, ctx);
+    this.renderUndoBar(host);
+  }
+
+  /** Obsidian 1.13+: mỗi tab thành một trang con (tìm được trong ô tìm cài đặt); nội dung vẽ bằng code cũ. */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    if (!requireApiVersion("1.13.0")) return [];
+    const stage: SettingDefinitionItem = {
+      name: "Bộ giao diện cho dashboard mới",
+      aliases: ["Pie Dashboard", "preset", "theme"],
+      render: (setting) => {
+        const paint = (): void => {
+          const el = setting.settingEl;
+          el.empty();
+          el.addClass("pds", "pds-stage-row");
+          const ctx = { ...this.makeCtx(), rerender: paint };
+          this.renderStage(el, ctx);
+        };
+        paint();
+      },
+    };
+    return [stage, ...TABS.map((t): SettingDefinitionItem => ({ type: "page", name: t.name, desc: t.desc, page: () => this.makePage(t.id) }))];
+  }
+
+  private makePage(id: TabId): SettingPage {
+    if (!requireApiVersion("1.13.0")) throw new Error("SettingPage cần Obsidian 1.13+");
+    // Lớp con tạo lúc mở trang, không lúc nạp module: Obsidian 1.10–1.12 không có SettingPage.
+    const Page = class extends SettingPage {
+      constructor(private owner: PieSettingTab) {
+        super();
+        this.title = TABS.find((t) => t.id === id)!.name;
+      }
+      display(): void {
+        this.owner.tab = id;
+        this.owner.repaint = () => this.display();
+        const el = this.containerEl;
+        const keepScroll = el.scrollTop;
+        el.empty();
+        el.addClass("pds");
+        this.owner.renderTabBody(el, this.owner.makeCtx());
+        el.scrollTop = keepScroll;
+      }
+      hide(): void {
+        super.hide();
+        this.owner.snapshot = null;
+      }
+    };
+    return new Page(this);
+  }
+
+  display(): void {
+    this.repaint = () => this.display();
+    const el = this.containerEl;
+    const keepScroll = el.scrollTop;
+    el.empty();
+    el.addClass("pds");
+    // --pd-main-bg (nền SVG ở tab Nền đọc nó) do module thang lớp nổi trong theme.css khai cho .pds — không đặt inline.
+    const ctx = this.makeCtx();
+    this.renderStage(el, ctx);
 
     const tabs = el.createDiv({ cls: "pds-tabs", attr: { role: "tablist" } });
     for (const t of TABS) {
       const b = tabs.createEl("button", { cls: t.id === this.tab ? "is-on" : "", text: t.name, attr: { role: "tab", "aria-selected": String(t.id === this.tab) } });
       b.onclick = () => { this.tab = t.id; this.display(); };
     }
-    const wrap = el.createDiv({ cls: "pds-wrap" });
-    const cur = TABS.find((t) => t.id === this.tab)!;
-    wrap.createEl("p", { cls: "pds-lead", text: cur.desc });
-    if (cur.id === "data") this.renderConnections(wrap);
-    else RENDER[cur.id](wrap, ctx);
-    this.renderUndoBar(el);
+    this.renderTabBody(el, ctx);
     el.scrollTop = keepScroll;
   }
 
@@ -131,7 +196,7 @@ export class PieSettingTab extends PluginSettingTab {
     b.onclick = async () => {
       setOffline(snap.offline === true);
       await this.plugin.store.updateSettings(structuredClone(snap), true);
-      this.display();
+      this.repaint();
     };
   }
 
@@ -159,7 +224,7 @@ export class PieSettingTab extends PluginSettingTab {
         this.plugin.data.refreshRemote?.();
         new Notice(`Đã làm mới dữ liệu cho kết nối "${c.label}"`);
         void this.plugin.store.updateSettings({}, true);
-        this.display();
+        this.repaint();
       });
       iconButton(act, "pencil", "Sửa kết nối", () => this.startEdit(c));
       iconButton(act, "trash-2", "Xoá kết nối", () => void this.deleteConnection(c), "is-del");
@@ -208,7 +273,7 @@ export class PieSettingTab extends PluginSettingTab {
       return;
     }
     this.choosingType = true;
-    this.display();
+    this.repaint();
   }
 
   private openAddForm(ct: ConnectionType): void {
@@ -219,7 +284,7 @@ export class PieSettingTab extends PluginSettingTab {
       config: this.defaultsFor(ct.configFields),
       secret: this.defaultsFor(ct.secretFields),
     };
-    this.display();
+    this.repaint();
   }
 
   private startEdit(c: Connection): void {
@@ -244,7 +309,7 @@ export class PieSettingTab extends PluginSettingTab {
       // OAuth: secret hiện tại LÀ bó token (JSON) — nạp để badge hiện trạng thái, giữ khi Lưu.
       oauthBundle: ct.oauth ? secretVal || undefined : undefined,
     };
-    this.display();
+    this.repaint();
   }
 
   private defaultsFor(fields: FieldSpec[]): Record<string, unknown> {
@@ -258,7 +323,7 @@ export class PieSettingTab extends PluginSettingTab {
   private cancelForm(): void {
     this.form = null;
     this.choosingType = false;
-    this.display();
+    this.repaint();
   }
 
   private async deleteConnection(c: Connection): Promise<void> {
@@ -272,7 +337,7 @@ export class PieSettingTab extends PluginSettingTab {
     this.plugin.history.drop(c.id);
     void this.plugin.data.forgetConnection(c.id); // #78 — số đã lưu của kết nối đã xoá không nằm lại trên đĩa
     this.plugin.data.refreshRemote?.();
-    this.display();
+    this.repaint();
   }
 
   private renderForm(container: HTMLElement): void {
@@ -286,7 +351,7 @@ export class PieSettingTab extends PluginSettingTab {
           await this.plugin.store.updateSettings(next);
           this.plugin.data.refreshRemote?.();
           this.form = null;
-          this.display();
+          this.repaint();
         },
         cancel: () => this.cancelForm(),
       });
@@ -376,7 +441,7 @@ export class PieSettingTab extends PluginSettingTab {
     } catch (e) {
       new Notice(`Kết nối Google thất bại: ${e instanceof Error ? e.message : String(e)}`);
     }
-    this.display();
+    this.repaint();
   }
 
   /** Render 1 FieldSpec generic: text/number → addText, password → addText+mask, select → addDropdown. */
@@ -441,6 +506,6 @@ export class PieSettingTab extends PluginSettingTab {
     this.plugin.data.refreshRemote?.();
 
     this.form = null;
-    this.display();
+    this.repaint();
   }
 }

@@ -5,7 +5,7 @@ import type { WidgetDef } from "../registry";
 import { dayStreak } from "./home-models";
 import { str } from "./life-kit";
 import { linkAction, type LinkItem } from "./link-action";
-import { runLinkAction } from "./builtin-widgets";
+import { runLinkAction } from "./builtin-media";
 
 const num = (v: unknown, d: number) => (typeof v === "number" && v > 0 ? Math.floor(v) : d);
 const fmt = (n: number) => formatEn(n);
