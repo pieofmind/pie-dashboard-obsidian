@@ -299,13 +299,28 @@ function openExternal(url: string): void {
  * TRƯỚC nên URL được dựng ở đây, không truyền sẵn), mở browser, chờ `/callback?code=&state=`, khớp
  * state, đóng server. Timeout ~120s. Không có `require("http")` (mobile) → ném "chưa hỗ trợ mobile".
  */
+/** Phần module Node "http" mà loopback dùng — khai riêng để không phụ thuộc @types/node (bot duyệt đọc ra any). */
+interface LoopbackHttp {
+  createServer(
+    handler: (
+      req: { url?: string },
+      res: { writeHead(status: number, headers?: Record<string, string>): void; end(body?: string): void }
+    ) => void
+  ): {
+    close(): void;
+    on(event: "error", cb: (e: Error) => void): void;
+    listen(port: number, host: string, cb: () => void): void;
+    address(): { port: number } | string | null;
+  };
+}
+
 export async function runLoopbackAuth(
   makeAuthorizeUrl: (redirectUri: string) => string,
   expectedState: string
 ): Promise<{ code: string; redirectUri: string }> {
-  let http: typeof import("http") | undefined;
+  let http: LoopbackHttp | undefined;
   try {
-    http = window.require?.("http") as typeof import("http") | undefined;
+    http = window.require?.("http") as LoopbackHttp | undefined;
   } catch {
     throw new Error("Google: đăng nhập loopback chưa hỗ trợ trên mobile (dùng bản desktop)");
   }
@@ -338,7 +353,7 @@ export async function runLoopbackAuth(
       server.close();
       reject(new Error("Google: hết thời gian chờ đăng nhập (120s)"));
     }, LOOPBACK_TIMEOUT_MS);
-    server.on("error", (e) => {
+    server.on("error", (e: Error) => {
       window.clearTimeout(timer);
       reject(e);
     });

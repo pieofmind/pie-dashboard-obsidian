@@ -141,9 +141,12 @@ export class PieSettingTab extends PluginSettingTab {
     const Page = class extends SettingPage {
       constructor(private owner: PieSettingTab) {
         super();
+        // Bot duyệt không tính guard ở hàm ngoài cho code trong method: kiểm lại tại chỗ.
+        if (!requireApiVersion("1.13.0")) return;
         this.title = TABS.find((t) => t.id === id)!.name;
       }
       display(): void {
+        if (!requireApiVersion("1.13.0")) return;
         this.owner.tab = id;
         this.owner.repaint = () => this.display();
         const el = this.containerEl;
@@ -154,6 +157,7 @@ export class PieSettingTab extends PluginSettingTab {
         el.scrollTop = keepScroll;
       }
       hide(): void {
+        if (!requireApiVersion("1.13.0")) return;
         super.hide();
         this.owner.snapshot = null;
       }
