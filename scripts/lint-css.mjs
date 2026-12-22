@@ -12,7 +12,8 @@ const RULES = [
 ];
 
 const files = process.argv.slice(2);
-const targets = files.length ? files : ["src/styles.css", "src/styles/theme.css"];
+const parts = JSON.parse(readFileSync("src/styles/components.json", "utf8")).map((f) => `src/styles/${f}`);
+const targets = files.length ? files : [...parts, "src/styles/theme.css"];
 
 /** Remove comments, keeping line numbers; report an unclosed comment (a parse error for the bot). */
 function stripComments(css, file) {

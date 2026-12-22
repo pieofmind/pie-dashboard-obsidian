@@ -1,0 +1,341 @@
+.pd-main {
+  min-width: 0;
+  /* Độ rộng tối đa (Giao diện › Độ rộng); không đặt = trải hết. */
+  max-width: var(--pd-content-max, none);
+  margin-inline: auto;
+  /* cuộn do .pd-scroll (cha) đảm nhiệm — main chỉ giữ padding + nền */
+  /* trái/phải lệch nhau ~11px vì gridstack không bù margin+rounding bên phải → padding phải nhỏ hơn để cân */
+  padding: 16px 18px 28px 30px;
+  background: var(--pd-main-bg);
+}
+
+/* ============ Sidebar ============ */
+.pd-sidebar {
+  width: 212px;
+  overflow-x: hidden;
+  flex: 0 0 auto;
+  overflow: auto;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  /* Cùng nền với rail: rail + sidebar là VỎ ứng dụng, vùng nội dung mới dùng --pd-main-bg.
+     Trước đây 3 vùng 3 token khác nhau nên nhìn như lỗi màu. */
+  background: var(--pd-card-bg);
+  border-right: 1px solid var(--pd-card-border);
+}
+.pd-sb-hero {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  padding: 12px; border-radius: 14px; color: #fff; background: var(--pd-accent);
+}
+.pd-sb-time { font-family: var(--font-monospace); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.pd-sb-date { grid-column: 1; font-size: 11px; opacity: .85; text-transform: capitalize; white-space: nowrap; }
+.pd-sb-rings { grid-row: 1 / 3; grid-column: 2; }
+.pd-sb-ring-track { fill: none; stroke: rgba(255,255,255,.18); stroke-width: 8; }
+.pd-sb-ring-arc { fill: none; stroke-width: 8; stroke-linecap: round; }
+.pd-sb-ring-arc.pd-sb-ring-0 { stroke: #fff; }
+.pd-sb-ring-arc.pd-sb-ring-1 { stroke: #9fd0ff; }
+.pd-sb-ring-arc.pd-sb-ring-2 { stroke: #ffd27a; }
+.pd-sb-legend { grid-column: 1 / 3; display: flex; justify-content: space-between; margin-top: 8px; font: 600 10px var(--font-monospace); white-space: nowrap; }
+.pd-sb-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 9px; margin-right: 3px; }
+.pd-sb-legend i.pd-sb-ring-0 { background: #fff; }
+.pd-sb-legend i.pd-sb-ring-1 { background: #9fd0ff; }
+.pd-sb-legend i.pd-sb-ring-2 { background: #ffd27a; }
+.pd-sb-find {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--pd-card-border); color: var(--text-faint); font-size: 12.5px;
+}
+.pd-sb-find:hover { border-color: var(--pd-accent); color: var(--text-muted); }
+.pd-sb-find-ic { display: inline-flex; }
+.pd-sb-find-ic .svg-icon { width: 14px; height: 14px; }
+.pd-sb-group { display: flex; flex-direction: column; gap: 0; }
+.pd-sb-eyebrow { font-family: var(--font-monospace); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); font-weight: 600; margin: 4px 6px; }
+.pd-sb-nav { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; font-size: 13px; cursor: default; color: var(--text-normal); }
+.pd-sb-nav.is-clickable { cursor: pointer; }
+.pd-sb-nav.is-clickable:hover { background: color-mix(in srgb, var(--pd-accent) 8%, transparent); }
+.pd-sb-navic {
+  width: 26px; height: 26px; border-radius: 8px; flex: 0 0 auto; display: grid; place-items: center;
+  color: #fff; background: var(--pd-sb-sq, var(--pd-accent));
+}
+.pd-sb-navic .svg-icon { width: 14px; height: 14px; }
+.pd-sb-navlabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-sb-navcount { font: 11px var(--font-monospace); color: var(--text-faint); }
+.pd-sb-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--text-faint); flex: 0 0 auto; }
+.pd-sb-nav.active { background: var(--pd-main-bg); font-weight: 600; box-shadow: 0 1px 0 var(--pd-card-border), 0 4px 14px rgba(20,30,50,.06); }
+@media (max-width: 900px) {
+  .pd-root { flex-direction: column; }
+  .pd-sidebar { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+
+/* ============ Toolbar ============ */
+.pd-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pd-root[data-theme="operations"] .pd-toolbar {
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+/* Cover FULL-BLEED: sống trong .pd-scroll (không padding) → tràn sát mép L=R=T=0. */
+.pd-dashboard-cover {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--pd-accent) 38%, transparent), transparent 34%),
+    linear-gradient(135deg, color-mix(in srgb, var(--pd-accent) 44%, #151515), var(--pd-card-bg));
+}
+.pd-dashboard-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Fade đáy cover xuống nền — mọi theme. */
+.pd-dashboard-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6,10,8,0.02), var(--pd-main-bg) 99%);
+  pointer-events: none;
+}
+.pd-dashboard-cover-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: -30px;      /* avatar cưỡi mép dưới cover, title xuống nền — khớp pd-titlewrap */
+  padding: 0 25px 8px;    /* giữ lề trái 25px như cũ để title thẳng cột với widget bên dưới */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pd-dashboard-cover-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 2px solid var(--pd-main-bg);
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--pd-accent) 70%, #fff), transparent 60%),
+    linear-gradient(135deg, var(--pd-accent), color-mix(in srgb, var(--pd-accent) 40%, #101010));
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.pd-dashboard-cover-avatar img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pd-dashboard-cover-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+}
+/* Tiêu đề nằm trên NỀN TRANG (copy block kéo xuống dưới cover, xem margin-top ở trên) — dùng
+   màu chữ theo chế độ. Hardcode #f2f5f3 khiến tiêu đề mất hút ở chế độ Sáng (Nguyên 2026-07-23). */
+.pd-dashboard-cover-title {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: 30px;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+/* Gradient cover bê từ file gốc — hardcode màu TỐI nên chỉ áp ở chế độ tối. */
+.pd-root[data-theme="operations"][data-mode="dark"] .pd-dashboard-cover {
+  background:
+    linear-gradient(90deg, rgba(25,54,41,0.95), rgba(16,23,22,0.1)),
+    repeating-linear-gradient(90deg, rgba(118,206,148,0.18) 0 24px, transparent 24px 48px),
+    repeating-linear-gradient(0deg, rgba(60,144,121,0.16) 0 18px, transparent 18px 36px),
+    radial-gradient(circle at 82% 18%, #78d8c1 0 8px, transparent 9px),
+    linear-gradient(135deg, #1f4e3a, #121916 62%, #26344d);
+  image-rendering: pixelated;
+}
+.pd-root[data-theme="operations"] .pd-dashboard-cover-title {
+  font-family: var(--font-monospace);
+  font-size: 25px;
+  letter-spacing: -0.01em;
+}
+.pd-dash-select.dropdown {
+  max-width: 240px;
+  height: 30px;
+}
+.pd-root[data-theme="operations"] .pd-dash-select.dropdown {
+  max-width: 220px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pd-card-bg) 85%, var(--pd-main-bg));
+  border: 1px solid var(--pd-card-border);
+}
+.pd-spacer { flex: 1; }
+.pd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--pd-radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+}
+.pd-btn:hover { border-color: var(--pd-accent); color: var(--pd-accent); }
+.pd-btn .svg-icon { width: 16px; height: 16px; }
+.pd-btn-accent {
+  background: var(--pd-accent);
+  border-color: var(--pd-accent);
+  color: #fff;
+  font-weight: 600;
+}
+.pd-btn-accent:hover { filter: brightness(1.07); color: #fff; }
+.pd-toggle { font-weight: 600; }
+.pd-root[data-theme="operations"] .pd-btn {
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pd-card-bg) 88%, var(--pd-main-bg));
+  border-color: var(--pd-card-border);
+}
+
+/* ============ Grid ============ */
+.pd-grid { min-height: 200px; }
+.pd-root[data-theme="operations"] .pd-grid {
+  position: relative;
+  padding-top: 14px;
+}
+/* E5d — GỠ nền/panel sau cột sidebar. Mockup không có nền chung sau sidebar; mỗi sb-box là card rời.
+   Panel ::before cũ (top 14px, cao hết grid) lệch so với đồng hồ → đồng hồ thò lên khỏi nền. */
+.pd-root[data-theme="operations"] .grid-stack-item {
+  z-index: 1;
+}
+
+/* ============ Widget shell (S8.2 — AD-8 keystone; S27 — bỏ section-shell) ============ */
+/* Vỏ .grid-stack-item-content TRONG SUỐT, là flex-column chứa .pd-widget-body (=card).
+   CARD chrome (nền/viền/radius/shadow) nằm ở .pd-widget-body. Header (nếu có) do chính widget
+   tự render TRONG card — không còn .pdw-section dựng ngoài card. */
+.pd-root .grid-stack-item-content.pd-widget {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  overflow: visible; /* để box-shadow của body (card) không bị content clip */
+}
+/* Card = body: overflow:auto vừa cuộn nội dung vừa clip góc bo (flush image tràn viền). */
+.pd-widget-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--pd-card-bg);
+  border: 1px solid var(--pd-card-border);
+  border-radius: var(--pd-radius);
+  box-shadow: var(--pd-card-shadow);
+}
+/* === Padding body theo shell — token-only (AD-8), KHÔNG px thô. ===
+   standard = --pd-pad-card (trừ compact, giữ 10px riêng bên dưới) · flush/bare = 0. */
+.pd-root .grid-stack-item-content.pd-widget[data-shell="standard"]:not(.pd-compact-widget) > .pd-widget-body {
+  /* = .wcard prototype (16 18 17) — mọi widget cùng một khung card */
+  padding: var(--pd-s4) 18px 17px;
+}
+.pd-root .grid-stack-item-content.pd-widget[data-shell="flush"] > .pd-widget-body,
+.pd-root .grid-stack-item-content.pd-widget[data-shell="bare"] > .pd-widget-body {
+  padding: 0;
+}
+/* bare = KHÔNG card: body trong suốt. Rule nền theo từng Kiểu thẻ cụ thể hơn, tô lại màu thẻ lên search bar → cần thắng chúng.
+   `:not(#pd-boost)` (dùng khắp file thay !important): không khớp id nào, chỉ cộng 1 bậc ID vào độ đặc hiệu → thắng mọi
+   rule chỉ có class/thuộc tính (của plugin lẫn app.css). Khác !important: KHÔNG thắng style inline — thuộc tính nào cần
+   đè thì đặt ở CSS, không inline. */
+.pd-root .grid-stack-item-content.pd-widget.pd-bare .pd-widget-body:not(#pd-boost) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* rail (operations-dark sb-box): giữ nền/viền card mặc định của body, chỉ bỏ shadow + hover viền accent. */
+.pd-root[data-theme="operations"] .grid-stack-item-content.pd-widget.pd-rail .pd-widget-body {
+  box-shadow: none;
+}
+.pd-root[data-theme="operations"] .grid-stack-item-content.pd-widget.pd-rail .pd-widget-body:hover {
+  border-color: color-mix(in srgb, var(--pd-card-border) 60%, var(--pd-accent));
+}
+.pd-compact-widget .pd-widget-body {
+  padding: 10px;
+}
+
+/* === Header kiểu section (icon + tựa uppercase + chip) — widget tự render TRONG card (S27) === */
+.pdw-section {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--pd-gap-inline);
+  margin-bottom: var(--pd-s3_5);
+}
+/* S27 — chrome con (.pdw-sec-ic/.pdw-sec-title/.pdw-sec-src) dùng CHUNG bản standalone bên dưới
+   (nguồn duy nhất) để mọi header widget đồng cỡ chữ + giãn cách. Không lặp rule scoped ở đây. */
+
+/* === E5e — sizeToContent measurement fix ===
+   Mọi widget root class (.pdw-list, .pdw-heading, .pdw-pomo...) đặt height:100% để lấp đầy cell —
+   hợp lý khi h cố định, nhưng hỏng gridstack sizeToContent (đo firstElementChild). Khi gắn class
+   .size-to-content (widget hugContent), ép firstElementChild về chiều cao TỰ NHIÊN để đo đúng. */
+.grid-stack-item.size-to-content > .grid-stack-item-content > .pd-widget-body {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  min-height: 100%; /* giãn kín ô (ô làm tròn lên cả hàng) */
+}
+.grid-stack-item.size-to-content.pd-measuring > .grid-stack-item-content > .pd-widget-body { min-height: 0; }
+
+.pd-widget-del {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-muted);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.pd-widget:hover .pd-widget-del { opacity: 1; }
+.pd-widget-del:hover { color: var(--text-on-accent); background: var(--pd-bad); border-color: var(--pd-bad); }
+.pd-widget-del .svg-icon { width: 14px; height: 14px; }
+
+/* ============ Chips ============ */
+.pd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--pd-radius-chip);
+  line-height: 1.6;
+}
+.pd-chip-blue { background: color-mix(in srgb, var(--pd-accent) 16%, transparent); color: var(--pd-accent); }
+.pd-chip-accent { background: color-mix(in srgb, var(--pd-accent) 16%, transparent); color: var(--pd-accent); }
+/* Độ ưu tiên có thứ tự → Thang dữ liệu (cao đậm, thấp nhạt), không phải Trạng thái. */
+.pd-chip-p1 { background: color-mix(in srgb, var(--pd-t1) 18%, transparent); color: var(--pd-t1); }
+.pd-chip-p3 { background: color-mix(in srgb, var(--pd-t3) 18%, transparent); color: var(--pd-text); }
+.pd-chip-p5 { background: color-mix(in srgb, var(--pd-t5) 40%, transparent); color: var(--text-muted); }
+/* Trạng thái = chấm + chữ, không pill nền (ADR-0011). */
+.pd-chip-amber, .pd-chip-red, .pd-chip-green { background: none; padding-left: 0; display: inline-flex; align-items: center; gap: 5px; }
+.pd-chip-amber::before, .pd-chip-red::before, .pd-chip-green::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.pd-chip-amber { color: var(--pd-warn); }
+.pd-chip-red { color: var(--pd-bad); }
+.pd-chip-green { color: var(--pd-ok); }
+

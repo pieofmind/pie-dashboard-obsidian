@@ -1,0 +1,682 @@
+/* ============ Widget: Hero ============ */
+.pdw-hero {
+  height: 100%;
+  border-radius: var(--pd-radius);
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  color: #f4f1ea;
+  background:
+    radial-gradient(120% 160% at 88% -20%, color-mix(in srgb, var(--pd-t3) 40%, transparent), transparent 46%),
+    linear-gradient(120deg, color-mix(in srgb, var(--pd-accent) 78%, #000), var(--pd-accent) 55%, color-mix(in srgb, var(--pd-accent) 60%, #000));
+}
+.pdw-hero::after {
+  content: ""; position: absolute; inset: 0; opacity: 0.5;
+  background-image: radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+}
+.pdw-hero > * { position: relative; }
+.pdw-hero-eyebrow { font-size: var(--pd-fs-sub); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(244,241,234,0.82); }
+.pdw-hero-title { margin: var(--pd-s1_5) 0 var(--pd-s1); font-family: var(--pd-head, var(--font-monospace)); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.pdw-hero-meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: rgba(244,241,234,0.92); margin-top: var(--pd-s2); }
+.pdw-hero-meta b { font-family: var(--font-monospace); }
+
+/* ============ Widget: Quick action ============ */
+.pdw-qa { height: 100%; display: flex; flex-direction: column; --hue: var(--pd-accent); }
+.pdw-qa[data-hue="amber"] { --hue: var(--pd-c3); }
+.pdw-qa[data-hue="green"] { --hue: var(--pd-c2); }
+.pdw-qa[data-hue="slate"] { --hue: var(--pd-c5); }
+.pdw-qa[data-hue="teal"] { --hue: var(--pd-c2); }
+.pdw-qa-top { flex: 1; min-height: 48px; display: grid; place-items: center; background: linear-gradient(135deg, var(--hue), color-mix(in srgb, var(--hue) 55%, #000)); }
+.pdw-qa-ic { width: 34px; height: 34px; border-radius: calc(10 * var(--pd-ru)); display: grid; place-items: center; color: #fff; background: rgba(255,255,255,0.20); }
+.pdw-qa-ic .svg-icon { width: 18px; height: 18px; }
+.pdw-qa-txt { padding: var(--pd-s2_5) var(--pd-s3_5); }
+.pdw-qa-label { font-weight: 700; font-size: var(--pd-fs-body); }
+.pdw-qa-sub { font-size: var(--pd-fs-sub); color: var(--text-muted); }
+
+/* ============ Widget: Radar ============ */
+
+/* ============ Widget: List ============ */
+.pdw-list { height: 100%; display: flex; flex-direction: column; }
+.pdw-list-head { margin-bottom: var(--pd-s1_5); }
+/* Tiêu đề link-list: kiểu "eyebrow" + gạch phân cách làm MẶC ĐỊNH (trước đây chỉ có ở bản
+   compact/rail của template, nên link-list mới tạo trông trơ hơn hẳn — Nguyên hỏi 2026-07-23). */
+.pdw-list-title {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-s2);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-normal);
+  margin-bottom: var(--pd-s3_5);
+}
+.pdw-list-title--eyebrow { letter-spacing: .2em; text-transform: uppercase; }
+.pdw-list-items { display: flex; flex-direction: column; overflow: auto; }
+.pdw-list-row { display: flex; align-items: center; gap: var(--pd-s2_5); padding: calc(var(--pd-s2) - 1px) 0; border-bottom: 1px solid var(--pd-hair); font-size: 12.5px; }
+.pdw-list-row:last-child { border-bottom: 0; }
+.pdw-list-box { width: 15px; height: 15px; border-radius: calc(5 * var(--pd-ru)); border: 1.5px solid var(--background-modifier-border); flex: 0 0 auto; display: grid; place-items: center; font-size: var(--pd-fs-label); }
+.pdw-list-box.on { background: var(--pd-accent); border-color: var(--pd-accent); color: #fff; }
+.pdw-list-when { font-family: var(--font-monospace); color: var(--pd-accent); font-size: 11.5px; width: 44px; flex: 0 0 auto; }
+.pdw-list-row.done .pdw-list-text { color: var(--text-faint); text-decoration: line-through; }
+.pd-compact-widget .pdw-list-title {
+  font-size: 12.5px;
+  margin-bottom: var(--pd-s2);
+}
+.pd-compact-widget .pdw-list-row {
+  gap: var(--pd-s1_5);
+  padding: var(--pd-s1_5) 0;
+  font-size: var(--pd-fs-sub);
+}
+.pd-compact-widget .pdw-list-box {
+  width: 12px;
+  height: 12px;
+  border-radius: calc(3 * var(--pd-ru));
+}
+
+/* ============ Widget: Task table ============ */
+.pdw-tt { height: 100%; display: flex; flex-direction: column; }
+.pdw-tt-title { display: flex; align-items: center; gap: var(--pd-s2); font-weight: 600; font-size: 13.5px; margin-bottom: var(--pd-s3_5); }
+.pdw-tt-wrap { overflow: auto; }
+.pdw-tt-table { width: 100%; border-collapse: collapse; font-size: var(--pd-fs-row); }
+.pdw-tt-table th { text-align: left; font-weight: 500; color: var(--text-faint); font-family: var(--font-monospace); font-size: var(--pd-fs-micro); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 var(--pd-s3) calc(var(--pd-s2) + 1px) 0; white-space: nowrap; }
+.pdw-tt-table td { padding: calc(var(--pd-s2) + 1px) var(--pd-s3) calc(var(--pd-s2) + 1px) 0; border-top: 1px solid var(--pd-hair); vertical-align: middle; }
+.pdw-tt-table td.t { font-weight: 600; }
+.pdw-tt-table td.num { font-family: var(--font-monospace); font-variant-numeric: tabular-nums; }
+
+
+/* ============ Nút Sửa widget (Edit mode) ============ */
+.pd-widget-edit {
+  position: absolute; top: 7px; right: 35px; z-index: 5;
+  width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; cursor: pointer; color: var(--text-muted);
+  background: var(--background-primary); border: 1px solid var(--background-modifier-border);
+  opacity: 0; transition: opacity 0.12s ease;
+}
+.pd-widget:hover .pd-widget-edit { opacity: 1; }
+.pd-widget-edit:hover { color: var(--pd-accent); border-color: var(--pd-accent); }
+.pd-widget-edit .svg-icon { width: 13px; height: 13px; }
+
+/* ============ Add-widget modal ============ */
+.pd-add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+.pd-add-card { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 10px; cursor: pointer; }
+.pd-add-card:hover { border-color: var(--interactive-accent); background: var(--background-modifier-hover); }
+.pd-add-ic { width: 32px; height: 32px; border-radius: 8px; flex: 0 0 auto; display: grid; place-items: center; background: var(--background-modifier-border); }
+.pd-add-title { font-weight: 600; font-size: 13px; }
+.pd-add-desc { font-size: 11px; color: var(--text-muted); }
+/* S21.3 (AC2) — dòng "N widget đang dùng" trong EntityPickerModal, tách khỏi mô tả nguồn để không lẫn. */
+.pd-entity-pick-usage { color: var(--text-faint); }
+.pd-add-section {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-family: var(--font-monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.pd-template-card {
+  position: relative;
+  overflow: hidden;
+}
+.pd-template-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--interactive-accent);
+}
+.pd-template-card[data-theme="cozy"]::before { background: #d08a5b; }
+.pd-template-card[data-theme="academia"]::before { background: #71967b; }
+.pd-template-card[data-theme="soft-pink"]::before { background: #d77c95; }
+.pd-template-card[data-theme="operations"]::before { background: #4f8f70; }
+.pd-template-card[data-theme="obsidian"]::before { background: var(--interactive-accent); }
+.pd-template-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 7px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.45;
+}
+.pd-template-meta {
+  font-family: var(--font-monospace);
+  font-size: 10px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+/* ============ Config modal ============ */
+.pd-config-json { width: 100%; font-family: var(--font-monospace); font-size: 12px; }
+.pd-config-modal .pd-config-wide { display: block; }
+.pd-config-modal .pd-config-wide .setting-item-control { width: 100%; padding-top: 6px; }
+.pd-config-modal .pd-config-wide textarea { width: 100%; }
+
+/* === E5c config === */
+.pd-config-tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--pd-card-border); }
+button.pd-config-tab {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.pd-config-tab:hover { color: var(--text-normal); }
+.pd-config-tab.on { color: var(--pd-accent); border-bottom-color: var(--pd-accent); }
+.pd-config-body { display: flex; flex-direction: column; }
+.pd-config-divider { border-top: 1px solid var(--pd-hair); margin: var(--pd-s3) 0; }
+.pd-config-modal .pd-config-section-label { font-family: var(--font-monospace); font-size: var(--pd-fs-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--pd-accent); margin: var(--pd-s1) 0 var(--pd-s2_5); }
+.pd-config-section-label { font-family: var(--font-monospace); font-size: var(--pd-fs-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--pd-faint, var(--text-faint)); margin: var(--pd-s2) 0 var(--pd-s1); }
+
+/* ===== S25 — panel config PORT Y NGUYÊN mockup handoff (Nguyên duyệt 2026-07-24) =====
+   Thân field dựng DOM RIÊNG (.pd-cfg-*) thay setting-item Obsidian → không bị đè CSS, khớp pixel.
+   Màu THEO theme (dashboard sáng → panel sáng). Giá trị bám thẳng mockup (.field/.ctl/.body). */
+.modal-content.pd-config-modal { padding: 16px 20px 18px; }        /* body có viền rộng như mockup */
+.pd-config-modal .pd-config-body { display: flex; flex-direction: column; gap: 0; }
+.pd-cfg-field { display: flex; flex-direction: column; gap: 7px; padding: 9px 0; }
+.pd-cfg-lbl { font-size: 11.5px; font-weight: 600; color: var(--pd-muted, var(--text-muted)); }
+/* S21.5 (AC2/AC3) — nhãn + badge nguồn gốc field hoà từ View, cùng hàng. .pd-cfg-toggle vẫn xử lý
+   được vì lblRow chỉ chiếm 1 slot flex như .pd-cfg-lbl trước đây. */
+.pd-cfg-lbl-row { display: flex; align-items: center; gap: var(--pd-s1_5, 6px); flex-wrap: wrap; }
+.pd-cfg-prov { display: flex; align-items: center; gap: var(--pd-s1); }
+.pd-cfg-badge {
+  font-size: var(--pd-fs-label, 10px); padding: 1px var(--pd-s1); border-radius: var(--pd-radius-sm, 9px);
+  color: var(--text-faint); background: var(--pd-card-2); font-weight: 500; white-space: nowrap;
+}
+.pd-cfg-badge.is-override { color: var(--pd-accent, var(--interactive-accent)); background: color-mix(in srgb, var(--pd-accent) 16%, transparent); }
+.pd-cfg-badge.is-view { color: var(--text-muted); }
+.pd-cfg-prov-reset {
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; flex: 0 0 auto;
+  cursor: pointer; color: var(--text-muted);
+}
+.pd-cfg-prov-reset:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.pd-cfg-prov-reset .svg-icon { width: 12px; height: 12px; }
+.pd-cfg-hint { font-size: var(--pd-fs-sub); color: var(--pd-faint, var(--text-faint)); margin-top: -2px; }
+/* Prefix `.pd-scope` (0,2,0) để THẮNG selector Obsidian `textarea, input[type="text"]…`
+   (0,1,1) — nếu không ô nhập ăn `--background-modifier-form-field` (xanh xám #2c313c) thay vì
+   `--pd-card-bg`, lệch tông nền plugin (Nguyên bắt 2026-09-05). Cùng loại lỗi mod-cta/heading:
+   base-element+attr của Obsidian đè rule 1-class của plugin. */
+.pd-scope .pd-cfg-in {
+  height: 34px; width: 100%; box-sizing: border-box;
+  border-radius: 9px; border: 1px solid color-mix(in srgb, var(--pd-card-border) 100%, #000 10%);
+  background-color: var(--pd-block-bg-2); color: var(--text-normal);
+  font-size: 13px; padding: 0 12px; box-shadow: 0 1px 1px rgba(16, 24, 40, 0.03);
+  transition: border-color 0.12s, box-shadow 0.12s; outline: none;
+}
+.pd-scope .pd-cfg-in::placeholder { color: var(--pd-faint, var(--text-faint)); }
+/* PIN background-color ở MỌI state: Obsidian đổi nền form-field khi hover/focus/active
+   (`input[type=text]:focus` (0,2,1) đè base `.pd-scope .pd-cfg-in` (0,2,0) → nền nhảy sang
+   --background-modifier-form-field-highlighted, đo 2026-09-05 = #181b19). `.pd-scope .pd-cfg-in`
+   + pseudo = (0,3,0) thắng. Không pin thì field xám lại đúng lúc anh tương tác vào. */
+.pd-scope .pd-cfg-in:hover { background-color: var(--pd-block-bg-2); border-color: color-mix(in srgb, var(--pd-accent) 45%, var(--pd-card-border)); }
+.pd-scope .pd-cfg-in:focus,
+.pd-scope .pd-cfg-in:active { background-color: var(--pd-block-bg-2); border-color: var(--pd-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pd-accent) 18%, transparent); }
+.pd-scope .pd-cfg-in:disabled { opacity: 0.6; }
+.pd-config-modal button.pd-sug-apply { align-self: flex-start; margin-top: 6px; font-size: 12px; padding: 3px 10px; border-radius: var(--pd-radius-ctl, 9px); border: 1px solid color-mix(in srgb, var(--pd-accent) 40%, transparent); background: color-mix(in srgb, var(--pd-accent) 12%, transparent); color: var(--pd-accent); cursor: pointer; box-shadow: none; }
+.pd-config-modal button.pd-sug-apply:hover { background: color-mix(in srgb, var(--pd-accent) 20%, transparent); }
+.pd-cfg-textarea { height: auto; min-height: 84px; padding: 9px 12px; line-height: 1.5; resize: vertical; font-family: var(--font-monospace); font-size: 12px; }
+.pd-cfg-select {
+  appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--pd-muted, var(--text-muted)) 50%),
+    linear-gradient(135deg, var(--pd-muted, var(--text-muted)) 50%, transparent 50%);
+  background-position: calc(100% - 16px) center, calc(100% - 11px) center;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.pd-cfg-toggle { flex-direction: row; align-items: center; justify-content: space-between; }
+/* ── Công tắc Pie (kiểu A "rãnh khắc", prototype/switch-v1.html) — MỘT kiểu cho mọi công tắc trong plugin:
+   .pd-cfg-sw (cài đặt widget) · .pds-sw (màn Cài đặt) · .checkbox-container của Obsidian trong vùng plugin.
+   Rãnh lõm, núm bo theo mức bo, bật thì núm trắng sang phải kèm dấu tích màu nhấn. ── */
+:is(.pd-cfg-sw, .pds button.pds-sw, .pd-scope .checkbox-container) {
+  appearance: unset; -webkit-app-region: unset; align-items: unset; justify-content: unset; text-align: unset; color: unset; font: unset; letter-spacing: unset; word-spacing: unset; text-transform: unset; text-shadow: unset; text-rendering: unset; white-space: unset; margin: unset; padding: unset; border: unset; corner-shape: unset; outline: unset; outline-offset: unset; user-select: unset; opacity: unset; pointer-events: unset; inset: unset; grid-template: unset; filter: unset; vertical-align: unset; box-sizing: border-box; position: relative; flex: none; display: inline-block;
+  width: 44px; height: 26px; border-radius: var(--pd-radius-ctl, 999px); cursor: pointer;
+  background: color-mix(in srgb, var(--text-normal) 32%, var(--background-primary));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-normal) 40%, transparent); transition: background 0.2s;
+}
+:is(.pd-cfg-sw, .pds button.pds-sw, .pd-scope .checkbox-container)::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; margin: 0;
+  transform: translateX(0); /* Obsidian tự đẩy núm 2px — trả về để lề trên/dưới/trái bằng nhau */
+  border-radius: max(2px, calc(var(--pd-radius-ctl, 999px) - 3px)); background: var(--background-primary); box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 35%, transparent);
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1), background 0.2s;
+}
+:is(.pd-cfg-sw, .pds button.pds-sw, .pd-scope .checkbox-container)::before {
+  content: ""; position: absolute; z-index: 1; top: 7px; left: 7px; width: 12px; height: 12px; opacity: 0;
+  background: var(--pds-ac, var(--pd-accent, var(--interactive-accent)));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.15s;
+}
+:is(.pd-cfg-sw.on, .pds button.pds-sw.is-on, .pd-scope .checkbox-container.is-enabled) { background: var(--pds-ac, var(--pd-accent, var(--interactive-accent))); }
+:is(.pd-cfg-sw.on, .pds button.pds-sw.is-on, .pd-scope .checkbox-container.is-enabled)::after { transform: translateX(18px); background: #fff; }
+:is(.pd-cfg-sw.on, .pds button.pds-sw.is-on, .pd-scope .checkbox-container.is-enabled)::before { transform: translateX(18px); opacity: 1; }
+:is(.pd-cfg-sw, .pds button.pds-sw, .pd-scope .checkbox-container):focus-visible { outline: 2px solid var(--pds-ac, var(--pd-accent)); outline-offset: 3px; }
+.pd-scope .checkbox-container > input { position: absolute; opacity: 0; pointer-events: none; }
+.pd-cfg-inline { display: flex; gap: 8px; }
+.pd-cfg-iconbtn { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--pd-radius-ctl); border: 1px solid var(--pd-card-border); background: var(--pd-card-bg); color: var(--pd-muted, var(--text-muted)); cursor: pointer; }
+.pd-cfg-iconbtn:hover { border-color: var(--pd-accent); color: var(--pd-accent); }
+.pd-cfg-iconbtn svg { width: 15px; height: 15px; }
+/* S31 — cụm gập "Nâng cao" (form View), mặc định gập; port khuôn .pd-cfg-* thay vì Setting rời. */
+.pd-cfg-advanced { margin-top: var(--pd-s2); padding-top: var(--pd-s2); border-top: 1px solid var(--pd-hair); }
+.pd-cfg-advanced-summary {
+  cursor: pointer; list-style: none; font-size: var(--pd-fs-label); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--pd-muted, var(--text-muted));
+}
+.pd-cfg-advanced-summary::-webkit-details-marker { display: none; }
+.pd-cfg-advanced-summary::before { content: "▸ "; }
+.pd-cfg-advanced[open] > .pd-cfg-advanced-summary::before { content: "▾ "; }
+
+/* ── S25b — PORT ĐẦY ĐỦ mọi class mockup (đọc hết CSS, khớp từng con số) ── */
+/* .head h1 */
+.pd-config-modal h3 { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 4px; }
+/* Modal plugin phải ăn theme DASHBOARD, không ăn màu lọt từ theme/snippet Obsidian của user
+   (đo 2026-09-05: snippet heading-color nhuộm h3 modal xanh #2f6db0 dù accent dashboard là amber;
+   nút Lưu .mod-cta ăn --interactive-accent Obsidian thay vì accent theme). Khai chủ quyền tại đây. */
+.pd-scope .modal-content :is(h1, h2, h3, h4, h5, h6) { color: var(--text-normal); }
+.pd-scope button.mod-cta { background: var(--pd-accent); color: #fff; }
+.pd-scope button.mod-cta:hover { background: var(--pd-accent); filter: brightness(1.07); }
+/* Nút NATIVE Obsidian trong modal (vd "Huỷ" tạo bằng ButtonComponent) không có class pd-*, ăn
+   --interactive-normal xám lệch tông. Ép token plugin; :not([class*=pd-]) chừa mọi nút custom của
+   plugin (đều có tiền tố pd-), :not(.mod-cta) chừa nút accent, :not(.clickable-icon) chừa nút icon. */
+.pd-scope button:not(.mod-cta):not([class*="pd-"]):not(.clickable-icon) {
+  background: var(--pd-card-2); color: var(--text-normal); border: 1px solid var(--pd-card-border);
+}
+.pd-scope button:not(.mod-cta):not([class*="pd-"]):not(.clickable-icon):hover {
+  background: var(--pd-card-bg); border-color: color-mix(in srgb, var(--pd-accent) 45%, var(--pd-card-border));
+}
+/* Nền modal FOLLOW nền plugin: Obsidian vẽ `.modal` bằng `--modal-background` (mặc định =
+   `--background-primary` của theme OBSIDIAN, đo 2026-09-05 = #1c2127). Theme dashboard chỉ đổi
+   `--pd-main-bg` nên popup giữ nguyên nền Obsidian, trông rời khỏi plugin (cozy nâu-đen mà modal
+   xanh xám). Trỏ `--modal-background` về thang lớp nổi (theme.css): cửa sổ = --pd-overlay-bg, ô điều khiển
+   = --pd-block-bg-2 — cùng ba tầng với popover Giao diện (cửa sổ → khối → ô), Sáng trung tính, Tối pha Nhấn. */
+.pd-scope { --modal-background: var(--pd-overlay-bg); }
+/* Lớp bù mode lệch (theme.css) đặt thẳng background-color = --background-primary lên cả modal → nền
+   modal thành xám Obsidian thay vì nền dashboard. Trả về --modal-background (= --pd-main-bg).
+   Trừ cửa sổ tự khai nền theo thang overlay (Cài đặt widget, wizard) — không thì mất nền overlay khi lệch mode. */
+body.theme-light .modal.pd-scope[data-mode="dark"]:not(.pd-cfgx, .pd-wz),
+body.theme-dark .modal.pd-scope[data-mode="light"]:not(.pd-cfgx, .pd-wz) { background-color: var(--modal-background); }
+/* Tầng giữa của thang lớp nổi (cửa sổ → KHỐI → ô): các hàng Setting liền nhau trong thân hộp gom thành một khối nền
+   --pd-block-bg, bo góc đầu/cuối, vạch mảnh giữa hàng — như nhóm trong popover Giao diện. Đặt ở gốc .pd-scope để mọi hộp
+   cùng ăn; Cài đặt widget (.pd-cfgx) giữ biến thể kiểu thẻ riêng (rule sau, cùng độ ưu tiên). */
+.pd-scope .pd-config-body .setting-item:not(.setting-item-heading) { background: var(--pd-block-bg); border: 0; margin: 0; padding: var(--pd-s2_5) var(--pd-s3_5); }
+.pd-scope .pd-config-body .setting-item:not(.setting-item-heading) + .setting-item:not(.setting-item-heading) { box-shadow: inset 0 1px 0 var(--pd-hair); }
+.pd-scope .pd-config-body .setting-item:not(.setting-item-heading):not(.setting-item + .setting-item) { border-top-left-radius: var(--pd-radius-sm); border-top-right-radius: var(--pd-radius-sm); margin-top: var(--pd-s2); }
+.pd-scope .pd-config-body .setting-item:not(.setting-item-heading).pd-setting-end { border-bottom-left-radius: var(--pd-radius-sm); border-bottom-right-radius: var(--pd-radius-sm); margin-bottom: var(--pd-s2); }
+/* S29 — phụ đề "Chỉ hiện dữ liệu của: <dashboard>" khi Quản lý dữ liệu mở theo phạm vi dashboard */
+.pd-dm-scope { font-size: var(--pd-fs-sub); color: var(--text-muted); margin-bottom: var(--pd-s3); }
+/* S30b — toggle "Chỉ dashboard này" / "Xem tất cả", chỉ hiện khi modal mở có scope */
+.pd-dm-toggle { display: flex; gap: 4px; margin-bottom: var(--pd-s3); }
+button.pd-dm-toggle-btn {
+  border: 1px solid var(--pd-card-border);
+  background: var(--pd-card-bg);
+  box-shadow: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: var(--pd-fs-sub);
+  font-weight: 550;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.pd-dm-toggle-btn:hover { color: var(--text-normal); border-color: color-mix(in srgb, var(--pd-accent) 45%, var(--pd-card-border)); }
+.pd-dm-toggle-btn.on { color: var(--text-on-accent); background: var(--pd-accent); border-color: var(--pd-accent); }
+/* .btn (nút Dùng Entity/Tạo nguồn/Chọn View/Tạo View) */
+.pd-config-modal button.pd-config-connect-btn,
+.pd-config-modal button.pd-view-picker-btn {
+  height: 34px; gap: 8px;
+  border: 1px solid var(--pd-card-border); background: var(--pd-card-bg); color: var(--text-normal);
+  font-size: 12.5px; font-weight: 550;
+}
+.pd-config-modal button.pd-config-connect-btn:not(#pd-boost),
+.pd-config-modal button.pd-view-picker-btn:not(#pd-boost) { padding: 0 13px; border-radius: 9px; }
+.pd-config-modal button.pd-config-connect-btn:hover,
+.pd-config-modal button.pd-view-picker-btn:hover { border-color: color-mix(in srgb, var(--pd-accent) 55%, transparent); background: var(--pd-card-2); }
+.pd-config-modal .pd-config-connect-ic svg,
+.pd-config-modal .pd-view-picker-ic svg { width: 15px; height: 15px; color: var(--pd-accent); }
+.pd-config-modal .pd-config-connect, .pd-config-modal .pd-view-picker-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; padding: 0; border: 0; }
+/* .src (card nguồn) — spacing dùng token --pd-s* (AD-8); font-size/line-height bám mockup. */
+.pd-config-modal .pd-source-summary { padding: var(--pd-s3) var(--pd-s4); margin-bottom: var(--pd-s3_5); border-radius: var(--pd-radius); gap: 0; }
+.pd-config-modal .pd-source-summary-name { font-size: 14px; font-weight: 600; }
+.pd-config-modal .pd-source-summary-desc { font-family: var(--font-monospace); font-size: 11px; color: var(--pd-muted, var(--text-muted)); margin: var(--pd-s1_5) 0 0; }
+.pd-config-modal .pd-source-summary-warn { font-size: 12px; margin: var(--pd-s2) 0 0; line-height: 1.45; }
+.pd-config-modal .pd-source-summary-link { font-size: 12.5px; font-weight: 550; margin-top: var(--pd-s2_5); }
+/* .viewrow · .div */
+.pd-config-modal .pd-view-picker-status { font-size: 12.5px; color: var(--pd-muted, var(--text-muted)); margin: 0 0 9px; }
+.pd-config-modal .pd-config-divider { border-top: 1px solid var(--pd-hair); margin: 14px 0; }
+/* .chip (chip cột) */
+.pd-config-modal .pd-pm-row { height: 34px; gap: 8px; padding: 0 6px 0 12px; border-radius: 9px; background: var(--pd-card-2); border: 1px solid var(--pd-card-border); font-size: 12.5px; }
+.pd-config-modal .pd-pm-grip { color: var(--pd-faint, var(--text-faint)); font-size: 13px; }
+.pd-config-modal .pd-pm-key { font-family: var(--font-monospace); font-size: 12px; }
+/* .addbtn (nút "+ Thêm cột") — số ĐÚNG mockup: 32px · 12px · gap6 · font12 · 550 */
+.pd-config-modal .pd-pm-add .pd-navg-add {
+  gap: 6px;
+  border: 1px dashed color-mix(in srgb, var(--pd-accent) 45%, transparent);
+  background: transparent; color: var(--pd-accent);
+}
+.pd-config-modal .pd-pm-add .pd-navg-add:not(#pd-boost) { height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12px; font-weight: 550; }
+.pd-config-modal .pd-pm-add-select:not(#pd-boost) { height: 32px; }
+.pd-config-modal .pd-pm-add .pd-navg-add svg { width: 13px; height: 13px; }
+
+/* Bỏ bố cục hai cột (nhãn-trái ô-phải) của Obsidian — đó là cái làm panel trông như form settings.
+   Xếp DỌC: nhãn nhỏ nằm trên, ô nhập full-width bên dưới (Notion/Linear). */
+.pd-config-modal .setting-item {
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--pd-hair);
+  padding: var(--pd-s3) 0;
+}
+.pd-config-modal .pd-config-body > .setting-item:first-of-type { border-top: 0; }
+.pd-config-modal .setting-item-info { margin: 0 0 var(--pd-s1_5); padding: 0; }
+.pd-config-modal .setting-item-name { font-size: var(--pd-fs-sub); font-weight: 600; color: var(--pd-muted, var(--text-muted)); }
+.pd-config-modal .setting-item-description { font-size: var(--pd-fs-sub); color: var(--pd-faint, var(--text-faint)); }
+.pd-config-modal .setting-item-control { width: 100%; justify-content: flex-start; }
+.pd-config-modal .setting-item-control input[type="text"],
+.pd-config-modal .setting-item-control input[type="number"],
+.pd-config-modal .setting-item-control input[type="search"],
+.pd-config-modal .setting-item-control select.dropdown { width: 100%; }
+
+/* ô nhập / dropdown: khuôn .dash-sel của mockup, viền RÕ + chiều sâu để không tàng hình trên nền
+   sáng (viền theme chỉ 12% mờ → trông như chưa style). */
+.pd-config-modal .setting-item-control input[type="text"],
+.pd-config-modal .setting-item-control input[type="number"],
+.pd-config-modal .setting-item-control input[type="search"],
+.pd-config-modal .setting-item-control select.dropdown {
+  height: 34px;
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--pd-card-border) 100%, #000 12%);
+  background: var(--pd-card-bg);
+  color: var(--text-normal);
+  font-size: var(--pd-fs-body);
+  padding: 0 var(--pd-s3);
+  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.03);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.pd-config-modal .setting-item-control input:hover,
+.pd-config-modal .setting-item-control select.dropdown:hover { border-color: color-mix(in srgb, var(--pd-accent) 45%, var(--pd-card-border)); }
+.pd-config-modal .setting-item-control input:focus,
+.pd-config-modal .setting-item-control select.dropdown:focus {
+  border-color: var(--pd-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pd-accent) 18%, transparent);
+  outline: none;
+}
+.pd-config-modal .setting-item-control input::placeholder { color: var(--pd-faint, var(--text-faint)); }
+.pd-config-modal .pd-config-wide textarea {
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--pd-card-border) 100%, #000 12%);
+  background: var(--pd-card-bg);
+  font-size: var(--pd-fs-body);
+  padding: var(--pd-s2_5);
+  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.03);
+}
+
+/* chip "thuộc tính hiển thị" (chọn nhiều) — từ hộp xám thô sang thẻ tinh của dashboard */
+.pd-pm-row {
+  background: var(--pd-card-2);
+  border: 1px solid var(--pd-card-border);
+  border-radius: var(--pd-radius-sm);
+  padding: var(--pd-s1_5) var(--pd-s2_5);
+}
+/* Prefix .pd-scope + pin background-color mọi state — cùng lý do .pd-cfg-in: thắng selector
+   input[type=text]/select của Obsidian ở base LẪN hover/focus/active. */
+.pd-scope .pd-pm-add-select, .pd-scope .pd-pm-add-input,
+.pd-scope .pd-pm-add-select:hover, .pd-scope .pd-pm-add-input:hover,
+.pd-scope .pd-pm-add-select:focus, .pd-scope .pd-pm-add-input:focus,
+.pd-scope .pd-pm-add-select:active, .pd-scope .pd-pm-add-input:active {
+  height: 34px;
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--pd-card-border) 100%, #000 12%);
+  background-color: var(--pd-card-bg);
+  font-size: var(--pd-fs-body);
+}
+/* nút "+ Thêm cột" — viền đứt accent như mockup (.addbtn), thay chữ thường */
+.pd-config-modal .pd-pm-add .pd-navg-add {
+  display: inline-flex; align-items: center; gap: var(--pd-s1_5);
+  height: 34px; padding: 0 var(--pd-s3);
+  border-radius: var(--pd-radius-sm);
+  border: 1px dashed color-mix(in srgb, var(--pd-accent) 45%, transparent);
+  background: transparent; color: var(--pd-accent);
+  font-size: var(--pd-fs-sub); font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: none;
+}
+.pd-config-modal .pd-pm-add .pd-navg-add:hover { background: color-mix(in srgb, var(--pd-accent) 8%, transparent); }
+.pd-config-modal .pd-pm-add .pd-navg-add svg { width: 13px; height: 13px; }
+
+/* chevron dropdown tinh như mockup — thay chevron thô của Obsidian */
+.pd-config-modal .setting-item-control select.dropdown,
+.pd-config-modal select.pd-pm-add-select {
+  appearance: none; -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--pd-muted, var(--text-muted)) 50%),
+    linear-gradient(135deg, var(--pd-muted, var(--text-muted)) 50%, transparent 50%);
+  background-position: calc(100% - 16px) center, calc(100% - 11px) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: var(--pd-s6);
+}
+
+/* nhịp field: bám mockup. Bậc ID (:not(#pd-boost)) vì Obsidian ĐÈ (đo được padding 16px thắng rule 0,2,0 của tôi
+   — Obsidian dùng `.modal .setting-item` cùng độ đặc hiệu, nạp sau). Ép để khớp con số mockup. */
+.pd-config-modal .setting-item:not(#pd-boost) { padding: 9px 0; display: block; border-top: 0; }
+.pd-config-modal .setting-item-info:not(#pd-boost) { margin: 0 0 7px; padding: 0; }
+.pd-config-modal .setting-item-control:not(#pd-boost) { width: 100%; justify-content: flex-start; }
+.pd-config-modal .setting-item-name:not(#pd-boost) { font-size: var(--pd-fs-sub); font-weight: 600; color: var(--pd-muted, var(--text-muted)); }
+/* tabs bám mockup (.tab: padding 9px 13px, 13px, gạch chân 2px THẲNG accent).
+   border-radius: 0 (bậc ID) — Obsidian mặc định bo 7px cho <button> làm gạch chân CONG hai đầu. */
+.pd-config-modal .pd-config-tabs { gap: 2px; margin-bottom: var(--pd-s3); }
+.pd-config-modal .pd-config-tab { padding: 9px 13px; font-size: 13px; font-weight: 550; }
+.pd-config-modal .pd-config-tab:not(#pd-boost) { border-radius: 0; }
+
+.pd-config-connect {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pd-card-border);
+}
+button.pd-config-connect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--pd-card-2);
+  border: 1px solid var(--pd-card-border);
+  border-radius: var(--pd-radius-sm);
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pd-accent);
+  cursor: pointer;
+  box-shadow: none;
+}
+.pd-config-connect-btn:hover { border-color: var(--pd-accent); }
+.pd-config-connect-ic { display: flex; }
+.pd-config-connect-ic svg { width: 14px; height: 14px; }
+
+/* S20.3 (AD-12 R8) — khối tóm tắt nguồn: thay các ô phẳng trống khi widget đã trỏ Entity, nói rõ
+   Entity nào + mô tả nguồn đọc được + View (nếu có) + lối đi tới chỗ sửa thật. --broken (AC4):
+   Entity không phân giải được — tông --pd-bad giống .pd-widget-error, không im lặng hiện ô trống. */
+.pd-source-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s1);
+  margin-bottom: var(--pd-s3);
+  padding: var(--pd-pad-tight);
+  border-radius: var(--pd-radius-sm);
+  background: var(--pd-card-2);
+  border: 1px solid var(--pd-card-border);
+}
+.pd-source-summary--broken {
+  background: color-mix(in srgb, var(--pd-bad) 10%, transparent);
+  border-color: color-mix(in srgb, var(--pd-bad) 30%, transparent);
+}
+.pd-source-summary-ic { display: flex; }
+.pd-source-summary-ic svg { width: 14px; height: 14px; }
+.pd-source-summary--broken .pd-source-summary-ic,
+.pd-source-summary--broken .pd-source-summary-name { color: var(--pd-bad); }
+.pd-source-summary-name { font-size: var(--pd-fs-body); font-weight: 700; }
+.pd-source-summary-desc { font-size: var(--pd-fs-sub); color: var(--text-muted); }
+.pd-source-summary-view { font-size: var(--pd-fs-sub); color: var(--text-faint); }
+.pd-source-summary-hint { font-size: var(--pd-fs-sub); color: var(--text-muted); }
+/* S21.3 (AC5) — cảnh báo dùng chung: chỉ vẽ khi > 1 widget dùng chung Entity (đúng 1 thì im lặng,
+   đừng làm ồn — Dev Notes story). Tông amber (khác --pd-bad của --broken — đây KHÔNG phải lỗi). */
+.pd-source-summary-warn {
+  font-size: var(--pd-fs-sub);
+  color: var(--pd-warn);
+  font-weight: 600;
+}
+button.pd-source-summary-link {
+  align-self: flex-start;
+  margin-top: var(--pd-s0_5);
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--pd-fs-sub);
+  font-weight: 600;
+  color: var(--pd-accent);
+  cursor: pointer;
+  box-shadow: none;
+}
+.pd-source-summary-link:hover { text-decoration: underline; }
+
+/* S22.2 (AD-12 R8) — khối chọn View, đặt CẠNH .pd-source-summary (trông là phần của nguồn, không
+   phải field rời). Chỉ vẽ khi widget đã bind Entity (AC4) — xem renderBody(). */
+.pd-view-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s1);
+  margin-bottom: var(--pd-s3);
+}
+.pd-view-picker-status { display: flex; align-items: center; gap: var(--pd-gap-inline); font-size: var(--pd-fs-sub); color: var(--text-muted); }
+.pd-view-picker-ic { display: flex; }
+.pd-view-picker-ic svg { width: 14px; height: 14px; }
+.pd-view-picker-broken { color: var(--pd-bad); font-weight: 600; }
+.pd-view-picker-empty { color: var(--text-faint); }
+.pd-view-picker-row { display: flex; gap: 8px; }
+button.pd-view-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--pd-card-2);
+  border: 1px solid var(--pd-card-border);
+  border-radius: var(--pd-radius-sm);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pd-accent);
+  cursor: pointer;
+  box-shadow: none;
+}
+.pd-view-picker-btn:hover { border-color: var(--pd-accent); }
+
+/* Filter builder (type="filters") */
+.pd-filters { margin: 6px 0 14px; }
+.pd-filters-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+.pd-filters-rows { display: flex; flex-direction: column; gap: 6px; }
+.pd-filters-empty { font-size: 12px; color: var(--text-faint); padding: 6px 0; }
+.pd-filters-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--pd-card-2);
+  border: 1px solid var(--pd-card-border);
+  border-radius: var(--pd-radius-sm);
+  padding: 6px 8px;
+}
+.pd-filters-prop { flex: 1 1 120px; min-width: 90px; }
+.pd-filters-op { flex: 0 0 auto; }
+.pd-filters-value { flex: 1 1 140px; min-width: 100px; display: flex; align-items: center; }
+.pd-filters-val-input { width: 100%; }
+button.pd-filters-del {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  border-radius: var(--pd-radius-sm);
+}
+.pd-filters-del:hover { color: var(--pd-bad); background: var(--background-modifier-hover); }
+.pd-filters-del svg { width: 13px; height: 13px; }
+button.pd-filters-add {
+  margin-top: 8px;
+  background: transparent;
+  border: 1px dashed var(--pd-card-border);
+  border-radius: var(--pd-radius-sm);
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--pd-accent);
+  cursor: pointer;
+  box-shadow: none;
+}
+.pd-filters-add:hover { border-color: var(--pd-accent); }
+.pd-filters-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; width: 100%; }
+.pd-filters-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--pd-card-bg);
+  border: 1px solid var(--pd-card-border);
+  border-radius: 99px;
+  padding: 2px 4px 2px 8px;
+  font-size: 11.5px;
+}
+.pd-filters-chip-x { cursor: pointer; color: var(--text-faint); padding: 0 3px; }
+.pd-filters-chip-x:hover { color: var(--pd-bad); }
+.pd-filters-chip-input { flex: 1 1 90px; min-width: 80px; font-size: 12px; }
+.pd-filters-chip-input:not(#pd-boost) { border: 0; background: transparent; box-shadow: none; }
+
+/* ============ S10.2 (AD-11) — chip Phương diện / Chỉ số trong panel "Dữ liệu" ============
+   Modal nằm NGOÀI .pd-root nên token --pd-* không có ở đây → mỗi var() có fallback về token
+   Obsidian tương ứng (không hardcode mã màu mới). */
+.pd-fchip-ctl { flex-wrap: wrap; justify-content: flex-end; gap: var(--pd-s1); }
+/* Chip gọn: control gốc (ô property, dropdown phép tính) chỉ hiện khi bấm vào chip. */
+.pd-fchip-ctl:not(.is-editing) input,
+.pd-fchip-ctl:not(.is-editing) select { display: none; }
+.pd-fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pd-s1);
+  max-width: 100%;
+  padding: var(--pd-s0_5, 2px) var(--pd-s2, 8px);
+  border-radius: 99px;
+  border: 1px solid transparent;
+  font-size: var(--pd-fs-sub, 11px);
+  font-weight: 600;
+  line-height: 1.7;
+  cursor: pointer;
+  box-shadow: none;
+}
+/* Màu theo VAI: phương diện xanh lá, chỉ số xanh dương — nhìn là biết vai trò. */
+.pd-fchip-dim {
+  background: color-mix(in srgb, var(--pd-ok) 16%, transparent);
+  color: var(--pd-ok);
+}
+.pd-fchip-measure {
+  background: color-mix(in srgb, var(--pd-c2) 16%, transparent);
+  color: var(--pd-c2);
+}
+.pd-fchip:hover { border-color: currentColor; }
+.pd-fchip-badge {
+  padding: 0 var(--pd-s1);
+  border-radius: var(--pd-radius-sm, 6px);
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  font-size: var(--pd-fs-micro, 9px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.pd-fchip-ic { display: inline-flex; align-items: center; }
+.pd-fchip-ic .svg-icon { width: 13px; height: 13px; }
+.pd-fchip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+

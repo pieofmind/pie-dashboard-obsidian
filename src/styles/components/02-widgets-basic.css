@@ -1,0 +1,575 @@
+/* ============ Widget: Heading ============ */
+/* Heading = nhãn section: căn chữ xuống ĐÁY ô để sát widget nội dung bên dưới, không lửng lơ giữa ô 80px. */
+.pdw-heading { display: flex; flex-direction: column; gap: var(--pd-s0_5); justify-content: flex-end; height: 100%; padding-bottom: var(--pd-s0_5); }
+/* Ô chứa heading (bare, cao 80px) neo nội dung xuống đáy → nhãn section sát widget bên dưới. */
+.grid-stack-item-content.pd-heading-host { display: flex; flex-direction: column; justify-content: flex-end; }
+.pdw-eyebrow {
+  font-family: var(--font-monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+.pdw-h2 {
+  margin: 0;
+  font-family: var(--pd-head, var(--font-monospace));
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-normal);
+}
+
+/* ============ Widget: KPI ============ */
+.pdw-kpi {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pd-s1_5);
+  position: relative;
+  --k: var(--text-normal);
+}
+.pdw-kpi:is([data-accent="red"], [data-accent="bad"]) { --k: var(--pd-bad); }
+.pdw-kpi[data-accent="c1"] { --k: var(--pd-c1); }
+.pdw-kpi[data-accent="c2"] { --k: var(--pd-c2); }
+.pdw-kpi[data-accent="c3"] { --k: var(--pd-c3); }
+.pdw-kpi[data-accent="c4"] { --k: var(--pd-c4); }
+.pdw-kpi-label { font-size: var(--pd-fs-body); color: var(--text-muted); font-family: var(--pd-head, inherit); }
+.pdw-kpi-row { display: flex; align-items: baseline; gap: var(--pd-s2_5); min-width: 0; }
+.pdw-kpi-value { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--k); line-height: 1.05; }
+.pdw-kpi-unit { font-size: var(--pd-fs-row); color: var(--text-muted); }
+.pdw-kpi-unit:empty { display: none; }
+.pdw-kpi-trend { font-size: var(--pd-fs-row); color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pdw-kpi:is([data-accent="red"], [data-accent="bad"]) .pdw-kpi-trend { color: var(--pd-bad); }
+/* #59 — So với kỳ trước: mũi tên theo dấu, màu theo hướng tốt của Measure, không khai hướng → trung tính */
+.pd-cmp { display: inline-flex; align-items: center; gap: 4px; font-size: var(--pd-fs-sub); color: var(--pd-muted); min-width: 0; }
+.pd-cmp b { font-weight: 600; }
+.pd-cmp small { color: var(--pd-faint); margin-left: 4px; overflow: hidden; text-overflow: ellipsis; }
+.pd-cmp-ic { display: inline-flex; line-height: 0; }
+.pd-cmp-ic svg { width: 13px; height: 13px; }
+.pd-cmp.is-ok { color: var(--pd-ok); }
+.pd-cmp.is-bad { color: var(--pd-bad); }
+.pd-cmp.is-na { color: var(--pd-faint); }
+.pdw-cmp-head { display: flex; align-items: baseline; gap: var(--pd-s2_5); margin: calc(-1 * var(--pd-s1)) 0 var(--pd-s2); }
+.pdw-cmp-head > b { font-size: var(--pd-fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pdw-cmp-legend { display: flex; gap: var(--pd-s4); font-size: var(--pd-fs-sub); color: var(--pd-muted); }
+.pdw-cmp-legend i { display: inline-block; width: 14px; height: 2px; background: var(--pd-accent); vertical-align: middle; margin-right: 5px; }
+.pdw-cmp-legend i.is-dash { background: none; border-top: 2px dashed var(--pd-muted); }
+/* #64 — đường tham chiếu: nét CHẤM (khác nét đứt kỳ trước ở trên), dải = nền nhạt; màu qua --pd-ref (Trung tính/Trạng thái). */
+.pdw-cmp-legend i.is-dot { background: none; border-top: 2px dotted var(--pd-ref, var(--pd-muted)); }
+.pdw-cmp-legend i.is-band { height: 8px; background: color-mix(in srgb, var(--pd-ref, var(--pd-muted)) 22%, transparent); }
+.pdw-ref-legend { margin-top: var(--pd-s2); flex-wrap: wrap; }
+.has-ref { position: relative; }
+.pdw-ref-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--pd-ref, var(--pd-muted)); }
+.pdw-ref-span { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--pd-ref, var(--pd-muted)) 18%, transparent); pointer-events: none; }
+
+/* ============ Widget: Markdown / Embed ============ */
+.pdw-md, .pdw-embed { font-size: var(--font-text-size); }
+/* Ghi chú markdown trong card: cỡ chữ thân 13px như wNarrative; heading = tiêu đề card (.wc-t). */
+.pdw-md { font-size: var(--pd-fs-body); line-height: 1.6; color: var(--pd-muted); }
+.pdw-md :is(h1, h2, h3, h4) { font-size: 13.5px; font-weight: 600; color: var(--text-normal); margin: 0 0 var(--pd-s3_5); }
+.pdw-md :is(ul, ol) { margin: 0; padding-left: 0; list-style: none; }
+.pdw-md li { padding: var(--pd-s1_5) 0; border-top: 1px solid var(--pd-hair); }
+.pdw-md :is(strong, b) { color: var(--text-normal); }
+.pdw-md blockquote { margin: var(--pd-s2) 0 0; padding: calc(var(--pd-s2) + 1px) calc(var(--pd-s2_5) + 1px); border: 1px solid var(--pd-card-border); background: var(--pd-card-2); border-radius: var(--pd-radius-sm); font-size: var(--pd-fs-row); font-style: italic; }
+.pdw-md blockquote p { margin: 0; }
+.pdw-md p:first-child, .pdw-embed p:first-child { margin-top: 0; }
+.pdw-embed .markdown-embed { border: 0; padding: 0; background: transparent; }
+.pdw-embed .markdown-embed-title { display: none; }
+.pdw-empty { color: var(--text-muted); font-style: italic; }
+
+/* S15.5 (AD-3) — fallback DÙNG CHUNG khi widget ĐÃ cấu hình nguồn mà tải LỖI (renderWidgetError()).
+   Khác .pdw-empty (rỗng thật, trung tính) — đây là lỗi thật nên dùng tông --pd-bad, có viền báo hiệu. */
+.pd-widget-error {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-gap-inline);
+  padding: var(--pd-pad-tight);
+  border-radius: var(--pd-radius-sm);
+  background: color-mix(in srgb, var(--pd-bad) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pd-bad) 30%, transparent);
+  color: var(--pd-bad);
+  font-size: var(--pd-fs-sub);
+}
+
+/* ============ Widget: Placeholder ============ */
+.pdw-placeholder { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: var(--pd-s1); }
+.pdw-placeholder-label { font-family: var(--font-monospace); font-weight: 700; color: var(--pd-accent); }
+.pdw-placeholder-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+/* ============ Widget: Cover card ============ */
+/* (padding flush=0 do shell contract S8.2 lo — không lặp ở đây) */
+.pdw-cover { height: 100%; display: flex; flex-direction: column; --hue: var(--pd-accent); }
+.pdw-cover[data-hue="amber"] { --hue: var(--pd-c3); }
+.pdw-cover[data-hue="green"] { --hue: var(--pd-c2); }
+.pdw-cover[data-hue="red"] { --hue: var(--pd-c4); }
+.pdw-cover[data-hue="slate"] { --hue: var(--pd-c5); }
+.pdw-cover[data-hue="teal"] { --hue: var(--pd-c2); }
+.pdw-cover-art { position: relative; height: 66%; min-height: 104px; overflow: hidden; background: linear-gradient(135deg, var(--hue), color-mix(in srgb, var(--hue) 45%, #000)); }
+/* Lớp tối chỉ để đọc chữ trên ẢNH THẬT. Trên art giữ chỗ (coverArt → .pdw-cover-svg) bỏ lớp tối (Nguyên 2026-11-24:
+   "giữ nguyên style cũ, chỉ bỏ lớp gradient"). Pomodoro "Phủ kín" giữ lớp tối vì chữ trắng nằm trên. Gate: verify-cover-art D. */
+:is(.pdw-banner, .pdw-image, .pdw-navcard-cover, .pdw-image-tilemedia, .pdw-cover-art).pd-cover-host::after { display: none; }
+/* Lớp tối của ảnh (photo-pack, pomodoro-photo): mỗi khung một gradient riêng. .pd-cover-host = khung đang chứa .pdw-cover-svg (markCoverHost). */
+.pdw-photo-scrim--feat { background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 45%, transparent 70%); }
+.pdw-photo-scrim--album { background: linear-gradient(to top, rgba(0,0,0,.6), transparent 55%); }
+.pdw-photo-scrim--mood { background: linear-gradient(to top, rgba(0,0,0,.45), transparent 60%); }
+.pdw-photo-scrim--pomo { background: rgba(0,0,0,.5); }
+.pdw-photo-layer.pd-cover-host ~ .pdw-photo-scrim,
+.pdw-pomo-photo-top.pd-cover-host > .pdw-photo-scrim { background: none; }
+.pdw-cover-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.pdw-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
+.pdw-cover-art::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.30)); }
+.pd-chip-onphoto { position: absolute; left: 10px; top: 10px; z-index: 2; background: rgba(0,0,0,0.42); color: #fff; }
+.pdw-cover-body { flex: 1; padding: var(--pd-s2_5) var(--pd-s3_5); display: flex; flex-direction: column; gap: var(--pd-s1_5); justify-content: center; }
+.pdw-cover-title { font-weight: 700; font-size: var(--pd-fs-body); }
+.pdw-cover-sub { font-size: 11.5px; color: var(--text-muted); }
+.pdw-cover-bar { height: 6px; border-radius: 99px; background: var(--background-modifier-border); overflow: hidden; }
+.pdw-cover-bar > i { display: block; height: 100%; background: var(--hue); border-radius: 99px; }
+
+/* ============ Widget: Banner / Image / Links / Quote / Clock ============ */
+.pdw-banner,
+.pdw-image {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--pd-card-bg);
+}
+.pdw-banner-media,
+.pdw-banner-img,
+.pdw-image-img,
+.pdw-image > .pdw-cover-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pdw-banner-img,
+.pdw-image-img {
+  object-fit: cover;
+}
+.pdw-banner::after,
+.pdw-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.58), rgba(0,0,0,0.12));
+  z-index: 1;
+}
+.pdw-banner-copy {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--pd-s4) 20px;
+}
+.pdw-banner-title {
+  margin: 0;
+  font-size: var(--pd-fs-metric);
+  line-height: 1.05;
+  color: #fff;
+  font-weight: 800;
+}
+.pdw-banner-sub {
+  color: rgba(255,255,255,0.76);
+  font-size: var(--pd-fs-row);
+  margin-bottom: var(--pd-s1_5);
+}
+.pdw-image-label {
+  right: 10px;
+  left: auto;
+}
+.pdw-collage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  padding: var(--pd-s2_5);
+  background:
+    radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--pd-accent) 18%, transparent), transparent 32%),
+    var(--pd-card-bg);
+}
+.pdw-collage-piece {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--pd-card-2);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+}
+.pdw-collage-piece[data-i="0"] { left: 8%; top: 6%; width: 58%; height: 28%; transform: rotate(-3deg); }
+.pdw-collage-piece[data-i="1"] { right: 8%; top: 18%; width: 42%; height: 26%; transform: rotate(4deg); }
+.pdw-collage-piece[data-i="2"] { left: 12%; top: 42%; width: 50%; height: 24%; transform: rotate(2deg); }
+.pdw-collage-piece[data-i="3"] { right: 10%; bottom: 8%; width: 54%; height: 30%; transform: rotate(-2deg); }
+.pdw-collage-piece[data-i="4"] { left: 5%; bottom: 13%; width: 32%; height: 22%; transform: rotate(6deg); }
+.pdw-collage-piece[data-i="5"] { right: 18%; top: 2%; width: 24%; height: 16%; border-radius: 999px; }
+.pdw-collage-img,
+.pdw-collage-piece > .pdw-cover-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdw-collage-piece::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.24));
+}
+.pdw-collage-label {
+  position: absolute;
+  left: 7px;
+  bottom: 6px;
+  z-index: 1;
+  color: #fff;
+  font-size: var(--pd-fs-label);
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+}
+.pdw-sticker {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  gap: var(--pd-s1_5);
+  text-align: center;
+  padding: var(--pd-s3);
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--pd-accent) 18%, transparent), transparent 42%),
+    color-mix(in srgb, var(--pd-card-bg) 88%, var(--pd-accent));
+}
+.pdw-sticker-media {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  border-radius: var(--pd-radius-sm);
+}
+.pdw-sticker-img,
+.pdw-sticker-media > .pdw-cover-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdw-sticker-tile { flex-direction: column; gap: var(--pd-s1); }
+.pdw-sticker-icon {
+  width: 52px;
+  height: clamp(12px, calc(100% - 30px), 38px);
+  display: grid;
+  place-items: center;
+  border-radius: calc(18 * var(--pd-ru));
+  color: #fff;
+  background: linear-gradient(135deg, var(--pd-accent), color-mix(in srgb, var(--pd-accent) 50%, #000));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--pd-accent) 24%, transparent);
+}
+.pdw-sticker-icon .svg-icon {
+  width: 28px;
+  height: 28px;
+}
+.pdw-sticker-label {
+  position: relative;
+  z-index: 1;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pdw-decorcol {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s2_5);
+  padding: var(--pd-s2_5);
+  overflow: auto;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pd-accent) 10%, transparent), transparent),
+    var(--pd-card-bg);
+}
+.pdw-decorcol-title {
+  font-size: var(--pd-fs-sub);
+  font-family: var(--pd-head, var(--font-monospace));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pdw-decorcol-cell {
+  position: relative;
+  min-height: 72px;
+  border-radius: var(--pd-radius-sm);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  gap: var(--pd-s1_5);
+  padding: var(--pd-s2);
+  border: 1px solid color-mix(in srgb, var(--pd-card-border) 76%, var(--pd-accent));
+  background: color-mix(in srgb, var(--pd-accent) 9%, var(--background-primary));
+}
+.pdw-decorcol-cell[data-i="1"],
+.pdw-decorcol-cell[data-i="4"] {
+  transform: rotate(1deg);
+}
+.pdw-decorcol-cell[data-i="2"],
+.pdw-decorcol-cell[data-i="5"] {
+  transform: rotate(-1deg);
+}
+.pdw-decorcol-img,
+.pdw-decorcol-cell > .pdw-cover-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdw-decorcol-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--pd-accent);
+}
+.pdw-decorcol-icon .svg-icon {
+  width: 22px;
+  height: 22px;
+}
+.pdw-decorcol-label {
+  font-size: var(--pd-fs-sub);
+  font-weight: 700;
+}
+.pdw-linklist {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s2);
+}
+/* Row link-list: nền TRONG SUỐT + highlight khi hover (trước đây kiểu này chỉ có ở bản
+   compact/rail của template; link-list mới có nền card cứng, không hover — Nguyên muốn giống
+   hệt template 2026-07-23). Làm mặc định cho mọi link-list. */
+.pdw-link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-s2);
+  padding: calc(var(--pd-s2) - 1px) var(--pd-s2);
+  border-radius: var(--pd-radius-sm);
+  background: transparent;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.pdw-link-row:hover {
+  background: color-mix(in srgb, var(--pd-accent) 10%, transparent);
+}
+.pdw-link-ic {
+  color: var(--text-muted);
+  display: inline-flex;
+}
+.pdw-link-ic .svg-icon {
+  width: 14px;
+  height: 14px;
+}
+/* 4px: nhịp hàng ≈ .sb-item của Student Life OS (27px) và 6 mục + tiêu đề vừa khít 3 hàng lưới (224px) —
+   6px thì lố sang hàng thứ 4, thừa ~70px trống ở đáy card. */
+.pd-compact-widget .pdw-linklist {
+  gap: var(--pd-s1);
+}
+.pd-compact-widget .pdw-link-row {
+  min-height: 24px;
+  padding: var(--pd-s1) var(--pd-s1_5);
+  gap: var(--pd-s1_5);
+  font-size: var(--pd-fs-sub);
+}
+.pd-compact-widget .pdw-link-ic .svg-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ============ Widget: Pomodoro ============ */
+/* E5f — pomodoro luôn hugContent:true (registry.ts) nên PHẢI nằm trong .size-to-content; bỏ hẳn
+   height:100% (thay vì dựa vào rule override chung ở trên) để không bao giờ tự stretch lấp đầy
+   cell — tránh khoảng trống đáy khi gridstack làm tròn lên cell kế tiếp. min-height giữ dáng thẻ
+   khớp mockup (.pomo min-height:220px). */
+
+/* Có ảnh nền (config.bg) — khớp mockup .pomo-bg: ảnh phủ kín thẻ, tối .5, pill/nút đổi sang trắng. */
+
+/* Style card — ảnh contained ở trên, control dưới, trên nền card (theme-safe). */
+
+/* ============ Widget: Calendar ============ */
+.pdw-calx {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: var(--pd-s3);
+}
+.pdw-calx-board {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s2);
+}
+.pdw-calx-head {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-s2);
+}
+.pdw-calx-headgroup {
+  display: flex;
+  gap: var(--pd-s1);
+}
+.pdw-calx-nav,
+.pdw-calx-today {
+  height: 28px;
+  border-radius: calc(8 * var(--pd-ru));
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: var(--pd-fs-row);
+}
+.pdw-calx-nav { width: 28px; }
+.pdw-calx-today {
+  margin-left: auto;
+  padding: 0 var(--pd-s2_5);
+}
+.pdw-calx-title {
+  font-weight: 700;
+  font-size: var(--pd-fs-body);
+}
+.pdw-calx-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--pd-s1_5);
+  flex: 1;
+}
+.pdw-calx-dow {
+  font-size: var(--pd-fs-label);
+  color: var(--text-muted);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pdw-calx-day {
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s1);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: calc(8 * var(--pd-ru));
+  padding: var(--pd-s1_5);
+  background: var(--background-primary);
+  overflow: hidden;
+  cursor: pointer;
+}
+.pdw-calx-day:hover { border-color: var(--pd-accent); }
+.pdw-calx-day-empty {
+  border-style: dashed;
+  opacity: 0.3;
+  cursor: default;
+}
+.pdw-calx-daytop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pd-s1_5);
+}
+.pdw-calx-n {
+  font-family: var(--font-monospace);
+  font-size: var(--pd-fs-sub);
+  color: var(--text-muted);
+}
+.pdw-calx-day.today .pdw-calx-n,
+.pdw-calx-day.selected .pdw-calx-n {
+  background: var(--pd-accent);
+  color: #fff;
+  border-radius: calc(5 * var(--pd-ru));
+  padding: 0 var(--pd-s1_5);
+}
+.pdw-calx-count {
+  font-size: var(--pd-fs-label);
+  color: var(--text-faint);
+}
+.pdw-calx-day.selected {
+  border-color: var(--pd-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pd-accent) 28%, transparent);
+}
+.pdw-calx-ev {
+  min-height: 18px;
+  padding: 1px var(--pd-s1_5);
+  border-radius: calc(5 * var(--pd-ru));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--pd-fs-label);
+  line-height: 1.5;
+}
+.pdw-calx-ev-blue { background: color-mix(in srgb, var(--pd-accent) 15%, transparent); color: var(--pd-accent); }
+/* Màu sự kiện do người dùng/nguồn đặt = trang trí → Phân loại, không phải Trạng thái. */
+.pdw-calx-ev-green { background: color-mix(in srgb, var(--pd-c2) 16%, transparent); color: var(--pd-c2); }
+.pdw-calx-ev-amber { background: color-mix(in srgb, var(--pd-c3) 18%, transparent); color: var(--pd-c3); }
+.pdw-calx-ev-red { background: color-mix(in srgb, var(--pd-c4) 16%, transparent); color: var(--pd-c4); }
+.pdw-calx-more {
+  font-size: var(--pd-fs-label);
+  color: var(--text-muted);
+}
+.pdw-calx-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s2);
+  min-width: 0;
+  padding: var(--pd-s2_5);
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid var(--pd-card-border);
+  background: color-mix(in srgb, var(--pd-card-bg) 72%, var(--pd-main-bg));
+}
+.pdw-calx-agenda-label {
+  font-size: var(--pd-fs-label);
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-monospace);
+}
+.pdw-calx-agenda-date {
+  font-weight: 700;
+  font-size: var(--pd-fs-body);
+}
+.pdw-calx-agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s2);
+  overflow: auto;
+}
+.pdw-calx-agenda-row {
+  display: flex;
+  gap: var(--pd-s2);
+  align-items: flex-start;
+  padding: var(--pd-s2);
+  border-radius: calc(8 * var(--pd-ru));
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+}
+.pdw-calx-agenda-row.is-clickable { cursor: pointer; }
+.pdw-calx-agenda-row.is-clickable:hover { border-color: var(--pd-accent); }
+.pdw-calx-agenda-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  margin-top: var(--pd-s1_5);
+  border-radius: 99px;
+}
+.pdw-calx-agenda-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s1);
+}
+.pdw-calx-agenda-title {
+  font-size: var(--pd-fs-row);
+  font-weight: 650;
+}
+.pdw-calx-agenda-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* Lịch tuần (timetable) */
+.pdw-timetable-table th.c, .pdw-timetable-table td.c { text-align: center; }
+.pdw-timetable-table td.h { font-family: var(--font-monospace); color: var(--text-muted); white-space: nowrap; }
+.pdw-ttcell { display: inline-block; padding: var(--pd-s0_5) var(--pd-s2); border-radius: calc(6 * var(--pd-ru)); font-size: var(--pd-fs-sub); }
+

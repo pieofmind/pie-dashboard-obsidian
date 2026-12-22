@@ -1,0 +1,11 @@
+[
+  "components/01-shell.css",
+  "components/02-widgets-basic.css",
+  "components/03-widget-edit.css",
+  "components/04-collection-chrome.css",
+  "components/05-wizard-popovers-charts.css",
+  "components/06-control-life-theme.css",
+  "components/07-background-search-home.css",
+  "components/08-calendar-dialogs.css",
+  "components/09-data-model.css"
+]
