@@ -167,7 +167,7 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 }
 .pds-stage { margin: 0 calc(-1 * var(--size-4-8, 32px)); padding: 0 var(--size-4-8, 32px) 20px; border-bottom: 1px solid var(--background-modifier-border); }
 /* Obsidian 1.13+ (getSettingDefinitions): phần đầu nằm trong một hàng cài đặt — bỏ flex/padding của hàng và lề âm. */
-.setting-item.pds-stage-row { display: block; padding: 0; }
+.setting-item.pds-stage-row, .setting-item.pds-page-row { display: block; padding: 0; border-top: 0; }
 .pds-stage-row .pds-stage { margin: 0; padding: 0 0 20px; border-bottom: 0; }
 .pds-brand { padding-top: 22px; }
 .pds-crumb { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--font-ui-small); margin-bottom: 14px; }

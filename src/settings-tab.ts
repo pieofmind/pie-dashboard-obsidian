@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, SettingPage, Notice, requireApiVersion } from "obsidian";
+import { App, PluginSettingTab, Setting, Notice, requireApiVersion } from "obsidian";
 import type { SettingDefinitionItem } from "obsidian";
 import { setOffline } from "./data/net-gate";
 import type PieDashboardPlugin from "./main";
@@ -132,37 +132,30 @@ export class PieSettingTab extends PluginSettingTab {
         paint();
       },
     };
-    return [stage, ...TABS.map((t): SettingDefinitionItem => ({ type: "page", name: t.name, desc: t.desc, page: () => this.makePage(t.id) }))];
+    return [stage, ...TABS.map((t): SettingDefinitionItem => ({ type: "page", name: t.name, desc: t.desc, items: [this.tabRow(t.id)] }))];
   }
 
-  private makePage(id: TabId): SettingPage {
-    if (!requireApiVersion("1.13.0")) throw new Error("SettingPage cần Obsidian 1.13+");
-    // Lớp con tạo lúc mở trang, không lúc nạp module: Obsidian 1.10–1.12 không có SettingPage.
-    const Page = class extends SettingPage {
-      constructor(private owner: PieSettingTab) {
-        super();
-        // Bot duyệt không tính guard ở hàm ngoài cho code trong method: kiểm lại tại chỗ.
-        if (!requireApiVersion("1.13.0")) return;
-        this.title = TABS.find((t) => t.id === id)!.name;
-      }
-      display(): void {
-        if (!requireApiVersion("1.13.0")) return;
-        this.owner.tab = id;
-        this.owner.repaint = () => this.display();
-        const el = this.containerEl;
-        const keepScroll = el.scrollTop;
-        el.empty();
-        el.addClass("pds");
-        this.owner.renderTabBody(el, this.owner.makeCtx());
-        el.scrollTop = keepScroll;
-      }
-      hide(): void {
-        if (!requireApiVersion("1.13.0")) return;
-        super.hide();
-        this.owner.snapshot = null;
-      }
+  /** Nội dung một tab, vẽ trong một hàng render của trang con (không dùng lớp SettingPage). */
+  private tabRow(id: TabId): SettingDefinitionItem {
+    const t = TABS.find((x) => x.id === id)!;
+    return {
+      name: t.name,
+      render: (setting) => {
+        const paint = (): void => {
+          this.tab = id;
+          this.repaint = paint;
+          const el = setting.settingEl;
+          // Vẽ lại làm hàng co lại chốc lát: giữ chỗ cuộn của trang.
+          const scroller = el.closest(".vertical-tab-content");
+          const keepScroll = scroller?.scrollTop ?? 0;
+          el.empty();
+          el.addClass("pds", "pds-page-row");
+          this.renderTabBody(el, this.makeCtx());
+          if (scroller) scroller.scrollTop = keepScroll;
+        };
+        paint();
+      },
     };
-    return new Page(this);
   }
 
   display(): void {
