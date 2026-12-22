@@ -2971,8 +2971,7 @@ label.pd-ap-accent-pick {
     "icon iconsel label tools"
     "icon kind    value tools";
   align-items: center;
-  column-gap: var(--pd-s2, 8px);
-  row-gap: var(--pd-s1_5, 6px);
+  gap: var(--pd-s1_5, 6px) var(--pd-s2, 8px);
   border: 1px solid var(--pd-card-border); border-radius: var(--pd-radius-sm, 9px);
   padding: var(--pd-s2, 8px); margin-bottom: var(--pd-s1_5, 6px); background: var(--pd-card-2);
 }
@@ -3017,8 +3016,7 @@ label.pd-ap-accent-pick {
   display: grid;
   grid-template-columns: repeat(var(--pd-mi-cols, 1), minmax(0, 1fr)) auto;
   align-items: end;
-  column-gap: var(--pd-s2, 8px);
-  row-gap: var(--pd-s1);
+  gap: var(--pd-s1) var(--pd-s2, 8px);
   border: 1px solid var(--background-modifier-border); border-radius: var(--pd-radius-sm, 9px);
   padding: var(--pd-s2, 8px); margin-bottom: var(--pd-s1_5, 6px); background: var(--background-secondary);
 }
@@ -3041,8 +3039,7 @@ label.pd-ap-accent-pick {
   display: grid;
   grid-template-columns: repeat(var(--pd-pi-cols, 1), minmax(0, 1fr)) auto;
   align-items: end;
-  column-gap: var(--pd-s2, 8px);
-  row-gap: var(--pd-s1);
+  gap: var(--pd-s1) var(--pd-s2, 8px);
   border: 1px solid var(--background-modifier-border); border-radius: var(--pd-radius-sm, 9px);
   padding: var(--pd-s2, 8px); margin-bottom: var(--pd-s1_5, 6px); background: var(--background-secondary);
 }
@@ -3062,8 +3059,7 @@ label.pd-ap-accent-pick {
   display: grid;
   grid-template-columns: repeat(var(--pd-pa-cols, 1), minmax(0, 1fr)) auto;
   align-items: end;
-  column-gap: var(--pd-s2, 8px);
-  row-gap: var(--pd-s1);
+  gap: var(--pd-s1) var(--pd-s2, 8px);
   border: 1px solid var(--background-modifier-border); border-radius: var(--pd-radius-sm, 9px);
   padding: var(--pd-s2, 8px); margin-bottom: var(--pd-s1_5, 6px); background: var(--background-secondary);
 }
@@ -3081,8 +3077,7 @@ label.pd-ap-accent-pick {
   display: grid;
   grid-template-columns: repeat(var(--pd-di-cols, 1), minmax(0, 1fr)) auto;
   align-items: end;
-  column-gap: var(--pd-s2, 8px);
-  row-gap: var(--pd-s1);
+  gap: var(--pd-s1) var(--pd-s2, 8px);
   border: 1px solid var(--background-modifier-border); border-radius: var(--pd-radius-sm, 9px);
   padding: var(--pd-s2, 8px); margin-bottom: var(--pd-s1_5, 6px); background: var(--background-secondary);
 }
@@ -4161,7 +4156,7 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pd-cfgx .pd-config-divider { display: none; }
 .pd-cfgx .pd-config-section-label { font-size: 12.5px; font-weight: 500; color: var(--pd-faint); text-transform: none; letter-spacing: 0; font-family: inherit; margin: var(--pd-s3_5) var(--pd-s1) var(--pd-s1_5); }
 .pd-cfgx :is(.pd-cfg-field, .pd-config-body .setting-item) { background: var(--cfgx-blk); border: 1px solid var(--cfgx-bd); border-top-width: 0; padding: var(--pd-s2_5) var(--pd-s3_5); min-height: 50px; margin: 0; }
-.pd-cfgx .pd-cfg-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: center; column-gap: var(--pd-s4); row-gap: var(--pd-s2); }
+.pd-cfgx .pd-cfg-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: center; gap: var(--pd-s2) var(--pd-s4); }
 .pd-cfgx .pd-cfg-field > .pd-cfg-lbl-row { grid-column: 1; }
 .pd-cfgx .pd-cfg-field > :not(.pd-cfg-lbl-row) { grid-column: 2; min-width: 0; }
 .pd-cfgx .pd-cfg-field.pd-cfg-field--stack { grid-template-columns: minmax(0, 1fr); }
@@ -4185,7 +4180,7 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pd-cfgx .pd-cfgx-seg > button.pd-cfgx-segb.is-on { background: var(--pd-accent); color: var(--text-on-accent, #fff); font-weight: 600; }
 
 /* Thẻ nguồn dữ liệu gọn: icon trái, tên + mô tả phải */
-.pd-cfgx .pd-source-summary { position: relative; display: grid; margin: 0; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--pd-s3); row-gap: var(--pd-s1); padding: var(--pd-s2_5) var(--pd-s3_5); min-height: 50px; border-radius: var(--pd-radius-sm); background: var(--cfgx-blk); border: 1px solid var(--cfgx-bd); }
+.pd-cfgx .pd-source-summary { position: relative; display: grid; margin: 0; grid-template-columns: 40px minmax(0, 1fr); gap: var(--pd-s1) var(--pd-s3); padding: var(--pd-s2_5) var(--pd-s3_5); min-height: 50px; border-radius: var(--pd-radius-sm); background: var(--cfgx-blk); border: 1px solid var(--cfgx-bd); }
 .pd-cfgx .pd-source-summary > * { grid-column: 2; margin: 0; }
 .pd-cfgx .pd-source-summary-ic { grid-column: 1; grid-row: 1 / span 4; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--pd-radius-sm); background: color-mix(in srgb, var(--pd-accent) 18%, transparent); color: var(--pd-accent); }
 .pd-cfgx .pd-source-summary-name { grid-column: 2; font-weight: 650; }
