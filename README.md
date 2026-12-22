@@ -2,7 +2,7 @@
 
 Pie Dashboard lets you build drag-and-drop dashboards inside your Obsidian vault. You place widgets on a grid, point them at your notes or at an outside data source, and arrange them the way you want.
 
-The interface is in Vietnamese. An English interface is not available yet.
+The interface is in English and Vietnamese. It follows Obsidian's language setting: Vietnamese when Obsidian is set to Tiếng Việt, English otherwise. The three bundled dashboard packs (Study, Life OS, TaskNotes) install in the same language.
 
 ## What it does
 
