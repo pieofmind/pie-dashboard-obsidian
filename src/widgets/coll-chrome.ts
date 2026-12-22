@@ -66,10 +66,10 @@ export function collChrome(el: HTMLElement, o: CollChromeOpts): CollChrome {
   el.addClass("pdw-lp"); // token --pd-text/--pd-muted/--font-mono sống trong phạm vi .pdw-lp
 
   if (o.title) {
-    const head = h(el, "div", "display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--pd-hair)", undefined, "pdw-coll-head pdw-coll-head--section");
+    const head = h(el, "div", "align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--pd-hair)", undefined, "pdw-coll-head pdw-coll-head--section");
     const t = h(head, "div", "font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0");
     icon(t, o.icon, 15, "color:var(--pd-accent)");
-    h(t, "span", "flex:0 1 auto;font-size:inherit;letter-spacing:0;text-transform:none", o.title, "pdw-sec-title");
+    h(t, "span", "flex:0 1 auto;font-size:inherit", o.title, "pdw-sec-title");
     h(head, "span", "font-size:9.5px;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pd-faint);border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-chip);padding:2px 7px;white-space:nowrap", `Collection · ${VIEW_LABEL[o.viewType] ?? o.viewType}`, "pdw-lp-type");
     h(el, "div", `font-size:11px;color:var(--pd-muted);margin:1px 0 ${o.hideTools ? 14 : 12}px${o.sub ? "" : ";min-height:0"}`, o.sub || "", "pdw-coll-sub");
   }
@@ -78,7 +78,7 @@ export function collChrome(el: HTMLElement, o: CollChromeOpts): CollChrome {
   if (!o.hideTools) {
     // Hàng công cụ: CSS sẵn có ẩn .pdw-coll-tools/.pdw-coll-switch ngoài chế độ sửa → không đặt display inline lên chúng.
     // flex-wrap + tools tối thiểu 200px: widget hẹp thì bộ đổi kiểu xem xuống hàng, ô Tìm không bị bóp về 0.
-    const bar = h(el, "div", "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px", undefined, "pdw-coll-toolbar");
+    const bar = h(el, "div", "flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px", undefined, "pdw-coll-toolbar");
     const tools = h(bar, "div", "flex:1 1 200px;gap:8px;margin:0;min-width:0", undefined, "pdw-coll-tools");
     const box = h(tools, "label", `flex:1;min-width:0;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--pd-faint);padding:5px 10px;background:${INSET};border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-ctl)`);
     icon(box, "search", 13);

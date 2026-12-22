@@ -964,6 +964,7 @@ export class WidgetConfigModal extends PdModal {
     };
 
     if (f.type === "textarea") {
+      field.addClass("pd-cfg-field--stack"); // ô nhiều dòng chiếm cả bề ngang, nhãn ở trên
       // JSON hợp lệ → lưu thành cấu trúc thật (round-trip đẹp); còn lại giữ nguyên chuỗi.
       textareaInput(field, { value: val, onInput: (v) => { this.cfg[f.key] = coerceTextareaValue(v); notifyDependents(); } });
     } else if (f.type === "select" && f.options) {

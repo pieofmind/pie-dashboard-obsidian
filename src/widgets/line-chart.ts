@@ -319,6 +319,7 @@ function paintLineModel(el: HTMLElement, m: LineModel, c: Record<string, unknown
     if (m.refs) paintRefLegend(el, m.refs.map((l) => ({ text: l.text, color: l.color, band: !!l.band })));
     if (zoom) attachDragSelect(body, (f0, f1) => zoomFromDrag(m.keys, f0, f1), zoom);
     if (m.series.length > 1) {
+      body.addClass("pdw-linearea-body--legend");
       const legend = body.createDiv({ cls: "pdw-linearea-legend" });
       for (const s of m.series) {
         const it = legend.createDiv({ cls: "pdw-linearea-legend-item" });

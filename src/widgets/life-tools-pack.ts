@@ -2,7 +2,7 @@ import { setSvgMarkup } from "../svg-markup";
 import { App, TFile } from "obsidian";
 import { guardUrl } from "../data/net-gate";
 import type { WidgetDef } from "../registry";
-import { coverArt } from "../views/cover-art";
+import { coverArt, markCoverHost } from "../views/cover-art";
 import { toLocalYmd } from "../data/local-date";
 import { calcPress } from "./calc-eval";
 import { h, icon, lifeCard, mono, num, str } from "./life-kit";
@@ -173,6 +173,7 @@ export const socialFeedWidget: WidgetDef = {
         setSvgMarkup(cell, coverArt(SOCIAL_HUES[i % SOCIAL_HUES.length], `${inst.id}-${i}`));
         // .pdw-cover-svg là absolute/inset:0 theo khối định vị gần nhất (= cả card) → ép nằm trong ô.
         cell.querySelector("svg")?.addClass("pd-u-svg-cover");
+        markCoverHost(cell);
       };
       if (!src) return fallback();
       const img = h(cell, "img", "width:100%;height:100%;object-fit:cover;filter:var(--pd-img-filter)");

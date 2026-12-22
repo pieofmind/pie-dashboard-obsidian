@@ -65,7 +65,7 @@ export function linkList(el: HTMLElement, c: Record<string, unknown>, rows: Link
     if (c.title) {
       // .sb-title của "Pie Dashboard - Student Life OS.html": eyebrow mono in hoa + gạch phân cách với danh sách.
       // margin-bottom 4px + gap 4px của .pdw-linklist = 8px của prototype.
-      const t = h(el, "div", "display:flex;align-items:center;gap:6px;font-family:var(--pd-head,var(--font-monospace));font-size:10.5px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--pd-muted,var(--text-muted));padding-bottom:9px;margin-bottom:4px;border-bottom:1px solid var(--pd-hair)", undefined, "pdw-list-title");
+      const t = h(el, "div", "display:flex;align-items:center;gap:6px;font-family:var(--pd-head,var(--font-monospace));font-size:10.5px;font-weight:400;color:var(--pd-muted,var(--text-muted));padding-bottom:9px;margin-bottom:4px;border-bottom:1px solid var(--pd-hair)", undefined, "pdw-list-title pdw-list-title--eyebrow");
       icon(t, (c.icon || "link") as string, 12, "color:var(--pd-accent)");
       t.appendText(toText(c.title));
     }
@@ -158,11 +158,11 @@ export function timetable(el: HTMLElement, c: Record<string, unknown>): void {
 export function stickerTile(el: HTMLElement, c: Record<string, unknown>, media?: (host: HTMLElement) => void): void {
   el.addClass("pdw", "pdw-sticker");
   const t = tone(c.tone, "c3");
-  const tile = h(el, "div", `width:100%;height:100%;min-height:0;border-radius:var(--pd-radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;position:relative;padding:4px`, undefined, "pdw-sticker-tile");
+  const tile = h(el, "div", `width:100%;height:100%;min-height:0;border-radius:var(--pd-radius);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:4px`, undefined, "pdw-sticker-tile");
   if (media) {
     media(h(tile, "div", "position:absolute;inset:0", undefined, "pdw-sticker-media"));
   } else {
-    const dot = h(tile, "span", `height:clamp(12px,calc(100% - 30px),38px);width:auto;aspect-ratio:1;box-shadow:none;flex:0 0 auto;border-radius:99px;background:${t};color:#fff;display:grid;place-items:center`, undefined, "pdw-sticker-icon");
+    const dot = h(tile, "span", `width:auto;aspect-ratio:1;box-shadow:none;flex:0 0 auto;border-radius:99px;background:${t};color:#fff;display:grid;place-items:center`, undefined, "pdw-sticker-icon");
     const ic = dot.createSpan();
     setIcon(ic, (c.icon || "sparkles") as string);
     ic.addClass("pd-u-flex");

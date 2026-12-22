@@ -70,6 +70,10 @@ function enableEdit(p: TitleParts, title: string | undefined, iconName: string, 
   const stop = (e: Event) => e.stopPropagation(); // không để gridstack bắt đầu kéo thẻ khi bấm tiêu đề/icon
   if (title === "" || (!p.own && !title)) { text.setText(""); text.setAttribute("data-placeholder", PLACEHOLDER); }
   text.addClass("pd-title-edit");
+  // Tiêu đề đang trống → đầu thẻ mờ (CSS .pd-title-empty); theo dõi lúc gõ vì bot duyệt Obsidian cấm :has().
+  const syncEmpty = () => p.head.toggleClass("pd-title-empty", text.matches(":empty"));
+  syncEmpty();
+  text.addEventListener("input", syncEmpty);
   text.setAttribute("contenteditable", "plaintext-only");
   text.setAttribute("spellcheck", "false");
   text.setAttribute("aria-label", "Sửa tiêu đề (để trống = ẩn)");
@@ -77,7 +81,7 @@ function enableEdit(p: TitleParts, title: string | undefined, iconName: string, 
   const original = text.textContent ?? "";
   text.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); text.blur(); }
-    if (e.key === "Escape") { text.setText(original); text.blur(); }
+    if (e.key === "Escape") { text.setText(original); syncEmpty(); text.blur(); }
   });
   text.addEventListener("blur", () => {
     const v = (text.textContent ?? "").trim();

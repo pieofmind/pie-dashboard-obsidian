@@ -31,6 +31,17 @@ function light(hue: string, p: number): string {
 }
 
 /**
+ * Đánh dấu `.pd-cover-host` từ `el` (khung vừa nhận coverArt) lên tới thân thẻ: CSS bỏ lớp tối ::after / scrim của
+ * khung đang hiện art giữ chỗ (thay `:has(.pdw-cover-svg)` mà bot duyệt Obsidian cấm). Gọi ngay sau khi chèn coverArt.
+ */
+export function markCoverHost(el: HTMLElement): void {
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    n.addClass("pd-cover-host");
+    if (n.hasClass("pd-widget-body")) return;
+  }
+}
+
+/**
  * Art cover theo hue (khi chưa có ảnh thật) — trả chuỗi SVG lấp đầy khung.
  * Màu đặt qua thuộc tính `style` chứ không phải presentation attribute: `var()`/`color-mix()`
  * chỉ được phân giải khi đi qua CSS.

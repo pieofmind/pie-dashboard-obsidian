@@ -456,7 +456,7 @@ export const academicCalendarWidget: WidgetDef = {
 
     const grid = h(body, "div", "display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px");
     // Chân nguồn: chip tự suy từ Entity (deriveSourceTag) hoặc sourceTag gõ tay; chưa gắn nguồn thì ẩn.
-    const foot = h(body, "div", "display:flex;align-items:center;gap:6px;margin-top:12px;font-size:10.5px;color:var(--pd-faint)", undefined, "pdw-acal-src pd-u-hidden");
+    const foot = h(body, "div", "align-items:center;gap:6px;margin-top:12px;font-size:10.5px;color:var(--pd-faint)", undefined, "pdw-acal-src pd-u-hidden");
     const setSource = (tag: string) => {
       if (!tag) return;
       foot.empty();

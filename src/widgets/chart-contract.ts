@@ -326,6 +326,7 @@ export function chartWidget<M>(def: ChartDef<M>): WidgetDef & { switchGroup: Swi
       if (!isBound(config) || !ctx.data) {
         // shortcut: mẫu chưa có Entity nên không có ngưỡng Trạng thái; đủ vì mẫu chỉ để xem hình dáng.
         paintResult(el, def, run(def.sample, def.sample.length, colorsOf(spec, undefined)), io);
+        el.addClass("pd-has-sample");
         el.createSpan({ cls: "pd-chart-sample", text: "Mẫu" });
         return;
       }

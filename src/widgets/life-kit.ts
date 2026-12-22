@@ -44,7 +44,8 @@ export function lifeCard(
 ): HTMLElement {
   el.addClass("pdw", "pdw-lp", opts.cls);
   // Giá trị .wc-h/.wc-t/.wc-type/.wc-sub của prototype, inline như phần thân (gate spacing chỉ cho token trong CSS).
-  const head = h(el, "div", "display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--pd-hair)", undefined, "pdw-lp-h");
+  // display/margin-bottom của .pdw-lp-h ở CSS: chế độ gọn và ẩn tiêu đề phải đè được.
+  const head = h(el, "div", "align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--pd-hair)", undefined, "pdw-lp-h");
   const t = h(head, "div", "font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px", undefined, "pdw-lp-t");
   icon(t, opts.icon, 15, "color:var(--pd-accent)");
   t.createSpan({ text: opts.title });

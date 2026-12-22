@@ -24,7 +24,7 @@ import { fullCalendarWidget } from "./calendar-widget";
 import { customWidget } from "./custom-widget";
 import { kpiTile, linkList, periodBars, periodRows, plainList, stickerTile, timetable } from "./workspace-render";
 import { renderView } from "../views/render-view";
-import { coverArt, escapeSvgText } from "../views/cover-art";
+import { coverArt, escapeSvgText, markCoverHost } from "../views/cover-art";
 import { CollectionItem, DataSourceDef } from "../data/source-types";
 import { radarSeriesFromItems, autoRadarMax } from "../data/goal-radar-map";
 import { loadBound } from "./bound-rows";
@@ -72,6 +72,7 @@ export const headingWidget: WidgetDef = {
   ],
   render(el, inst) {
     el.addClass("pdw", "pdw-heading");
+    el.parentElement?.addClass("pd-heading-host"); // ô lưới chứa heading neo nội dung xuống đáy (CSS .pd-heading-host)
     const c = inst.config;
     const eyebrow = (c.eyebrow as string) || "";
     if (eyebrow) el.createDiv({ cls: "pdw-eyebrow", text: eyebrow });
@@ -185,11 +186,13 @@ export function renderAssetBackground(
     img.onerror = () => {
       img.remove();
       prependSvgMarkup(el, coverArt((c.hue || c.tone || fallbackHue) as string, toText(c.title || cls)));
+      markCoverHost(el);
     };
     img.src = kind === "url" || isUrl(src) ? src : resolveVaultImage(app, src);
     img.style.objectPosition = (c.position || c.coverPos || "center") as string;
   } else {
     setSvgMarkup(el, coverArt((c.hue || c.tone || fallbackHue) as string, toText(c.title || cls)));
+    markCoverHost(el);
   }
 }
 
@@ -677,11 +680,13 @@ export const coverCardWidget: WidgetDef = {
         img.onerror = () => {
           img.remove();
           prependSvgMarkup(cover, coverArt((c.hue as string) || "blue", inst.id));
+          markCoverHost(cover);
         };
         img.src = kind === "url" ? coverSrc : resolveVaultImage(ctx.app, coverSrc);
         if (c.coverPos) img.style.objectPosition = c.coverPos as string;
       } else {
         setSvgMarkup(cover, coverArt((c.hue as string) || "blue", inst.id));
+        markCoverHost(cover);
       }
       if (c.status) cover.createSpan({ cls: "pd-chip pd-chip-onphoto", text: c.status as string });
     }

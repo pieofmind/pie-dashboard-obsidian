@@ -250,8 +250,8 @@
 }
 /* bare = KHÔNG card: body trong suốt. Rule nền theo từng Kiểu thẻ cụ thể hơn, tô lại màu thẻ lên search bar → cần thắng chúng.
    `:not(#pd-boost)` (dùng khắp file thay !important): không khớp id nào, chỉ cộng 1 bậc ID vào độ đặc hiệu → thắng mọi
-   rule chỉ có class/thuộc tính (của plugin lẫn app.css). Khác !important: KHÔNG thắng style inline — chỗ nào phải thắng
-   inline vẫn giữ !important. */
+   rule chỉ có class/thuộc tính (của plugin lẫn app.css). Khác !important: KHÔNG thắng style inline — thuộc tính nào cần
+   đè thì đặt ở CSS, không inline. */
 .pd-root .grid-stack-item-content.pd-widget.pd-bare .pd-widget-body:not(#pd-boost) {
   background: transparent;
   border: 0;
@@ -343,7 +343,7 @@
 /* Heading = nhãn section: căn chữ xuống ĐÁY ô để sát widget nội dung bên dưới, không lửng lơ giữa ô 80px. */
 .pdw-heading { display: flex; flex-direction: column; gap: var(--pd-s0_5); justify-content: flex-end; height: 100%; padding-bottom: var(--pd-s0_5); }
 /* Ô chứa heading (bare, cao 80px) neo nội dung xuống đáy → nhãn section sát widget bên dưới. */
-.grid-stack-item-content:has(> .pdw-heading) { display: flex; flex-direction: column; justify-content: flex-end; }
+.grid-stack-item-content.pd-heading-host { display: flex; flex-direction: column; justify-content: flex-end; }
 .pdw-eyebrow {
   font-family: var(--font-monospace);
   font-size: 10.5px;
@@ -450,9 +450,14 @@
 .pdw-cover-art { position: relative; height: 66%; min-height: 104px; overflow: hidden; background: linear-gradient(135deg, var(--hue), color-mix(in srgb, var(--hue) 45%, #000)); }
 /* Lớp tối chỉ để đọc chữ trên ẢNH THẬT. Trên art giữ chỗ (coverArt → .pdw-cover-svg) bỏ lớp tối (Nguyên 2026-11-24:
    "giữ nguyên style cũ, chỉ bỏ lớp gradient"). Pomodoro "Phủ kín" giữ lớp tối vì chữ trắng nằm trên. Gate: verify-cover-art D. */
-:is(.pdw-banner, .pdw-image, .pdw-navcard-cover, .pdw-image-tilemedia, .pdw-cover-art):has(.pdw-cover-svg)::after { display: none; }
-.pdw-photo-layer:has(.pdw-cover-svg) ~ .pdw-photo-scrim,
-.pdw-pomo-photo-top:has(> .pdw-cover-svg) > .pdw-photo-scrim { background: none !important; }
+:is(.pdw-banner, .pdw-image, .pdw-navcard-cover, .pdw-image-tilemedia, .pdw-cover-art).pd-cover-host::after { display: none; }
+/* Lớp tối của ảnh (photo-pack, pomodoro-photo): mỗi khung một gradient riêng. .pd-cover-host = khung đang chứa .pdw-cover-svg (markCoverHost). */
+.pdw-photo-scrim--feat { background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 45%, transparent 70%); }
+.pdw-photo-scrim--album { background: linear-gradient(to top, rgba(0,0,0,.6), transparent 55%); }
+.pdw-photo-scrim--mood { background: linear-gradient(to top, rgba(0,0,0,.45), transparent 60%); }
+.pdw-photo-scrim--pomo { background: rgba(0,0,0,.5); }
+.pdw-photo-layer.pd-cover-host ~ .pdw-photo-scrim,
+.pdw-pomo-photo-top.pd-cover-host > .pdw-photo-scrim { background: none; }
 .pdw-cover-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .pdw-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
 .pdw-cover-art::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.30)); }
@@ -588,9 +593,10 @@
   height: 100%;
   object-fit: cover;
 }
+.pdw-sticker-tile { flex-direction: column; gap: var(--pd-s1); }
 .pdw-sticker-icon {
   width: 52px;
-  height: 52px;
+  height: clamp(12px, calc(100% - 30px), 38px);
   display: grid;
   place-items: center;
   border-radius: calc(18 * var(--pd-ru));
@@ -965,6 +971,7 @@
   color: var(--text-normal);
   margin-bottom: var(--pd-s3_5);
 }
+.pdw-list-title--eyebrow { letter-spacing: .2em; text-transform: uppercase; }
 .pdw-list-items { display: flex; flex-direction: column; overflow: auto; }
 .pdw-list-row { display: flex; align-items: center; gap: var(--pd-s2_5); padding: calc(var(--pd-s2) - 1px) 0; border-bottom: 1px solid var(--pd-hair); font-size: 12.5px; }
 .pdw-list-row:last-child { border-bottom: 0; }
@@ -1219,7 +1226,7 @@ body.theme-dark .modal.pd-scope[data-mode="light"]:not(.pd-cfgx, .pd-wz) { backg
 .pd-scope .pd-config-body .setting-item:not(.setting-item-heading) { background: var(--pd-block-bg); border: 0; margin: 0; padding: var(--pd-s2_5) var(--pd-s3_5); }
 .pd-scope .pd-config-body .setting-item:not(.setting-item-heading) + .setting-item:not(.setting-item-heading) { box-shadow: inset 0 1px 0 var(--pd-hair); }
 .pd-scope .pd-config-body .setting-item:not(.setting-item-heading):not(.setting-item + .setting-item) { border-top-left-radius: var(--pd-radius-sm); border-top-right-radius: var(--pd-radius-sm); margin-top: var(--pd-s2); }
-.pd-scope .pd-config-body .setting-item:not(.setting-item-heading):not(:has(+ .setting-item)) { border-bottom-left-radius: var(--pd-radius-sm); border-bottom-right-radius: var(--pd-radius-sm); margin-bottom: var(--pd-s2); }
+.pd-scope .pd-config-body .setting-item:not(.setting-item-heading).pd-setting-end { border-bottom-left-radius: var(--pd-radius-sm); border-bottom-right-radius: var(--pd-radius-sm); margin-bottom: var(--pd-s2); }
 /* S29 — phụ đề "Chỉ hiện dữ liệu của: <dashboard>" khi Quản lý dữ liệu mở theo phạm vi dashboard */
 .pd-dm-scope { font-size: var(--pd-fs-sub); color: var(--text-muted); margin-bottom: var(--pd-s3); }
 /* S30b — toggle "Chỉ dashboard này" / "Xem tất cả", chỉ hiện khi modal mở có scope */
@@ -1253,7 +1260,6 @@ button.pd-dm-toggle-btn {
 .pd-config-modal .pd-config-connect, .pd-config-modal .pd-view-picker-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; padding: 0; border: 0; }
 /* .src (card nguồn) — spacing dùng token --pd-s* (AD-8); font-size/line-height bám mockup. */
 .pd-config-modal .pd-source-summary { padding: var(--pd-s3) var(--pd-s4); margin-bottom: var(--pd-s3_5); border-radius: var(--pd-radius); gap: 0; }
-.pd-config-modal .pd-source-summary-head { gap: var(--pd-s2_5); }
 .pd-config-modal .pd-source-summary-name { font-size: 14px; font-weight: 600; }
 .pd-config-modal .pd-source-summary-desc { font-family: var(--font-monospace); font-size: 11px; color: var(--pd-muted, var(--text-muted)); margin: var(--pd-s1_5) 0 0; }
 .pd-config-modal .pd-source-summary-warn { font-size: 12px; margin: var(--pd-s2) 0 0; line-height: 1.45; }
@@ -1425,7 +1431,6 @@ button.pd-config-connect-btn {
   background: color-mix(in srgb, var(--pd-bad) 10%, transparent);
   border-color: color-mix(in srgb, var(--pd-bad) 30%, transparent);
 }
-.pd-source-summary-head { display: flex; align-items: center; gap: var(--pd-gap-inline); }
 .pd-source-summary-ic { display: flex; }
 .pd-source-summary-ic svg { width: 14px; height: 14px; }
 .pd-source-summary--broken .pd-source-summary-ic,
@@ -1652,13 +1657,13 @@ svg.pd-sti { width: 14px; height: 14px; flex: none; }
    Áp toàn cục mọi collection widget. */
 .pd-root:not(.is-edit) .pdw-coll-head .pdw-coll-tools,
 .pd-root:not(.is-edit) .pdw-coll-switch { display: none; }
-.pd-root:not(.is-edit) .pdw-coll-toolbar { display: none !important; } /* thắng display:flex inline của coll-chrome */
+.pdw-coll-toolbar { display: flex; }
+.pd-root:not(.is-edit) .pdw-coll-toolbar { display: none; }
 .pdw-timeline--axis::before { display: none; }
-/* View mode: head chỉ còn toolbar ẩn (không title/section) → thu gọn để cards không bị đẩy xuống ~29px. */
-.pd-root:not(.is-edit) .pdw-coll-head:not(:has(.pdw-coll-title)):not(:has(.pdw-sec-title)) { display: none; }
 /* Section head gộp vào collection (bỏ heading rời): giãn tựa để chip nguồn đẩy sang phải. */
 .pdw-coll-head--section { margin-bottom: var(--pd-s3_5); }
 .pdw-coll-head--section .pdw-sec-title { flex: 1; }
+.pdw-coll-head .pdw-sec-title { letter-spacing: 0; text-transform: none; }
 .pdw-coll-link.is-clickable { cursor: pointer; color: var(--pd-accent); }
 .pdw-coll-table td.t { font-weight: 600; }
 /* #65 — Định dạng có điều kiện: nền pha từ Vai trò (--pd-cf = Trạng thái hoặc Thang dữ liệu), chữ giữ mực thường. */
@@ -2641,9 +2646,9 @@ label.pd-ap-accent-pick {
 .pdw-linearea-title { font-size: 12.5px; font-weight: 600; color: var(--text-normal); }
 .pdw-linearea-body { flex: 1; min-height: 0; }
 .pdw-linearea-svg { width: 100%; height: 100%; display: block; }
-/* S9.4b — legend chỉ xuất hiện khi có >=2 series; :has() để chart 1 chỉ số giữ NGUYÊN layout cũ. */
-.pdw-linearea-body:has(.pdw-linearea-legend) { display: flex; flex-direction: column; gap: var(--pd-s1); }
-.pdw-linearea-body:has(.pdw-linearea-legend) .pdw-linearea-svg { flex: 1; min-height: 0; height: auto; }
+/* S9.4b — legend chỉ xuất hiện khi có >=2 series; class --legend (line-chart.ts) để chart 1 chỉ số giữ NGUYÊN layout cũ. */
+.pdw-linearea-body.pdw-linearea-body--legend { display: flex; flex-direction: column; gap: var(--pd-s1); }
+.pdw-linearea-body.pdw-linearea-body--legend .pdw-linearea-svg { flex: 1; min-height: 0; height: auto; }
 /* #56 — Thu phóng: vùng vẽ kéo chọn được; khung chọn trong lúc kéo; công tắc mờ khi Kiểu không phóng được. */
 .is-zoomable { position: relative; cursor: crosshair; touch-action: none; user-select: none; }
 .pd-zoom-sel { display: none; position: absolute; top: 0; bottom: 0; background: var(--pd-accent); opacity: .15; border: 1px solid var(--pd-accent); pointer-events: none; }
@@ -2739,6 +2744,7 @@ label.pd-ap-accent-pick {
 .pdw-acal { height: 100%; display: flex; flex-direction: column; gap: var(--pd-s2_5); }
 .pdw-acal-title { font-size: 12.5px; font-weight: 600; color: var(--text-normal); }
 .pdw-acal-head { display: flex; align-items: center; gap: var(--pd-s2); }
+.pdw-acal-src { display: flex; }
 .pdw-acal-range { font-size: var(--pd-fs-sub); color: var(--text-muted); }
 .pdw-acal-nav { margin-left: auto; display: flex; gap: var(--pd-s1_5); }
 .pdw-acal-btn { height: 24px; min-width: 24px; padding: 0 var(--pd-s2); border-radius: calc(7 * var(--pd-ru)); border: 1px solid var(--pd-card-border); background: transparent; color: var(--text-normal); font-size: var(--pd-fs-row); cursor: pointer; }
@@ -2811,12 +2817,12 @@ label.pd-ap-accent-pick {
 .pdw-coll-cardstat-k { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pdw-coll-cardstat-v { font-family: var(--font-monospace); color: var(--text-normal); flex: 0 0 auto; }
 .pdw-coll-cardpct { font-family: var(--font-monospace); font-size: var(--pd-fs-micro); color: var(--text-faint); margin-top: var(--pd-s0_5); }
-.pdw-coll-card:has(.pdw-coll-cardstats) .pdw-coll-cover { height: auto; aspect-ratio: 16 / 9; }
-.pdw-coll-card:has(.pdw-coll-cardstats):hover { border-color: var(--pd-accent); transform: translateY(-3px); }
+.pdw-coll-card.pdw-coll-card--stats .pdw-coll-cover { height: auto; aspect-ratio: 16 / 9; }
+.pdw-coll-card.pdw-coll-card--stats:hover { border-color: var(--pd-accent); transform: translateY(-3px); }
 
 /* ── Category tiles (image widget tile mode) — thẻ trong suốt, header trên, footer mờ ── */
 /* S8.2 — image tile: body không card (nền/viền/shadow trong suốt), padding do shell flush lo. */
-.pd-widget:has(.pdw-image--tile) .pd-widget-body { background: transparent; border-color: transparent; box-shadow: none; }
+.pd-widget .pd-widget-body.pdw-image--tile { background: transparent; border-color: transparent; box-shadow: none; }
 .pdw-image--tile { display: flex; flex-direction: column; gap: var(--pd-s2); height: 100%; }
 .pdw-image-tilehead { display: flex; align-items: center; gap: var(--pd-s2); font-size: 12.5px; font-weight: 600; color: var(--text-normal); flex: 0 0 auto; }
 .pdw-image-tilehead-ic { display: flex; color: var(--pd-accent); }
@@ -3219,8 +3225,8 @@ label.pd-ap-accent-pick {
 /* Sticker ô thấp (cao < 70px): icon + nhãn xếp ngang thay vì dọc (wSticker). */
 .pdw-sticker { container-type: size; }
 @container (max-height: 70px) {
-  .pdw-sticker-tile { flex-direction: row !important; gap: var(--pd-s2) !important; }
-  .pdw-sticker-icon { height: min(26px, 80cqh) !important; }
+  .pdw-sticker-tile { flex-direction: row; gap: var(--pd-s2); }
+  .pdw-sticker-icon { height: min(26px, 80cqh); }
 }
 
 /* Chế độ gọn (config.quiet): bỏ vỏ trang danh mục widget — tag loại + dòng mô tả của lifeCard. */
@@ -3228,9 +3234,11 @@ label.pd-ap-accent-pick {
 .pd-quiet .pdw-lp-sub {
   display: none;
 }
-/* !important: lifeCard đặt margin-bottom:2px inline (dòng mô tả gánh 14px) — chế độ gọn ẩn mô tả nên phải thắng inline. */
+/* Đầu thẻ lifeCard: display + margin ở CSS (không inline) để chế độ gọn và .pd-title-hidden đè được. */
+.pdw-lp-h { display: flex; margin-bottom: var(--pd-s2_5); }
+/* Chế độ gọn ẩn dòng mô tả (gánh 14px) nên đầu thẻ tự cách thân. */
 .pd-quiet .pdw-lp-h {
-  margin-bottom: var(--pd-s3) !important;
+  margin-bottom: var(--pd-s3);
 }
 
 /* Thanh cuộn trong thẻ: mảnh, ẩn đến khi rê chuột vào thẻ. Dùng scrollbar-color vì Obsidian đã đặt
@@ -3289,9 +3297,9 @@ button.pd-ap-custom:hover { background: var(--pop-blk2, var(--pd-card-2)); }
 .pd-ap-th-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pd-ap-seg button.pd-ap-seg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-/* Kiểu chữ tiêu đề (theme.headCase): ghi đè cả style inline của tiêu đề nhóm link. */
-.pd-root[data-head-case="upper"] :is(.pdw-lp-t, .pdw-sec-title, .pd-shell-title-text, .pd-dashboard-cover-title, .pdw-banner-title, .pdw-h2, .pdw-hero-title, .pdw-decorcol-title, .pdw-list-title) { text-transform: uppercase !important; letter-spacing: 0.06em !important; }
-.pd-root[data-head-case="normal"] :is(.pdw-lp-t, .pdw-sec-title, .pd-shell-title-text, .pd-dashboard-cover-title, .pdw-banner-title, .pdw-h2, .pdw-hero-title, .pdw-decorcol-title, .pdw-list-title) { text-transform: none !important; letter-spacing: normal !important; }
+/* Kiểu chữ tiêu đề (theme.headCase): :not(#pd-boost) để thắng kiểu riêng của tiêu đề nhóm link / tiêu đề Collection. */
+.pd-root[data-head-case="upper"]:not(#pd-boost) :is(.pdw-lp-t, .pdw-sec-title, .pd-shell-title-text, .pd-dashboard-cover-title, .pdw-banner-title, .pdw-h2, .pdw-hero-title, .pdw-decorcol-title, .pdw-list-title) { text-transform: uppercase; letter-spacing: 0.06em; }
+.pd-root[data-head-case="normal"]:not(#pd-boost) :is(.pdw-lp-t, .pdw-sec-title, .pd-shell-title-text, .pd-dashboard-cover-title, .pdw-banner-title, .pdw-h2, .pdw-hero-title, .pdw-decorcol-title, .pdw-list-title) { text-transform: none; letter-spacing: normal; }
 
 /* Thẻ điều hướng (nav-card): ảnh bìa + tiêu đề đè, link sát dưới, không khung. */
 /* Cỡ chữ theo bề rộng thẻ (container query): tỉ lệ chữ/ảnh giữ như mẫu dù thẻ rộng hay hẹp. */
@@ -3535,8 +3543,8 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
   --pd-card-2: color-mix(in srgb, var(--pd-card-bg) 94%, var(--pd-text));
 }
 /* Nền + viền chỉ cho thẻ thường: thẻ người dùng bật "trong suốt"/"không viền" và ô ảnh giữ nguyên (không đè). */
-:is(.pd-root, .pd-scope)[data-card-style="solid"][data-mode="light"][data-roles="on"] .pd-widget:not(.pd-card-transparent):not(:has(.pdw-image--tile)) > .pd-widget-body { background: var(--pd-card-bg); }
-:is(.pd-root, .pd-scope)[data-card-style="solid"][data-mode="light"][data-roles="on"] .pd-widget:not(.pd-card-transparent):not(.pd-card-noframe):not(:has(.pdw-image--tile)) > .pd-widget-body { border-color: var(--pd-card-border); }
+:is(.pd-root, .pd-scope)[data-card-style="solid"][data-mode="light"][data-roles="on"] .pd-widget:not(.pd-card-transparent) > .pd-widget-body:not(.pdw-image--tile) { background: var(--pd-card-bg); }
+:is(.pd-root, .pd-scope)[data-card-style="solid"][data-mode="light"][data-roles="on"] .pd-widget:not(.pd-card-transparent):not(.pd-card-noframe) > .pd-widget-body:not(.pdw-image--tile) { border-color: var(--pd-card-border); }
 
 /* ── Cài đặt kiểu B: sân khấu xem trước + thanh tab dính + màn theo nhóm. Màu lấy từ theme Obsidian. ── */
 /* Màn Cài đặt plugin dùng MODULE THANG LỚP NỔI chung (theme.css) như popover và hộp; đầu vào của .pds (lấy từ theme
@@ -4040,8 +4048,8 @@ button.pdw-qx-btn.is-missing { opacity: .5; }
 .pd-widget-body.pd-has-float-title { position: relative; }
 .pd-shell-title.is-float { margin-bottom: 0; border-bottom: 0; position: absolute; top: var(--pd-s2); left: var(--pd-s2); z-index: 4; padding: var(--pd-s1) var(--pd-s1_5); border-radius: var(--pd-radius-ctl); background: color-mix(in srgb, var(--pd-card-bg) 92%, transparent); box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
 .pd-title-edit:empty::before { content: attr(data-placeholder); color: var(--pd-faint); font-weight: 500; }
-.pd-title-hidden { display: none !important; }
-.pd-root.is-edit .pdw-lp-h:has(.pd-title-edit:empty) { opacity: .7; }
+.pd-title-hidden:not(#pd-boost) { display: none; }
+.pd-root.is-edit .pdw-lp-h.pd-title-empty { opacity: .7; }
 
 /* ── Widget Lịch (calendar-widget.ts): Tháng / Tuần / Ngày / Danh sách ── */
 .pdw-calw { height: 100%; display: flex; flex-direction: column; }
@@ -4156,13 +4164,13 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 .pd-cfgx .pd-cfg-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: center; column-gap: var(--pd-s4); row-gap: var(--pd-s2); }
 .pd-cfgx .pd-cfg-field > .pd-cfg-lbl-row { grid-column: 1; }
 .pd-cfgx .pd-cfg-field > :not(.pd-cfg-lbl-row) { grid-column: 2; min-width: 0; }
-.pd-cfgx .pd-cfg-field:has(textarea, .pd-cfg-chips, .pd-config-hint) { grid-template-columns: minmax(0, 1fr); }
-.pd-cfgx .pd-cfg-field:has(textarea, .pd-cfg-chips, .pd-config-hint) > * { grid-column: 1; }
+.pd-cfgx .pd-cfg-field.pd-cfg-field--stack { grid-template-columns: minmax(0, 1fr); }
+.pd-cfgx .pd-cfg-field.pd-cfg-field--stack > * { grid-column: 1; }
 .pd-cfgx .pd-cfg-field .pd-cfg-lbl, .pd-cfgx .setting-item-name { font-size: 13.5px; font-weight: 600; color: var(--text-normal); }
 .pd-cfgx .setting-item-description { font-size: var(--pd-fs-sub); color: var(--pd-faint); }
 .pd-cfgx .pd-cfg-field:not(.pd-cfg-field + .pd-cfg-field), .pd-cfgx .pd-config-body .setting-item:not(.setting-item + .setting-item) { border-top-width: 1px; border-top-left-radius: var(--pd-radius-sm); border-top-right-radius: var(--pd-radius-sm); margin-top: var(--pd-s1); }
 .pd-cfgx .pd-cfg-field + .pd-cfg-field, .pd-cfgx .pd-config-body .setting-item + .setting-item { box-shadow: inset 0 1px 0 var(--cfgx-line); }
-.pd-cfgx .pd-cfg-field:not(:has(+ .pd-cfg-field)), .pd-cfgx .pd-config-body .setting-item:not(:has(+ .setting-item)) { border-bottom-left-radius: var(--pd-radius-sm); border-bottom-right-radius: var(--pd-radius-sm); }
+.pd-cfgx .pd-cfg-field.pd-field-end, .pd-cfgx .pd-config-body .setting-item.pd-setting-end { border-bottom-left-radius: var(--pd-radius-sm); border-bottom-right-radius: var(--pd-radius-sm); }
 .pd-cfgx .pd-cfg-field :is(input.pd-cfg-in, select.pd-cfg-in), .pd-cfgx .pd-cfg-field .pd-cfg-iconbtn { height: 32px; min-height: 32px; padding: 0 var(--pd-s3); font-size: 13px; background: var(--cfgx-blk2); border: 1px solid var(--cfgx-bd); box-shadow: none; border-radius: var(--pd-radius-ctl); }
 .pd-cfgx .pd-cfg-field > .pd-cfg-sw { justify-self: end; align-self: center; margin: 0; }
 .pd-cfgx .pd-pm-row { background: var(--cfgx-blk2); border: 1px solid var(--cfgx-bd); border-radius: var(--pd-radius-ctl); min-height: 32px; padding: 0 var(--pd-s3); margin-bottom: var(--pd-s1); }
@@ -4179,13 +4187,12 @@ button.pdw-calw-btn.is-on { background: var(--pd-accent); color: var(--text-on-a
 /* Thẻ nguồn dữ liệu gọn: icon trái, tên + mô tả phải */
 .pd-cfgx .pd-source-summary { position: relative; display: grid; margin: 0; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--pd-s3); row-gap: var(--pd-s1); padding: var(--pd-s2_5) var(--pd-s3_5); min-height: 50px; border-radius: var(--pd-radius-sm); background: var(--cfgx-blk); border: 1px solid var(--cfgx-bd); }
 .pd-cfgx .pd-source-summary > * { grid-column: 2; margin: 0; }
-.pd-cfgx .pd-source-summary-head { display: contents; }
 .pd-cfgx .pd-source-summary-ic { grid-column: 1; grid-row: 1 / span 4; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--pd-radius-sm); background: color-mix(in srgb, var(--pd-accent) 18%, transparent); color: var(--pd-accent); }
 .pd-cfgx .pd-source-summary-name { grid-column: 2; font-weight: 650; }
 .pd-cfgx .pd-source-summary-desc { font-size: var(--pd-fs-sub); color: var(--pd-faint); font-family: inherit; }
 .pd-cfgx .pd-source-summary-warn { font-size: var(--pd-fs-sub); color: var(--pd-warn); font-weight: 500; }
 .pd-cfgx .pd-source-summary-link { justify-self: start; padding: 0; height: auto; border: 0; box-shadow: none; background: none; color: var(--pd-accent); font-weight: 600; cursor: pointer; }
-.pd-cfgx .pd-source-summary:has(+ .pd-view-picker) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.pd-cfgx .pd-source-summary.pd-before-picker { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .pd-cfgx .pd-view-picker { display: flex; flex-direction: row; align-items: center; gap: var(--pd-s3); flex-wrap: wrap; padding: var(--pd-s2) var(--pd-s3_5); background: var(--cfgx-blk); border: 1px solid var(--cfgx-bd); border-top-width: 0; box-shadow: inset 0 1px 0 var(--cfgx-line); border-radius: 0 0 var(--pd-radius-sm) var(--pd-radius-sm); margin: 0; }
 .pd-cfgx .pd-view-picker-status { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--pd-s1_5); font-size: 13px; color: var(--text-muted); }
 .pd-cfgx button.pd-source-summary-change { position: absolute; top: var(--pd-s2_5); right: var(--pd-s3_5); height: 28px; padding: 0 var(--pd-s1); border: 0; box-shadow: none; background: none; color: var(--pd-accent); font-weight: 600; font-size: 13px; cursor: pointer; }
@@ -4437,7 +4444,7 @@ button.pd-te-mode.is-on { border-color: var(--pd-accent); color: var(--text-norm
 /* #34 (ADR-0012) — hợp đồng biểu đồ chung: khối rỗng chuẩn, nhãn Mẫu, ô "Loại biểu đồ" + lưới đổi loại. */
 .pd-chart-empty { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 48px; padding: var(--pd-pad-tight); font-size: 12px; color: var(--pd-faint, var(--text-faint)); text-align: center; }
 .pd-chart-sample { position: absolute; top: 6px; right: 8px; font-size: 9.5px; font-family: var(--font-monospace); text-transform: uppercase; letter-spacing: .06em; color: var(--pd-faint, var(--text-faint)); pointer-events: none; }
-.pd-widget-body:has(> .pd-chart-sample) { position: relative; }
+.pd-widget-body.pd-has-sample { position: relative; }
 /* #47 — thẻ Life: chip Mẫu nằm trong dòng tiêu đề (nhãn loại chiếm góc phải). */
 .pdw-lp-t > .pd-chart-sample { position: static; }
 .pd-ctype-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
@@ -4461,11 +4468,11 @@ button.pd-ctype-tile.is-off { opacity: .45; cursor: not-allowed; }
 button.pd-ctype-open { font-size: 10.5px; padding: 0 6px; height: auto; background: transparent; color: var(--pd-accent); box-shadow: none; }
 
 /* #49 — Thanh công cụ widget ở chế độ xem: hiện khi rê chuột, che chip loại ở góc phải đầu thẻ. */
-.pd-widget-body:has(> .pd-widget-tb) { position: relative; }
+.pd-widget-body.pd-has-tb { position: relative; }
 .pd-widget-tb { position: absolute; top: var(--pd-s2_5); right: var(--pd-s3); z-index: 2; display: none; align-items: center; gap: var(--pd-s0_5); padding: var(--pd-s0_5); border-radius: var(--pd-radius-ctl); background: var(--pd-card-bg); }
 .pd-widget-body:hover > .pd-widget-tb, .pd-widget-tb:focus-within { display: flex; }
 .pd-widget-tb .clickable-icon { padding: var(--pd-s1); }
-.pd-widget-body:hover:has(> .pd-widget-tb) .pdw-lp-type { visibility: hidden; }
+.pd-widget-body.pd-has-tb:hover .pdw-lp-type { visibility: hidden; }
 
 /* #51 — Bảng "Bộ lọc đang áp dụng": trượt từ mép phải dashboard, dùng khung .pd-pop. */
 .pd-pop.pd-applied-panel { top: var(--pd-s2); right: var(--pd-s2); bottom: var(--pd-s2); max-height: none; }
@@ -4474,7 +4481,7 @@ button.pd-applied-x { flex: 0 0 auto; }
 
 /* #52 — Xem chi tiết: đang ở mức khác mặc định thì đầu thẻ luôn hiện ↶ Đặt lại; nút ↑ ↓ mờ khi hết mức. */
 .pd-widget-tb .clickable-icon[disabled] { opacity: 0.35; pointer-events: none; }
-.pd-widget-tb:has(> .pd-drill-reset) { display: flex; }
+.pd-widget-tb.pd-widget-tb--reset { display: flex; }
 .pd-widget-body:not(:hover) > .pd-widget-tb > .clickable-icon { display: none; }
 .pd-metric-slider { display: flex; align-items: center; gap: var(--pd-s2); padding: var(--pd-s1) var(--pd-s3); font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .pd-metric-slider .pd-metric-range { flex: 1; min-width: 0; }
@@ -4861,7 +4868,7 @@ button.pd-ea-opt.is-on { border-color: var(--pd-accent); background: color-mix(i
 .pd-mdl .pd-mdl-tabs button.pd-mdl-dash { gap: 6px; }
 .pd-mdl .pd-mdl-tabs button.pd-mdl-dash svg { width: 13px; height: 13px; }
 .pd-mdl .pd-mdl-cnt { font-size: 10.5px; padding: 0 6px; border-radius: 8px; background: color-mix(in srgb, var(--pd-accent) 14%, transparent); color: var(--pd-accent); font-weight: 600; }
-.menu-item-title:has(> .pd-mdl-mc) { display: flex; flex: 1; }
+.menu-item-title.pd-mdl-mc-host { display: flex; flex: 1; }
 .pd-mdl-mc { margin-left: auto; padding-left: 16px; font-size: 11.5px; color: var(--text-faint); white-space: nowrap; }
 .pd-mdl .pd-mdl-ln .pd-mdl-plus { font-size: 13px; font-weight: 700; fill: var(--pd-accent); }
 .pd-mdl .pd-mdl-ln.is-suggest .mid { stroke: var(--pd-accent); stroke-dasharray: 2 2; }
@@ -5055,10 +5062,9 @@ button.pd-too-large-btn { flex: none; }
 
 /* ==== Lớp tiện ích thay style inline tĩnh (luật obsidianmd/no-static-styles-assignment) ====
    Trước đây đặt bằng el.style / setAttribute("style"). Inline style thắng mọi rule thường, nên các lớp này
-   lên bậc ID (:not(#pd-boost)) để thắng rule thành phần. Còn !important ở chỗ phần tử CÓ style inline cùng thuộc tính
-   phải thắng: .pd-u-hidden (chân acal có display:flex inline), ink/bg-faint (màu inline của dòng trạng thái),
-   height của svg-118/150/96/fluid (fitChartSvgs đặt style.height inline), abs-fill (containerEl của leaf Obsidian). */
-.pd-u-hidden { display: none !important; }
+   lên bậc ID (:not(#pd-boost)) để thắng rule thành phần. Không dùng !important: phần tử mang các lớp này không đặt
+   cùng thuộc tính inline (chân acal để display ở CSS; fitChartSvgs bỏ qua svg cỡ cố định svg-118/150/96/fluid). */
+.pd-u-hidden:not(#pd-boost) { display: none; }
 .pd-u-invisible:not(#pd-boost) { visibility: hidden; }
 .pd-u-flex:not(#pd-boost) { display: flex; }
 .pd-u-block:not(#pd-boost) { display: block; }
@@ -5066,21 +5072,15 @@ button.pd-too-large-btn { flex: none; }
 .pd-u-noflex:not(#pd-boost) { flex: 0 0 auto; }
 .pd-u-grow:not(#pd-boost) { flex: 1; min-height: 0; }
 .pd-u-grow-auto:not(#pd-boost) { flex: 1 1 auto; min-height: 0; }
-.pd-u-abs-fill { position: absolute !important; inset: 0 !important; }
+.pd-u-abs-fill:not(#pd-boost) { position: absolute; inset: 0; }
 .pd-u-svg-11:not(#pd-boost) { width: 11px; height: 11px; }
-.pd-u-svg-118:not(#pd-boost) { width: 118px; }
-.pd-u-svg-118 { height: 118px !important; }
-.pd-u-svg-150:not(#pd-boost) { width: 150px; }
-.pd-u-svg-150 { height: 150px !important; }
+.pd-u-svg-118:not(#pd-boost) { width: 118px; height: 118px; }
+.pd-u-svg-150:not(#pd-boost) { width: 150px; height: 150px; }
 .pd-u-svg-158:not(#pd-boost) { width: 158px; height: 158px; }
-.pd-u-svg-96:not(#pd-boost) { width: 100%; max-width: 96px; }
-.pd-u-svg-96 { height: auto !important; }
-.pd-u-svg-fluid:not(#pd-boost) { width: 100%; }
-.pd-u-svg-fluid { height: auto !important; }
+.pd-u-svg-96:not(#pd-boost) { width: 100%; max-width: 96px; height: auto; }
+.pd-u-svg-fluid:not(#pd-boost) { width: 100%; height: auto; }
 .pd-u-svg-full:not(#pd-boost) { width: 100%; height: 100%; display: block; }
 .pd-u-svg-cover:not(#pd-boost) { position: static; width: 100%; height: 100%; display: block; }
-.pd-u-ink-faint { color: var(--pd-faint) !important; }
-.pd-u-bg-faint { background: var(--pd-faint) !important; }
 .pd-pop.pd-pop-anchored { left: 8px; }
 .pd-zoom-sel.is-active { display: block; }
 .pd-mdl .pd-mdl-etw.pd-mdl-etw-gap { margin-top: 14px; }

@@ -1,6 +1,14 @@
 import { App, Modal } from "obsidian";
 import { copyThemeSurface } from "./themes";
 
+/** Hàng cuối của dãy Setting / field liền nhau (bo góc dưới), thẻ nguồn có bộ chọn View ngay sau (bỏ bo góc dưới). */
+function markSiblings(root: HTMLElement): void {
+  const next = (el: Element, sel: string) => el.nextElementSibling?.matches(sel) ?? false;
+  root.querySelectorAll(".setting-item").forEach((el) => el.toggleClass("pd-setting-end", !next(el, ".setting-item")));
+  root.querySelectorAll(".pd-cfg-field").forEach((el) => el.toggleClass("pd-field-end", !next(el, ".pd-cfg-field")));
+  root.querySelectorAll(".pd-source-summary").forEach((el) => el.toggleClass("pd-before-picker", next(el, ".pd-view-picker")));
+}
+
 /**
  * Base cho MỌI modal của plugin.
  *
@@ -25,6 +33,9 @@ export class PdModal extends Modal {
     const src = window.document.querySelector<HTMLElement>(".pd-root");
     // `modalEl` là `.modal`, tổ tiên của contentEl — đủ phủ toàn bộ nội dung modal.
     this.modalEl.addClass("pd-scope");
+    // Thay `:has(+ X)` (bot duyệt Obsidian cấm): đánh dấu lại mỗi khi nội dung modal đổi, trước lần vẽ kế tiếp.
+    // Gate chạy modal trong DOM giả của Node (không có MutationObserver) → bỏ qua, chỉ là trang trí.
+    if (typeof MutationObserver === "function") new MutationObserver(() => markSiblings(this.modalEl)).observe(this.modalEl, { childList: true, subtree: true });
     if (!src) return; // không có dashboard nào đang mở → để mặc định, còn hơn hardcode sai theme
     copyThemeSurface(src, this.modalEl);
   }

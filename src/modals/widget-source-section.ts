@@ -42,9 +42,8 @@ export function renderSourceSummary(container: HTMLElement, collectionId: string
   const box = container.createDiv({ cls: "pd-source-summary" });
   if (!collection) {
     box.addClass("pd-source-summary--broken");
-    const head = box.createDiv({ cls: "pd-source-summary-head" });
-    setIcon(head.createSpan({ cls: "pd-source-summary-ic" }), "alert-triangle");
-    head.createSpan({ cls: "pd-source-summary-name", text: "Nguồn dữ liệu bị hỏng" });
+    setIcon(box.createSpan({ cls: "pd-source-summary-ic" }), "alert-triangle");
+    box.createSpan({ cls: "pd-source-summary-name", text: "Nguồn dữ liệu bị hỏng" });
     box.createDiv({
       cls: "pd-source-summary-desc",
       text: `Entity "${collectionId}" không tồn tại (đã bị xoá hoặc dữ liệu hỏng) — widget KHÔNG còn đọc được nguồn nào.`,
@@ -60,9 +59,9 @@ export function renderSourceSummary(container: HTMLElement, collectionId: string
     return;
   }
 
-  const head = box.createDiv({ cls: "pd-source-summary-head" });
-  setIcon(head.createSpan({ cls: "pd-source-summary-ic" }), "database");
-  head.createSpan({ cls: "pd-source-summary-name", text: collection.name });
+  // Icon + tên là ô lưới trực tiếp của thẻ (icon cột 1, tên cột 2 — CSS .pd-cfgx .pd-source-summary).
+  setIcon(box.createSpan({ cls: "pd-source-summary-ic" }), "database");
+  box.createSpan({ cls: "pd-source-summary-name", text: collection.name });
   box.createDiv({ cls: "pd-source-summary-desc", text: describeCollectionSource(collection) });
 
   // S21.3 (AC5) — cảnh báo DÙNG CHUNG: đếm trên TOÀN BỘ dashboard (store.getAll(), điểm dễ trượt

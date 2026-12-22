@@ -1,6 +1,6 @@
 import { prependSvgMarkup } from "../svg-markup";
 import { h, icon } from "./life-kit";
-import { coverArt } from "../views/cover-art";
+import { coverArt, markCoverHost } from "../views/cover-art";
 import { POMODORO_MODES, formatClock, modeSeconds, type PomodoroMode } from "./pomodoro";
 
 /* Pomodoro có ảnh — pomoHTML() của "Pie Dashboard - Student Life OS.html" (.pomo). Bật khi widget có `bg`.
@@ -39,6 +39,7 @@ export function renderPomodoroPhoto(el: HTMLElement, c: Record<string, unknown>,
   const art = () => {
     prependSvgMarkup(photo, coverArt("slate", seed));
     photo.querySelector("svg")?.addClass("pd-u-svg-full");
+    markCoverHost(photo);
   };
   if (imgUrl) {
     const img = h(photo, "img", "width:100%;height:100%;object-fit:cover;display:block;filter:var(--pd-img-filter)");
@@ -53,7 +54,7 @@ export function renderPomodoroPhoto(el: HTMLElement, c: Record<string, unknown>,
     art();
   }
   // = brightness(.5) của prototype. Lớp phủ riêng vì --pd-img-filter có thể là `none`, ghép với brightness() là CSS sai → mất tối, chữ trắng không đọc được.
-  h(photo, "div", "position:absolute;inset:0;background:rgba(0,0,0,.5)", undefined, "pdw-photo-scrim");
+  h(photo, "div", "position:absolute;inset:0", undefined, "pdw-photo-scrim pdw-photo-scrim--pomo");
 
   const layer = "position:relative;z-index:1";
   const modes = h(root, "div", `${layer};display:flex;gap:5px;flex-wrap:wrap;justify-content:center`);

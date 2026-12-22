@@ -1,7 +1,7 @@
 import { setSvgMarkup } from "../svg-markup";
 import { App, TFile } from "obsidian";
 import type { WidgetDef } from "../registry";
-import { coverArt } from "../views/cover-art";
+import { coverArt, markCoverHost } from "../views/cover-art";
 import { h, icon, lifeCard, mono, str } from "./life-kit";
 import { str as toText } from "../data/json-read";
 
@@ -40,6 +40,7 @@ function renderPhoto(frame: HTMLElement, app: App, src: string, position: string
   const fallback = () => {
     layer.empty();
     setSvgMarkup(layer, coverArt(hue, uid));
+    markCoverHost(layer);
   };
   const clean = (src || "").trim();
   if (!clean) return fallback();
@@ -89,7 +90,7 @@ export const photoFeaturedWidget: WidgetDef = {
     const body = lifeCard(el, { title: str(c.title, "Ảnh nổi bật"), icon: "image", type: "Ảnh nổi bật", sub: "Một tấm ảnh lớn kèm địa điểm & chú thích", cls: "pdw-lp-pfeat" });
     const frame = h(body, "div", "position:relative;border-radius:var(--pd-radius-sm);overflow:hidden;aspect-ratio:16/9");
     renderPhoto(frame, ctx.app, (c.src || "") as string, c.position as string | undefined, "blue", inst.id);
-    h(frame, "div", "position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,rgba(0,0,0,.15) 45%,transparent 70%)", undefined, "pdw-photo-scrim");
+    h(frame, "div", "position:absolute;inset:0", undefined, "pdw-photo-scrim pdw-photo-scrim--feat");
     const overlay = h(frame, "div", "position:absolute;left:0;right:0;bottom:0;padding:18px 20px;color:#fff");
     const location = v("location", "Rừng thông · Đà Lạt");
     if (location) {
@@ -220,7 +221,7 @@ export const albumWidget: WidgetDef = {
     (items.length ? items : defaults).slice(0, 4).forEach((item, i) => {
       const cell = h(grid, "div", "position:relative;border-radius:var(--pd-radius-sm);overflow:hidden;aspect-ratio:1");
       renderPhoto(cell, ctx.app, toText(item.src || ""), "center", toText(item.hue || defaults[i]?.hue || "slate"), `${inst.id}-${i}`);
-      h(cell, "div", "position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),transparent 55%)", undefined, "pdw-photo-scrim");
+      h(cell, "div", "position:absolute;inset:0", undefined, "pdw-photo-scrim pdw-photo-scrim--album");
       const meta = h(cell, "div", "position:absolute;left:10px;bottom:8px;color:#fff");
       h(meta, "div", "font-size:13px;font-weight:700", toText(item.label || defaults[i]?.label || ""));
       const count = toText(item.count || defaults[i]?.count || "");
@@ -250,7 +251,7 @@ export const moodImageWidget: WidgetDef = {
     const body = lifeCard(el, { title: str(c.title, "Cảm hứng thị giác"), icon: "image", type: "Ảnh cảm xúc", sub: "Ảnh nền tạo không khí + một dòng ngắn", cls: "pdw-lp-mood" });
     const frame = h(body, "div", "position:relative;border-radius:var(--pd-radius-sm);overflow:hidden;aspect-ratio:3/2");
     renderPhoto(frame, ctx.app, (c.src || "") as string, c.position as string | undefined, "teal", inst.id);
-    const scrim = h(frame, "div", "position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;background:linear-gradient(to top,rgba(0,0,0,.45),transparent 60%)", undefined, "pdw-photo-scrim");
+    const scrim = h(frame, "div", "position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px", undefined, "pdw-photo-scrim pdw-photo-scrim--mood");
     const quote = sample ? "“Chậm lại một nhịp.”" : toText(c.quote || "");
     if (quote) h(scrim, "div", `color:#fff;font-family:${HEAD_FONT};font-size:16px;font-weight:600;font-style:italic;text-shadow:0 1px 8px rgba(0,0,0,.4)`, quote);
     const caption = sample ? "Tông màu cảm hứng hôm nay · Xanh rừng" : toText(c.caption || "");

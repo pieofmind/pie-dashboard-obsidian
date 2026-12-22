@@ -63,17 +63,23 @@ function fitAll(el: HTMLElement): void {
   el.querySelectorAll<SVGSVGElement>("svg[viewBox]").forEach((svg) => fitOne(svg, limit));
 }
 
+const FIXED_H = ".pd-u-svg-118, .pd-u-svg-150, .pd-u-svg-96, .pd-u-svg-fluid";
+
 function fitOne(svg: SVGSVGElement, limit: number): void {
   if (svg.getAttribute("preserveAspectRatio") === "none") return; // giãn méo có chủ đích — chữ không khớp được bằng cỡ
   const texts = Array.from(svg.querySelectorAll<SVGTextElement>("text"));
   const vb = svg.viewBox.baseVal;
   if (!texts.length || !vb || !vb.width || !vb.height) return;
   // Chiều cao gốc của SVG (trước lần kẹp nào) → đo lại từ đầu mỗi lần thẻ đổi cỡ.
-  if (svg.dataset.pdH0 === undefined) svg.dataset.pdH0 = svg.style.height;
-  svg.style.height = svg.dataset.pdH0;
+  // SVG cỡ cố định (lớp .pd-u-svg-*): giữ nguyên chiều cao CSS, chỉ khớp cỡ chữ.
+  const fixed = svg.matches(FIXED_H);
+  if (!fixed) {
+    if (svg.dataset.pdH0 === undefined) svg.dataset.pdH0 = svg.style.height;
+    svg.style.height = svg.dataset.pdH0;
+  }
   let r = svg.getBoundingClientRect();
   if (!r.width) return;
-  if (r.bottom > limit + 1) {
+  if (!fixed && r.bottom > limit + 1) {
     svg.style.height = `${Math.max(MIN_SVG_H, Math.floor(limit - r.top))}px`;
     r = svg.getBoundingClientRect();
   }

@@ -122,15 +122,15 @@ export function renderTabBar(m: DataModelModal, el: HTMLElement): void {
     chipBtn.createSpan({ cls: "pd-mdl-cnt", text: formatEn(chipTab.entityIds.length) });
     icon(chipBtn, "chevron-down");
     const row = (menu: Menu, name: string, n: number, on: boolean, go: () => void) =>
-      menu.addItem((it) =>
-        it
-          .setTitle(createFragment((f) => {
-            f.createSpan({ text: name });
-            f.createSpan({ cls: "pd-mdl-mc", text: `${formatEn(n)} Entity` });
-          }))
-          .setChecked(on)
-          .onClick(go)
-      );
+      menu.addItem((it) => {
+        const title = createFragment((f) => {
+          f.createSpan({ text: name });
+          f.createSpan({ cls: "pd-mdl-mc", text: `${formatEn(n)} Entity` });
+        });
+        const mc = title.lastElementChild;
+        it.setTitle(title).setChecked(on).onClick(go);
+        mc?.parentElement?.addClass("pd-mdl-mc-host"); // setTitle đã đưa span vào .menu-item-title → flex để số đẩy sang phải
+      });
     chipBtn.onclick = (e) => {
       const menu = new Menu();
       menu.addItem((it) => it.setTitle("Xem theo Dashboard").setIsLabel(true));

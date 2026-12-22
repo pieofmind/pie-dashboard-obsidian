@@ -2706,6 +2706,8 @@ export class DashboardView extends ItemView {
       this.widgetCleanups.delete(id);
     }
     body.empty();
+    // Lớp đánh dấu nội dung (thay :has) do lần vẽ trước gắn lên thân thẻ — vẽ lại thì gắn lại nếu còn.
+    body.removeClass("pd-cover-host", "pd-has-tb", "pd-has-sample");
     const def = this.relationGuard(this.registry.get(inst.type), inst);
     if (def) {
       const cleanup = renderSafely(inst.type, body, () => def.render(body, inst, {

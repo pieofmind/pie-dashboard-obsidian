@@ -27,6 +27,7 @@ export interface ToolbarMenuItem {
 
 /** Dựng thanh công cụ ở góc phải đầu thẻ: các nút riêng của Widget, rồi ⋮ mở menu thêm. */
 export function renderWidgetToolbar(el: HTMLElement, buttons: ToolbarButton[], menu: ToolbarMenuItem[]): HTMLElement {
+  el.addClass("pd-has-tb"); // thân thẻ làm gốc định vị cho thanh (CSS .pd-widget-body.pd-has-tb)
   const bar = el.createDiv({ cls: "pd-widget-tb" });
   const more: ToolbarButton = {
     act: "more",
@@ -89,6 +90,7 @@ export function drillButtons(st: DrillState, name: (level: string) => string, se
 
 /** #52 — đầu thẻ khi đang ở mức khác mặc định: ↶ Đặt lại + tên mức. */
 export function renderDrillReset(bar: HTMLElement, label: string, reset: () => void): void {
+  bar.addClass("pd-widget-tb--reset"); // thanh luôn hiện khi đang ở mức khác mặc định
   const b = bar.createEl("button", { cls: "pd-drill-reset", text: `↶ Đặt lại · ${label}`, attr: { "aria-label": "Về mức chi tiết mặc định" } });
   b.onclick = (evt) => {
     evt.stopPropagation();

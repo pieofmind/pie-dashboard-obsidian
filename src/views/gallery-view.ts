@@ -86,6 +86,7 @@ export function renderGallery(
     const ROW = "display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;padding:2px 0;line-height:1.45";
     if (ex.statProps?.length) {
       // Stat lines opt-in: "label ... số" (số mono), khớp mockup Course card.
+      card.addClass("pdw-coll-card--stats");
       const stats = h(body, "div", "display:block", undefined, "pdw-coll-cardstats");
       ex.statProps.forEach((prop) => {
         const row = h(stats, "div", ROW, undefined, "pdw-coll-cardstat");

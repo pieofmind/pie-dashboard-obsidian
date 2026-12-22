@@ -88,8 +88,10 @@ export const musicPlayerWidget: WidgetDef = {
     const meta = h(top, "div", "min-width:0");
     const titleEl = h(meta, "div", "font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis");
     h(meta, "div", "font-size:11.5px;color:var(--pd-muted);margin-top:2px", str(c.artist, tracks.length ? "Thư viện của bạn" : "Chillhop Radio"));
-    const status = h(meta, "div", "display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--pd-accent);margin-top:6px");
-    const dot = h(status, "span", "width:6px;height:6px;border-radius:99px;background:var(--pd-accent)");
+    // Chưa gán bài → dòng trạng thái màu mờ (không giả "đang phát").
+    const tone = tracks.length ? "var(--pd-accent)" : "var(--pd-faint)";
+    const status = h(meta, "div", `display:inline-flex;align-items:center;gap:5px;font-size:10px;color:${tone};margin-top:6px`);
+    h(status, "span", `width:6px;height:6px;border-radius:99px;background:${tone}`);
     const statusText = status.createSpan();
 
     const bar = mono(h(body, "div", "display:flex;align-items:center;gap:8px;font-size:10px;color:var(--pd-faint);margin-bottom:16px"));
@@ -118,8 +120,6 @@ export const musicPlayerWidget: WidgetDef = {
     if (!tracks.length) {
       // Chưa gán bài: giữ đúng mẫu prototype, nhưng dòng trạng thái nói thật (không giả "đang phát").
       titleEl.setText("Lofi Study Beats");
-      status.addClass("pd-u-ink-faint");
-      dot.addClass("pd-u-bg-faint");
       statusText.setText("Chưa gán file audio — thêm trong Sửa widget");
       const hint = () => new Notice("Trình phát nhạc: chưa có bài — thêm file audio trong Sửa widget.");
       play.onclick = hint;
