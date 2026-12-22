@@ -1,15 +1,16 @@
+import { vt } from "../i18n";
 // Bản đồ Việt Nam 34 tỉnh/thành (sau sáp nhập 2025) cho Kiểu dáng "Bản đồ" của dc-tilemap: khớp tên tỉnh
 // (mới, cũ, có/không dấu, viết tắt) → mã tỉnh mới, rồi gộp giá trị và chia 5 bậc nhiệt. Thuần, không DOM.
 
 /** Mã ISO 3166-2 của tỉnh mang tên tỉnh mới → tên chính thức. Khớp khoá với VN_MAP_PATHS (vn-map-data.ts). */
 export const VN_PROVINCES: Record<string, string> = {
-  "VN-HN": "Hà Nội", "VN-26": "Huế", "VN-01": "Lai Châu", "VN-71": "Điện Biên", "VN-05": "Sơn La", "VN-09": "Lạng Sơn",
-  "VN-13": "Quảng Ninh", "VN-21": "Thanh Hóa", "VN-22": "Nghệ An", "VN-23": "Hà Tĩnh", "VN-04": "Cao Bằng",
-  "VN-07": "Tuyên Quang", "VN-02": "Lào Cai", "VN-69": "Thái Nguyên", "VN-68": "Phú Thọ", "VN-56": "Bắc Ninh",
-  "VN-66": "Hưng Yên", "VN-HP": "Hải Phòng", "VN-18": "Ninh Bình", "VN-25": "Quảng Trị", "VN-DN": "Đà Nẵng",
-  "VN-29": "Quảng Ngãi", "VN-30": "Gia Lai", "VN-34": "Khánh Hòa", "VN-35": "Lâm Đồng", "VN-33": "Đắk Lắk",
-  "VN-SG": "TP. Hồ Chí Minh", "VN-39": "Đồng Nai", "VN-37": "Tây Ninh", "VN-CT": "Cần Thơ", "VN-49": "Vĩnh Long",
-  "VN-45": "Đồng Tháp", "VN-59": "Cà Mau", "VN-44": "An Giang",
+  "VN-HN": vt("Hà Nội"), "VN-26": vt("Huế"), "VN-01": vt("Lai Châu"), "VN-71": vt("Điện Biên"), "VN-05": vt("Sơn La"), "VN-09": vt("Lạng Sơn"),
+  "VN-13": vt("Quảng Ninh"), "VN-21": vt("Thanh Hóa"), "VN-22": vt("Nghệ An"), "VN-23": vt("Hà Tĩnh"), "VN-04": vt("Cao Bằng"),
+  "VN-07": vt("Tuyên Quang"), "VN-02": vt("Lào Cai"), "VN-69": vt("Thái Nguyên"), "VN-68": vt("Phú Thọ"), "VN-56": vt("Bắc Ninh"),
+  "VN-66": vt("Hưng Yên"), "VN-HP": vt("Hải Phòng"), "VN-18": vt("Ninh Bình"), "VN-25": vt("Quảng Trị"), "VN-DN": vt("Đà Nẵng"),
+  "VN-29": vt("Quảng Ngãi"), "VN-30": "Gia Lai", "VN-34": vt("Khánh Hòa"), "VN-35": vt("Lâm Đồng"), "VN-33": vt("Đắk Lắk"),
+  "VN-SG": vt("TP. Hồ Chí Minh"), "VN-39": vt("Đồng Nai"), "VN-37": vt("Tây Ninh"), "VN-CT": vt("Cần Thơ"), "VN-49": vt("Vĩnh Long"),
+  "VN-45": vt("Đồng Tháp"), "VN-59": vt("Cà Mau"), "VN-44": "An Giang",
 };
 
 /** Tên tỉnh cũ (trước 1/7/2025), tên gọi khác và viết tắt của lưới ô cũ → mã tỉnh mới. */

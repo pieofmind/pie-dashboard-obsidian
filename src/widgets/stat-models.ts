@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // #84 — phần TÍNH TOÁN thuần (không DOM) cho 11 Kiểu biểu đồ thống kê: box plot, violin (KDE), Pareto,
 // cột xếp chồng, khoảng tin cậy, xu hướng/dự báo, tương quan, SPC, Gantt, nến, Marimekko.
 // Kiểm ở scripts/verify-stat-charts.mjs. Phần vẽ ở stat-pack.ts, định nghĩa Kiểu ở stat-charts.ts.
@@ -57,7 +58,7 @@ export function paretoOf(entries: Array<{ label: string; v: number }>): ParetoMo
 
 /* ---------- Cột xếp chồng / Marimekko: gom Phương diện × Breakdown ---------- */
 const MAX_SERIES = 5;
-const OTHER = "Khác";
+const OTHER = vt("Khác");
 /** Chuỗi (Breakdown) theo tổng giảm dần, tối đa 5 + "Khác". */
 function seriesOf(rows: Row[]): { series: string[]; key: (b: string) => string } {
   const tot = new Map<string, number>();

@@ -3,6 +3,7 @@ import { App, Notice, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { DashboardDef, SavedDashboardBundle } from "../types";
 import { at } from "../data/json-read";
+import { vt } from "../i18n";
 
 export class ImportDashboardModal extends PdModal {
   private textEl?: HTMLTextAreaElement;
@@ -21,7 +22,7 @@ export class ImportDashboardModal extends PdModal {
     this.textEl = ta;
     new Setting(contentEl)
       .addButton((b) => b.setButtonText("Import").setCta().onClick(() => this.import()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private import(): void {
@@ -30,13 +31,13 @@ export class ImportDashboardModal extends PdModal {
       const isBundle = Array.isArray(at(parsed, "dashboard", "widgets"));
       const isLegacyDashboard = !!at(parsed, "name") && Array.isArray(at(parsed, "widgets"));
       if (!parsed || (!isBundle && !isLegacyDashboard)) {
-        new Notice("Dashboard JSON thiếu dashboard/widgets hợp lệ");
+        new Notice(vt("Dashboard JSON thiếu dashboard/widgets hợp lệ"));
         return;
       }
       void this.onImport(parsed as SavedDashboardBundle | DashboardDef);
       this.close();
     } catch (e) {
-      new Notice("JSON không hợp lệ: " + (e as Error).message);
+      new Notice(vt("JSON không hợp lệ: ") + (e as Error).message);
     }
   }
 

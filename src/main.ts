@@ -1,3 +1,5 @@
+// Phải là import đầu tiên: chốt ngôn ngữ trước khi module khác tính chuỗi ở đầu module.
+import "./i18n/detect";
 import { Notice, Plugin, WorkspaceLeaf } from "obsidian";
 import { setOffline } from "./data/net-gate";
 import { setPrefs } from "./prefs";
@@ -28,6 +30,7 @@ import { runManualDataMigration } from "./manual-data-sync";
 import { LINK_MISSING_DASHBOARD, STATE_LINK_ACTION, parseStateLink } from "./data/state-link";
 import { evaluateMeasures, type MeasureStatus } from "./data/measure-alerts";
 import { effectiveFields } from "./data/effective-schema";
+import { vt } from "./i18n";
 
 /** Mở/đổi dashboard → kiểm lại CHÍNH nó (người dùng vừa thêm bản ghi thì note kiểm phải mới). */
 const DEBOUNCE_AFTER_RENDER = 2000;
@@ -145,43 +148,43 @@ export default class PieDashboardPlugin extends Plugin {
       (leaf: WorkspaceLeaf) => new DashboardView(leaf, this.store, this.registry, this.data, () => { const id = this.store.getActiveId(); if (id) this.checker?.schedule(DEBOUNCE_AFTER_RENDER, [id]); })
     );
 
-    this.addRibbonIcon("layout-dashboard", "Mở Pie Dashboard", () => void this.activateView());
+    this.addRibbonIcon("layout-dashboard", vt("Mở Pie Dashboard"), () => void this.activateView());
 
     this.addCommand({
       id: "open-main",
-      name: "Mở trang chính",
+      name: vt("Mở trang chính"),
       callback: () => void this.activateView(),
     });
-    this.addCommand({ id: "open-data-model", name: "Mở Mô hình dữ liệu", callback: () => new DataModelModal({ app: this.app, store: this.store, data: this.data }).open() });
+    this.addCommand({ id: "open-data-model", name: vt("Mở Mô hình dữ liệu"), callback: () => new DataModelModal({ app: this.app, store: this.store, data: this.data }).open() });
     this.registerObsidianProtocolHandler(STATE_LINK_ACTION, (params) => void this.openStateLink(params));
     this.addCommand({
       id: "copy-state-link",
-      name: "Sao chép link trạng thái dashboard",
+      name: vt("Sao chép link trạng thái dashboard"),
       callback: () => void this.revealDashboardView().then((view) => view.copyStateLink()),
     });
-    this.addCommand({ id: "open-home-dashboard", name: "Mở dashboard nhà", callback: () => void this.openHome() });
+    this.addCommand({ id: "open-home-dashboard", name: vt("Mở dashboard nhà"), callback: () => void this.openHome() });
 
     // Utility pack: 3 lệnh Command Palette (mở, chuyển, bật/tắt edit) — tự mở view nếu chưa có.
     this.addCommand({
       id: "open-dashboard",
-      name: "Mở dashboard",
+      name: vt("Mở dashboard"),
       callback: () => void this.activateView(),
     });
     this.addCommand({
       id: "switch-dashboard",
-      name: "Chuyển dashboard…",
+      name: vt("Chuyển dashboard…"),
       callback: () => {
         void this.revealDashboardView().then((view) => view.openSwitcherFromCommand());
       },
     });
     this.addCommand({
       id: "install-pack",
-      name: "Cài Gói dashboard…",
+      name: vt("Cài Gói dashboard…"),
       callback: () => this.openInstallPack(),
     });
     this.addCommand({
       id: "open-file-as-dashboard",
-      name: "Mở file này dạng dashboard",
+      name: vt("Mở file này dạng dashboard"),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         const id = file ? this.fileSync.dashboardIdForPath(file.path) : undefined;
@@ -196,7 +199,7 @@ export default class PieDashboardPlugin extends Plugin {
         if (!id) return;
         menu.addItem((item) =>
           item
-            .setTitle("Mở dạng dashboard")
+            .setTitle(vt("Mở dạng dashboard"))
             .setIcon("layout-dashboard")
             .onClick(() => void this.openDashboardById(id))
         );
@@ -204,12 +207,12 @@ export default class PieDashboardPlugin extends Plugin {
     );
     this.addCommand({
       id: "toggle-phone-preview",
-      name: "Xem thử bề ngang điện thoại",
+      name: vt("Xem thử bề ngang điện thoại"),
       callback: () => void this.revealDashboardView().then((view) => view.togglePhonePreview()),
     });
     this.addCommand({
       id: "toggle-edit",
-      name: "Bật/tắt chỉnh sửa",
+      name: vt("Bật/tắt chỉnh sửa"),
       callback: () => {
         void this.revealDashboardView().then((view) => view.toggleEditFromCommand());
       },
@@ -231,18 +234,18 @@ export default class PieDashboardPlugin extends Plugin {
     const match = col && matchPackSource(col.source, BUNDLED_PACKS);
     if (!match) return null;
     return {
-      label: "Cài dữ liệu mẫu",
+      label: vt("Cài dữ liệu mẫu"),
       run: () =>
         void (async () => {
           try {
             const r = await installPackPlan(this.app, planSourceFix(match));
             const n = await this.store.fillCollectionFolder(match.folderKey, match.folder);
             new Notice(
-              `Đã dùng thư mục "${match.folder}" (Gói ${match.pack.manifest.name}): tạo ${r.created.length} note` +
-                `${r.skipped.length ? `, giữ nguyên ${r.skipped.length} note đã có` : ""}, cập nhật ${n} Entity.`
+              vt("Đã dùng thư mục \"{folder}\" (Gói {name}): tạo {length} note", { folder: match.folder, name: match.pack.manifest.name, length: r.created.length }) +
+                vt("{v0}, cập nhật {n} Entity.", { v0: r.skipped.length ? vt(", giữ nguyên {n} note đã có", { n: r.skipped.length }) : "", n })
             );
           } catch (err) {
-            new Notice(`Không cài được dữ liệu mẫu: ${(err as Error).message}`);
+            new Notice(vt("Không cài được dữ liệu mẫu: {message}", { message: (err as Error).message }));
           }
         })(),
     };
@@ -312,16 +315,16 @@ export default class PieDashboardPlugin extends Plugin {
   private async runPackInstall(plan: PackInstallPlan): Promise<void> {
     try {
       const r = await installPackPlan(this.app, plan);
-      new Notice(`Đã cài Gói: tạo ${r.created.length} file${r.skipped.length ? `, bỏ qua ${r.skipped.length} file đã có` : ""}.`);
+      new Notice(vt("Đã cài Gói: tạo {length} file{v1}.", { length: r.created.length, v1: r.skipped.length ? vt(", bỏ qua {n} file đã có", { n: r.skipped.length }) : "" }));
       // File sync nạp dashboard mới bất đồng bộ — chờ tới khi nó có id rồi mở.
       for (let i = 0; i < 40; i++) {
         const id = this.fileSync.dashboardIdForPath(plan.dashboardPath);
         if (id) return void (await this.openDashboardById(id));
         await new Promise((r) => window.setTimeout(r, 250));
       }
-      new Notice(`Đã tạo "${plan.dashboardPath}" nhưng plugin chưa nạp kịp — mở bằng lệnh "Mở file này dạng dashboard".`);
+      new Notice(vt("Đã tạo \"{dashboardPath}\" nhưng plugin chưa nạp kịp — mở bằng lệnh \"Mở file này dạng dashboard\".", { dashboardPath: plan.dashboardPath }));
     } catch (err) {
-      new Notice(`Không cài được Gói: ${(err as Error).message}`);
+      new Notice(vt("Không cài được Gói: {message}", { message: (err as Error).message }));
     }
   }
 
@@ -333,13 +336,13 @@ export default class PieDashboardPlugin extends Plugin {
       if (!parsed.ok) return void new Notice(parsed.error);
       if (!this.store.getAll().some((d) => d.id === parsed.state.dashboardId))
         return void new Notice(LINK_MISSING_DASHBOARD);
-      if (parsed.broken) new Notice("Phần bộ lọc trong link bị hỏng — mở Dashboard không kèm bộ lọc.");
+      if (parsed.broken) new Notice(vt("Phần bộ lọc trong link bị hỏng — mở Dashboard không kèm bộ lọc."));
       await this.store.setActive(parsed.state.dashboardId);
       const view = await this.revealDashboardView();
       view.openLinkState(parsed.state, parsed.dropped);
     } catch (err) {
       console.error("[PieDashboard] open state link failed", err);
-      new Notice("Không mở được link trạng thái.");
+      new Notice(vt("Không mở được link trạng thái."));
     }
   }
 

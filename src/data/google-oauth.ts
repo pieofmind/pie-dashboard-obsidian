@@ -4,6 +4,7 @@ import { tabularToRaw, type Tabular } from "./tabular";
 import { httpGetJson, HttpStatusError, legacyString } from "./remote-http";
 import { at } from "./json-read";
 import { getAccessToken, parseBundle } from "./google-auth";
+import { vt } from "../i18n";
 
 /**
  * Connector Google Sheets (CN7.1): đọc Values API. Phần đăng nhập (OAuth loopback + PKCE, refresh,
@@ -75,7 +76,7 @@ export function makeGoogleSheetsAdapter(resolve: ConnResolver, persist?: ConnPer
       const config = resolve(s.connectionId)?.config ?? {};
       const spreadsheetId = parseSpreadsheetId(s.spreadsheetId || legacyString(config.spreadsheetId ?? ""));
       if (!spreadsheetId || !s.range) {
-        throw new Error("Google Sheets: chưa cấu hình spreadsheet/range");
+        throw new Error(vt("Google Sheets: chưa cấu hình spreadsheet/range"));
       }
       const access = await getAccessToken(s.connectionId, resolve, persistFn);
       let body: unknown;
@@ -83,7 +84,7 @@ export function makeGoogleSheetsAdapter(resolve: ConnResolver, persist?: ConnPer
         body = await httpGetJson(valuesUrl(spreadsheetId, s.range), { Authorization: `Bearer ${access}` });
       } catch (e) {
         if (e instanceof HttpStatusError) {
-          throw new Error(`Google Sheets ${e.status}: lỗi khi tải (kiểm tra quyền/Reconnect)`);
+          throw new Error(vt("Google Sheets {status}: lỗi khi tải (kiểm tra quyền/Reconnect)", { status: e.status }));
         }
         throw e;
       }
@@ -143,7 +144,7 @@ export const googleSheetsConnectionType: ConnectionType = {
   configFields: [],
   secretFields: [],
   resourceFields: [
-    { key: "spreadsheetId", label: "Spreadsheet (ID hoặc link)", type: "text", placeholder: "1AbC… hoặc link Google Sheets" },
+    { key: "spreadsheetId", label: vt("Spreadsheet (ID hoặc link)"), type: "text", placeholder: vt("1AbC… hoặc link Google Sheets") },
     { key: "range", label: "Tab/Range", type: "text", placeholder: "Sheet1" },
   ],
   listResources: listGoogleSheetsTabs,

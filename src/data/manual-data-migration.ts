@@ -10,6 +10,7 @@
 import type { CollectionDef, DashboardDef } from "../types";
 import type { CollectionItem, DataSourceDef } from "./source-types";
 import { canonicalStringify, entityIdOf } from "./entity-identity";
+import { vt } from "../i18n";
 
 type Config = Record<string, unknown>;
 /** raw = widget hiển thị đọc ô thô (không chuẩn hoá ngày/số) để trông y như trước. */
@@ -53,15 +54,15 @@ const TASK_KEYS = ["task", "project", "priority", "status", "due", "priorityColo
 function uniqueHeaders(names: string[]): string[] {
   const seen = new Set<string>();
   return names.map((n) => {
-    let h = n.trim() || "cột";
-    for (let i = 2; seen.has(h); i++) h = `${n.trim() || "cột"} ${i}`;
+    let h = n.trim() || "cột"; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
+    for (let i = 2; seen.has(h); i++) h = `${n.trim() || "cột"} ${i}`; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
     seen.add(h);
     return h;
   });
 }
 
 function timetableTable(c: Config, title: string): Table {
-  const days: string[] = Array.isArray(c.days) && c.days.length ? c.days.map(str) : ["Hai", "Ba", "Tư", "Năm", "Sáu"];
+  const days: string[] = Array.isArray(c.days) && c.days.length ? c.days.map(str) : ["Hai", "Ba", "Tư", "Năm", "Sáu"]; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   const headers = uniqueHeaders(["time", ...days]);
   const colors: Record<string, string> = {};
   const colorAt: Record<string, string> = {};
@@ -80,7 +81,7 @@ function timetableTable(c: Config, title: string): Table {
   });
   const dayColumns = headers.slice(1);
   return {
-    name: title || "Lịch tuần",
+    name: title || "Lịch tuần", // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
     headers,
     rows,
     raw: true,
@@ -96,29 +97,29 @@ function tableOf(type: string, c: Config): Table | undefined {
     const rows = jsonList(c.rows);
     const extra = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !TASK_KEYS.includes(k));
     const headers = [...TASK_KEYS, ...extra];
-    return { name: title || "Bảng việc", headers, rows: rows.map((r) => headers.map((k) => r[k])), config: without(c, ["rows"]), raw: true };
+    return { name: title || "Bảng việc", headers, rows: rows.map((r) => headers.map((k) => r[k])), config: without(c, ["rows"]), raw: true }; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   }
   if (type === "goal-tracker") {
     const goals = jsonList(c.goalsJson).filter((g) => str(g.label));
     if (!goals.length) return undefined;
-    return { name: title || "Mục tiêu", headers: ["label", "progress"], rows: goals.map((g) => [g.label, Number(g.percent) || 0]), config: { ...without(c, ["goalsJson"]), valueProp: "progress" }, raw: false };
+    return { name: title || "Mục tiêu", headers: ["label", "progress"], rows: goals.map((g) => [g.label, Number(g.percent) || 0]), config: { ...without(c, ["goalsJson"]), valueProp: "progress" }, raw: false }; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   }
   if (type === "reminder-events") {
     const evs = jsonList(c.eventsJson).filter((e) => str(e.text).trim());
     if (!evs.length) return undefined;
-    return { name: title || "Nhắc việc", headers: ["text", "date"], rows: evs.map((e) => [str(e.text).trim(), e.date]), config: { ...without(c, ["eventsJson"]), dateProp: "date" }, raw: true };
+    return { name: title || "Nhắc việc", headers: ["text", "date"], rows: evs.map((e) => [str(e.text).trim(), e.date]), config: { ...without(c, ["eventsJson"]), dateProp: "date" }, raw: true }; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   }
   if (type === "timetable" && Array.isArray(c.rows) && c.rows.length) return timetableTable(c, title);
   if (type === "routine") {
     const lines = str(c.items).split("\n").map((l) => ROUTINE_LINE.exec(l)).filter((m): m is RegExpExecArray => !!m);
     if (!lines.length) return undefined;
-    return { name: title || "Lịch trong ngày", headers: ["time", "label"], rows: lines.map((m) => [m[1], m[2]]), config: without(c, ["items"]), raw: true };
+    return { name: title || "Lịch trong ngày", headers: ["time", "label"], rows: lines.map((m) => [m[1], m[2]]), config: without(c, ["items"]), raw: true }; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   }
   if (type === "kpi" && c.dataMode === "static") {
     const v = str(c.value).trim();
     // shortcut: chỉ số thuần ("1200", "-2.5"); "1.24B" / "85%" / "0x10" giữ nhập tay — chuyển khi có Định dạng số đọc ngược được.
     if (!PLAIN_NUMBER.test(v)) return undefined;
-    return { name: str(c.label).trim() || "Chỉ số", headers: ["label", "value"], rows: [[str(c.label) || "Chỉ số", Number(v)]], config: { ...without(c, ["dataMode", "value"]), dataSpec: { measures: [{ agg: "sum", prop: "value" }] } }, raw: false };
+    return { name: str(c.label).trim() || "Chỉ số", headers: ["label", "value"], rows: [[str(c.label) || "Chỉ số", Number(v)]], config: { ...without(c, ["dataMode", "value"]), dataSpec: { measures: [{ agg: "sum", prop: "value" }] } }, raw: false }; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   }
   return undefined;
 }
@@ -131,7 +132,7 @@ export function toMarkdownTable(headers: string[], rows: unknown[][]): string {
   return [line(headers), line(headers.map(() => "---")), ...rows.map(line)].join("\n");
 }
 function noteText(t: Table, dashboardName: string, widgetId: string): string {
-  return `Dữ liệu của widget "${t.name}" (dashboard "${dashboardName}", widget ${widgetId}), chuyển từ cấu hình widget. Sửa bảng này thì widget cập nhật.\n\n${toMarkdownTable(t.headers, t.rows)}\n`;
+  return `Dữ liệu của widget "${t.name}" (dashboard "${dashboardName}", widget ${widgetId}), chuyển từ cấu hình widget. Sửa bảng này thì widget cập nhật.\n\n${toMarkdownTable(t.headers, t.rows)}\n`; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
 }
 
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
@@ -140,8 +141,8 @@ export function safeName(s: string): string {
   // eslint-disable-next-line no-control-regex -- tên file không được chứa ký tự điều khiển U+0000–U+001F
   const cleaned = s.replace(/[\\/:*?"<>|#^[\]\u0000-\u001f]/g, " ").replace(/\s+/g, " ");
   let name = Array.from(cleaned).slice(0, 80).join("").replace(/^[\s.]+|[\s.]+$/g, "");
-  if (!name) name = "Bảng";
-  return RESERVED.test(name) ? `${name} bảng` : name;
+  if (!name) name = "Bảng"; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
+  return RESERVED.test(name) ? `${name} bảng` : name; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
 }
 
 /** Đường dẫn để ghi: file y hệt (của chính widget này) → dùng lại; tên trùng khác nội dung → thêm số. */
@@ -178,7 +179,7 @@ export async function migrateManualData(store: ManualDataStore, io: ManualDataIO
       const text = noteText(t, d.name, w.id);
       const { path, reuse } = await pickPath(io, folder, t.name, text);
       if (!reuse) await io.create(path, text);
-      if (!(await io.isFile(path))) throw new Error("Obsidian không nhận file bảng: " + path);
+      if (!(await io.isFile(path))) throw new Error(vt("Obsidian không nhận file bảng: ") + path);
       // Đọc lại NGAY trước khi ghi: dashboard/widget đã xoá hoặc cấu hình vừa bị sửa → bỏ qua, lần nạp sau thử lại.
       const live = store.getAll().find((x) => x.id === d.id)?.widgets.find((x) => x.id === w.id);
       if (!live || live.type !== w.type || canonicalStringify(live.config ?? {}) !== before) continue;
@@ -189,7 +190,7 @@ export async function migrateManualData(store: ManualDataStore, io: ManualDataIO
       converted++;
     } catch (err) {
       // Không ghi được bảng → widget giữ dữ liệu nhập tay, lần nạp sau thử lại.
-      console.error(`[PieDashboard] #40 không chuyển được widget ${w.id} sang bảng markdown`, err);
+      console.error(vt("[PieDashboard] #40 không chuyển được widget {id} sang bảng markdown", { id: w.id }), err);
     }
   }
   return { converted };
@@ -207,7 +208,7 @@ export function taskRowsFromItems(items: CollectionItem[]): Record<string, strin
 }
 
 export function timetableRowsFromItems(items: CollectionItem[], c: Config): { time: string; cells: ({ label: string; color?: string } | null)[] }[] {
-  const days: string[] = Array.isArray(c.days) && c.days.length ? c.days.map(str) : ["Hai", "Ba", "Tư", "Năm", "Sáu"];
+  const days: string[] = Array.isArray(c.days) && c.days.length ? c.days.map(str) : ["Hai", "Ba", "Tư", "Năm", "Sáu"]; // i18n-ignore: ghi vào vault (migration một lần, giữ nguyên mọi ngôn ngữ)
   const keys: string[] = Array.isArray(c.dayColumns) && c.dayColumns.length === days.length ? c.dayColumns.map(str) : days;
   const colors = (c.cellColors && typeof c.cellColors === "object" ? c.cellColors : {}) as Record<string, string>;
   const colorAt = (c.cellColorAt && typeof c.cellColorAt === "object" ? c.cellColorAt : {}) as Record<string, string>;

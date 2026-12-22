@@ -1,3 +1,4 @@
+import { vt, type Lang } from "../i18n";
 /* Cài một Gói dashboard (docs/pack-format.md) — phần THUẦN: từ bộ file của Gói + thư mục người dùng
    chọn → danh sách thư mục cần tạo và file cần ghi. Dùng chung cho bộ cài trong plugin và
    scripts/install-pack.mjs, để hai đường cài không lệch nhau (ADR-0010). Không ghi đè: việc kiểm
@@ -17,6 +18,13 @@ export interface PackManifest {
 export interface PackBundle {
   manifest: PackManifest;
   files: Record<string, string>;
+  /** Bản tiếng Anh (packs/<id>/en/): cùng đường dẫn file, cùng tên field và giá trị khớp dữ liệu, chỉ khác chữ. */
+  en?: { manifest: PackManifest; files: Record<string, string> };
+}
+
+/** Gói theo ngôn ngữ giao diện: en dùng bản dịch nếu có, còn lại giữ bản gốc tiếng Việt. */
+export function localizePack(b: PackBundle, l: Lang): PackBundle {
+  return l === "en" && b.en ? { manifest: b.en.manifest, files: b.en.files } : b;
 }
 
 export interface PackInstallPlan {
@@ -34,18 +42,18 @@ export function cleanFolder(s: string): string {
 /** Lý do thư mục không dùng được, hoặc null. `"` và `\` đi vào khối JSON của dashboard → vỡ cả file. */
 export function folderProblem(folder: string): string | null {
   const f = cleanFolder(folder);
-  if (!f) return "Thư mục không được để trống.";
-  if (/["\\]/.test(f)) return 'Tên thư mục không được chứa dấu " hoặc \\.';
-  if (f.split("/").some((part) => part === ".." || part === "." || part.startsWith("."))) return "Tên thư mục không được bắt đầu bằng dấu chấm.";
+  if (!f) return vt("Thư mục không được để trống.");
+  if (/["\\]/.test(f)) return vt("Tên thư mục không được chứa dấu \" hoặc \\.");
+  if (f.split("/").some((part) => part === ".." || part === "." || part.startsWith("."))) return vt("Tên thư mục không được bắt đầu bằng dấu chấm.");
   return null;
 }
 
 /** Tên dashboard = `dashboard.name` trong dashboard.md của Gói (skill bước 6b dùng đúng tên này). */
 export function packDashboardName(dashboardMd: string): string {
   const m = /```json\n([\s\S]*?)\n```/.exec(dashboardMd);
-  if (!m) throw new Error("dashboard.md của Gói không có khối JSON");
+  if (!m) throw new Error(vt("dashboard.md của Gói không có khối JSON"));
   const name = (JSON.parse(m[1]) as { dashboard?: { name?: unknown } } | null)?.dashboard?.name;
-  if (typeof name !== "string" || !name.trim()) throw new Error("dashboard.md của Gói thiếu dashboard.name");
+  if (typeof name !== "string" || !name.trim()) throw new Error(vt("dashboard.md của Gói thiếu dashboard.name"));
   return name.trim();
 }
 
@@ -63,7 +71,7 @@ export function fillFolders(text: string, folders: Record<string, string>): stri
 
 function readPackFile(pack: PackBundle, rel: string): string {
   const t = pack.files[rel];
-  if (t === undefined) throw new Error(`Gói ${pack.manifest.id} thiếu file ${rel}`);
+  if (t === undefined) throw new Error(vt("Gói {id} thiếu file {rel}", { id: pack.manifest.id, rel }));
   return t;
 }
 
@@ -97,7 +105,7 @@ export function planPackInstall(pack: PackBundle, chosen: Record<string, string>
   const base = cleanFolder(dashFolder);
   const at = (name: string) => (base ? `${base}/${name}` : name);
   const dashboardPath = at(`${dashboardName}.md`);
-  guidePath = at(`${dashboardName} — hướng dẫn.md`);
+  guidePath = at(vt("{dashboardName} — hướng dẫn.md", { dashboardName }));
   const writes = [
     { path: dashboardPath, text: fill(dash) },
     { path: guidePath, text: fill(read("huong-dan.md")) },

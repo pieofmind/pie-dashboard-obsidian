@@ -8,6 +8,7 @@
 /** Giá trị config → chữ hiển thị trong ô. Mảng/object → JSON (2 space); còn lại → String. */
 import { GROUP_LABEL, fieldGroup, slotRoleOf, type FieldMeta, type SlotRole } from "./widgets/prop-roles";
 import { str } from "./data/json-read";
+import { vt } from "./i18n";
 
 export function displayFieldValue(cur: unknown): string {
   if (cur === undefined || cur === null) return "";
@@ -70,7 +71,7 @@ export function propertyDropdownOptions(
   /** ADR-0003 — ngữ nghĩa field của Entity: gắn nhãn nhóm + xếp cột đúng nhóm `slot` lên đầu (không ẩn cột nào). */
   meta?: { slot?: SlotRole; fields: Record<string, FieldMeta> }
 ): PropertyDropdownOption[] {
-  const options: PropertyDropdownOption[] = [{ value: "", label: "(không chọn)", stale: false }];
+  const options: PropertyDropdownOption[] = [{ value: "", label: vt("(không chọn)"), stale: false }];
   const groupOf = (key: string): SlotRole | undefined => (meta?.fields[key] ? fieldGroup(meta.fields[key]) : undefined);
   const ordered = meta?.slot ? [...known.filter((k) => groupOf(k) === meta.slot), ...known.filter((k) => groupOf(k) !== meta.slot)] : known;
   for (const key of ordered) {
@@ -78,7 +79,7 @@ export function propertyDropdownOptions(
     options.push({ value: key, label: g ? `${key} · ${GROUP_LABEL[g]}` : key, stale: false });
   }
   if (current && !known.includes(current)) {
-    options.push({ value: current, label: `${current} (không còn trong nguồn)`, stale: true });
+    options.push({ value: current, label: vt("{current} (không còn trong nguồn)", { current }), stale: true });
   }
   return options;
 }

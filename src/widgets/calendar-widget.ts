@@ -8,6 +8,7 @@ import { sourceFields } from "./life-tracker-pack";
 import { openItem } from "../views/open-item";
 import * as C from "./calendar-models";
 import { loadBound } from "./bound-rows";
+import { vt } from "../i18n";
 
 const HOUR_PX = 44;
 const cursorById = new Map<string, string>(); // ngày đang xem của từng widget (giữ qua lần vẽ lại)
@@ -55,7 +56,7 @@ function paintTimeGrid(box: HTMLElement, days: string[], today: string, byDay: M
   const allDay = days.map((d) => (byDay.get(d) ?? []).filter((e) => e.start === undefined));
   if (allDay.some((l) => l.length)) {
     const strip = box.createDiv({ cls: "pdw-calw-tg-allday" });
-    strip.createSpan({ cls: "pdw-calw-tg-lbl", text: "Cả ngày" });
+    strip.createSpan({ cls: "pdw-calw-tg-lbl", text: vt("Cả ngày") });
     allDay.forEach((l) => { const col = strip.createDiv(); l.forEach((ev) => eventChip(col, ev, app)); });
   }
   const scroll = box.createDiv({ cls: "pdw-calw-tg-scroll" });
@@ -93,7 +94,7 @@ function paintList(box: HTMLElement, cursor: string, today: string, byDay: Map<s
   if (!any) {
     const empty = list.createDiv({ cls: "pdw-calw-empty" });
     setIcon(empty.createSpan(), "calendar-check");
-    empty.createSpan({ text: `Không có gì trong ${C.LIST_DAYS} ngày tới` });
+    empty.createSpan({ text: vt("Không có gì trong {LIST_DAYS} ngày tới", { LIST_DAYS: C.LIST_DAYS }) });
   }
 }
 
@@ -101,17 +102,17 @@ export const fullCalendarWidget: WidgetDef = {
   type: "calendar",
   // #48 — vẽ từng bản ghi của Entity đã Bind: nhóm Bản ghi của bộ đổi (như life-bills).
   switchGroup: "records",
-  title: "Lịch",
+  title: vt("Lịch"),
   icon: "calendar",
-  desc: "Lịch có 4 chế độ xem Tháng / Tuần / Ngày / Danh sách; sự kiện lấy từ nguồn (property ngày, giờ bắt đầu/kết thúc)",
+  desc: vt("Lịch có 4 chế độ xem Tháng / Tuần / Ngày / Danh sách; sự kiện lấy từ nguồn (property ngày, giờ bắt đầu/kết thúc)"),
   defaultSize: { w: 8, h: 6 },
   category: "personal",
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text", placeholder: "Lịch" },
-    { key: "calView", label: "Chế độ xem mặc định", type: "select", options: C.CAL_VIEWS.map(([k]) => k) },
+    { key: "title", label: vt("Tiêu đề"), type: "text", placeholder: vt("Lịch") },
+    { key: "calView", label: vt("Chế độ xem mặc định"), type: "select", options: C.CAL_VIEWS.map(([k]) => k) },
     ...sourceFields(),
-    { key: "startProp", label: "Property giờ bắt đầu (vd 09:30)", type: "property-suggest", placeholder: "start" },
-    { key: "endProp", label: "Property giờ kết thúc", type: "property-suggest", placeholder: "end" },
+    { key: "startProp", label: vt("Property giờ bắt đầu (vd 09:30)"), type: "property-suggest", placeholder: "start" },
+    { key: "endProp", label: vt("Property giờ kết thúc"), type: "property-suggest", placeholder: "end" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -119,13 +120,13 @@ export const fullCalendarWidget: WidgetDef = {
     let view: C.CalView = C.CAL_VIEWS.some(([k]) => k === c.calView) ? (c.calView as C.CalView) : "month";
     let cursor = cursorById.get(inst.id) ?? today;
     let events: C.CalEvent[] = legacyEvents(c, today);
-    const body = lifeCard(el, { title: str(c.title, "Lịch"), icon: "calendar", type: "Lịch", sub: "", cls: "pdw-calw" });
+    const body = lifeCard(el, { title: str(c.title, vt("Lịch")), icon: "calendar", type: vt("Lịch"), sub: "", cls: "pdw-calw" });
     const bar = body.createDiv({ cls: "pdw-calw-bar" });
     const nav = bar.createDiv({ cls: "pdw-calw-nav" });
-    const prev = nav.createEl("button", { cls: "pdw-calw-btn is-icon", attr: { "aria-label": "Trước" } });
+    const prev = nav.createEl("button", { cls: "pdw-calw-btn is-icon", attr: { "aria-label": vt("Trước") } });
     setIcon(prev, "chevron-left");
-    const todayBtn = nav.createEl("button", { cls: "pdw-calw-btn", text: "Hôm nay" });
-    const next = nav.createEl("button", { cls: "pdw-calw-btn is-icon", attr: { "aria-label": "Sau" } });
+    const todayBtn = nav.createEl("button", { cls: "pdw-calw-btn", text: vt("Hôm nay") });
+    const next = nav.createEl("button", { cls: "pdw-calw-btn is-icon", attr: { "aria-label": vt("Sau") } });
     setIcon(next, "chevron-right");
     const label = bar.createDiv({ cls: "pdw-calw-label" });
     const seg = bar.createDiv({ cls: "pdw-calw-seg" });

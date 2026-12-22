@@ -2,6 +2,7 @@
 // dc-heat-calendar / dc-heat-matrix / dc-heattable / dc-histogram / dc-scatter (phân bố),
 // dc-waterfall / dc-sankey / dc-ribbon / dc-slope / dc-dumbbell (dòng chảy). Hình vẽ giữ hàm vẽ cũ;
 // số đi qua aggregate() chung rồi vào đúng hàm thuần cũ (…From/…Of) để số hiển thị y hệt.
+import { OTHER_LABEL } from "../data/label-colors";
 import type { WidgetField } from "../registry";
 import type { AggRow } from "../data/query";
 import type { DataCapability } from "../data/data-panel";
@@ -23,17 +24,18 @@ import { paintDumbbell, paintSlope } from "./dc-3-pack";
 import { paintHeatCal, paintMatrix, paintRibbon, paintWaterfall } from "./dc-4-pack";
 import { paintHeatTable } from "./dc-5-pack";
 import { paintSankey } from "./dc-6-pack";
+import { vt, monthShort } from "../i18n";
 
 type Config = Record<string, unknown>;
-const TITLE: WidgetField = { key: "title", label: "Tiêu đề (trống = tiêu đề mặc định)", type: "text" };
-const QUIET: WidgetField = { key: "quiet", label: "Gọn: ẩn nhãn loại và dòng mô tả", type: "toggle" };
+const TITLE: WidgetField = { key: "title", label: vt("Tiêu đề (trống = tiêu đề mặc định)"), type: "text" };
+const QUIET: WidgetField = { key: "quiet", label: vt("Gọn: ẩn nhãn loại và dòng mô tả"), type: "toggle" };
 const SAMPLE_ROW: AggRow[] = [{ dimension: "__all__", values: [1] }];
 const titleOf = (c: Config, fb: string) => str(c.title, fb);
 const empty = <T>(ctx: ChartModelCtx): ModelResult<T> => ({ kind: "empty", reason: ctx.itemCount ? "allNull" : "noRows" });
 const okOr = <T>(model: T, has: boolean, ctx: ChartModelCtx): ModelResult<T> => (has ? { kind: "ok", model } : empty(ctx));
 const labelOf = (r: AggRow) => r.label ?? r.dimension;
 export const isNum = (v: number | null | undefined): v is number => v !== null && v !== undefined;
-const ONE: DataCapability = { dimensions: 1, measures: [1, 1], dimensionKind: "any", measureNames: ["Giá trị"] };
+const ONE: DataCapability = { dimensions: 1, measures: [1, 1], dimensionKind: "any", measureNames: [vt("Giá trị")] };
 const NESTED: DataCapability = { ...ONE, supportsBreakdown: true };
 /** Ngày YYYY-MM-DD ở đầu khoá Phương diện (ngày thô hoặc đã gộp theo ngày); không phải ngày = null. */
 const ymdOf = (key: string) => (/^\d{4}-\d{2}-\d{2}/.exec(key)?.[0] ?? null);
@@ -63,9 +65,9 @@ export function chart<M>(d: Omit<ChartDef<M>, "group" | "sample" | "fields"> & {
 
 export const heatCalendarChart = chart<M4.HeatCalModel>({
   type: "dc-heat-calendar",
-  title: "Chuỗi hoạt động 18 tuần",
+  title: vt("Chuỗi hoạt động 18 tuần"),
   icon: "calendar",
-  desc: "Mật độ theo ngày 18 tuần gần nhất: Phương diện = Field ngày (theo ngày), Chỉ số = giá trị (Đếm = số bản ghi)",
+  desc: vt("Mật độ theo ngày 18 tuần gần nhất: Phương diện = Field ngày (theo ngày), Chỉ số = giá trị (Đếm = số bản ghi)"),
   defaultSize: { w: 8, h: 3 },
   data: { ...ONE, dimensionKind: "date" },
   defaultSpec: () => ({ dimension: { prop: "date", granularity: "day" }, measures: [{ agg: "count" }] }),
@@ -79,15 +81,15 @@ export const heatCalendarChart = chart<M4.HeatCalModel>({
     return sums.size ? { kind: "ok", model: M4.heatCalFromSums(sums, todayLocalYmd()) } : empty(ctx);
   },
   paint(el, m, io) {
-    paintHeatCal(lifeCard(el, { title: titleOf(io.config, "Chuỗi hoạt động 18 tuần"), icon: "calendar", type: "Bản đồ nhiệt", sub: "Mật độ theo ngày kiểu lịch đóng góp", cls: "pdw-dc-heatcal" }), m);
+    paintHeatCal(lifeCard(el, { title: titleOf(io.config, vt("Chuỗi hoạt động 18 tuần")), icon: "calendar", type: vt("Bản đồ nhiệt"), sub: vt("Mật độ theo ngày kiểu lịch đóng góp"), cls: "pdw-dc-heatcal" }), m);
   },
 });
 
 export const heatMatrixChart = chart<{ cells: number[][] }>({
   type: "dc-heat-matrix",
-  title: "Mức bận theo giờ × ngày",
+  title: vt("Mức bận theo giờ × ngày"),
   icon: "layout-grid",
-  desc: "Thứ × khung 4 giờ: Phương diện = Field ngày (thô, có giờ), Breakdown = Field giờ (thiếu thì lấy giờ trong ngày), Chỉ số = giá trị",
+  desc: vt("Thứ × khung 4 giờ: Phương diện = Field ngày (thô, có giờ), Breakdown = Field giờ (thiếu thì lấy giờ trong ngày), Chỉ số = giá trị"),
   defaultSize: { w: 4, h: 4 },
   data: NESTED,
   defaultSpec: () => ({ dimension: { prop: "date" }, breakdown: { prop: "time" }, measures: [{ agg: "count" }] }),
@@ -97,7 +99,7 @@ export const heatMatrixChart = chart<{ cells: number[][] }>({
     return cells ? { kind: "ok", model: { cells } } : empty(ctx);
   },
   paint(el, m, io) {
-    paintMatrix(lifeCard(el, { title: titleOf(io.config, "Mức bận theo giờ × ngày"), icon: "layout-grid", type: "Ma trận nhiệt", sub: "Ma trận nhiệt hai chiều rời rạc", cls: "pdw-dc-matrix" }), m.cells);
+    paintMatrix(lifeCard(el, { title: titleOf(io.config, vt("Mức bận theo giờ × ngày")), icon: "layout-grid", type: vt("Ma trận nhiệt"), sub: vt("Ma trận nhiệt hai chiều rời rạc"), cls: "pdw-dc-matrix" }), m.cells);
   },
 });
 
@@ -105,9 +107,9 @@ const natural = (a: string, b: string) => a.localeCompare(b, "vi", { numeric: tr
 
 export const heatTableChart = chart<{ table: M5.HeatTableModel; scale: number[] }>({
   type: "dc-heattable",
-  title: "Bảng nhiệt điều kiện",
+  title: vt("Bảng nhiệt điều kiện"),
   icon: "layout-grid",
-  desc: "Tô màu ô theo giá trị: hàng = từng Chỉ số (thường là Trung bình), cột = Phương diện (vd thứ, tuần)",
+  desc: vt("Tô màu ô theo giá trị: hàng = từng Chỉ số (thường là Trung bình), cột = Phương diện (vd thứ, tuần)"),
   defaultSize: { w: 4, h: 4 },
   data: { dimensions: 1, measures: [1, 8], dimensionKind: "any" },
   defaultSpec: () => ({ dimension: { prop: "weekday" }, measures: [{ agg: "count" }] }),
@@ -121,13 +123,13 @@ export const heatTableChart = chart<{ table: M5.HeatTableModel; scale: number[] 
       rows: ctx.spec.measures.map((m, i) => {
         const values = cols.map((c) => byCol.get(c)?.values[i] ?? null);
         const texts = ctx.formatExplicit ? values.map((v) => ctx.format(v)) : undefined;
-        return { label: m.label || m.prop || "Đếm", values, ...(texts ? { texts } : {}) };
+        return { label: m.label || m.prop || vt("Đếm"), values, ...(texts ? { texts } : {}) };
       }),
     };
     return { kind: "ok", model: { table, scale: M5.heatScale(table, false) } };
   },
   paint(el, m, io) {
-    paintHeatTable(lifeCard(el, { title: titleOf(io.config, "Bảng nhiệt điều kiện"), icon: "layout-grid", type: "Bảng nhiệt", sub: "Tô màu ô theo giá trị", cls: "pdw-dc-heattable" }), m.table, m.scale);
+    paintHeatTable(lifeCard(el, { title: titleOf(io.config, vt("Bảng nhiệt điều kiện")), icon: "layout-grid", type: vt("Bảng nhiệt"), sub: vt("Tô màu ô theo giá trị"), cls: "pdw-dc-heattable" }), m.table, m.scale);
   },
 });
 
@@ -136,9 +138,9 @@ const perNote = (...props: string[]) => () => ({ dimension: { prop: "title" }, m
 
 export const histogramChart = chart<M2.HistModel>({
   type: "dc-histogram",
-  title: "Phân phối giá trị",
+  title: vt("Phân phối giá trị"),
   icon: "hash",
-  desc: "6 khoảng đều từ nhỏ nhất → lớn nhất của Chỉ số theo từng nhóm Phương diện (mặc định mỗi note) + khoảng chứa trung vị",
+  desc: vt("6 khoảng đều từ nhỏ nhất → lớn nhất của Chỉ số theo từng nhóm Phương diện (mặc định mỗi note) + khoảng chứa trung vị"),
   defaultSize: { w: 4, h: 4 },
   data: ONE,
   defaultSpec: perNote("value"),
@@ -154,17 +156,17 @@ export const histogramChart = chart<M2.HistModel>({
     return m ? { kind: "ok", model: m } : empty(ctx);
   },
   paint(el, m, io) {
-    paintHist(lifeCard(el, { title: titleOf(io.config, "Phân phối giá trị"), icon: "hash", type: "Phân phối", sub: "Cột phân bố + trung vị", cls: "pdw-dc-hist" }), m, io.zoom);
+    paintHist(lifeCard(el, { title: titleOf(io.config, vt("Phân phối giá trị")), icon: "hash", type: vt("Phân phối"), sub: vt("Cột phân bố + trung vị"), cls: "pdw-dc-hist" }), m, io.zoom);
   },
 });
 
 export const scatterChart = chart<M2.ScatterModel>({
   type: "dc-scatter",
-  title: "Phân tán tương quan",
+  title: vt("Phân tán tương quan"),
   icon: "scatter-chart",
-  desc: "Mỗi nhóm Phương diện (mặc định mỗi note) một bong bóng: Chỉ số Trục X, Trục Y, (tuỳ chọn) Kích thước",
+  desc: vt("Mỗi nhóm Phương diện (mặc định mỗi note) một bong bóng: Chỉ số Trục X, Trục Y, (tuỳ chọn) Kích thước"),
   defaultSize: { w: 4, h: 4 },
-  data: { dimensions: 1, measures: [2, 3], dimensionKind: "any", measureNames: ["Trục X", "Trục Y", "Kích thước"] },
+  data: { dimensions: 1, measures: [2, 3], dimensionKind: "any", measureNames: [vt("Trục X"), vt("Trục Y"), vt("Kích thước")] },
   defaultSpec: perNote("cost", "revenue"),
   zoomable: () => true, // #56 — trục số liên tục
   fields: [zoomField(undefined)],
@@ -181,7 +183,7 @@ export const scatterChart = chart<M2.ScatterModel>({
     return okOr(M2.scatterOf(raw, `${ctx.spec.measures[0]?.prop ?? "x"} →`), raw.length > 0, ctx);
   },
   paint(el, m, io) {
-    paintScatter(lifeCard(el, { title: titleOf(io.config, "Phân tán tương quan"), icon: "scatter-chart", type: "Phân tán", sub: "Hai trục + kích thước bong bóng", cls: "pdw-dc-scatter" }), m, io.zoom);
+    paintScatter(lifeCard(el, { title: titleOf(io.config, vt("Phân tán tương quan")), icon: "scatter-chart", type: vt("Phân tán"), sub: vt("Hai trục + kích thước bong bóng"), cls: "pdw-dc-scatter" }), m, io.zoom);
   },
 });
 
@@ -189,27 +191,27 @@ export const scatterChart = chart<M2.ScatterModel>({
 
 export const waterfallChart = chart<M4.WaterfallModel & { pos: string; neg: string }>({
   type: "dc-waterfall",
-  title: "Dòng tiền trong tháng",
+  title: vt("Dòng tiền trong tháng"),
   icon: "trending-up",
-  desc: "Cộng dồn thu/chi theo Phương diện (danh mục) về số dư cuối; Breakdown = loại thu/chi (không có loại: dương thu, âm chi)",
+  desc: vt("Cộng dồn thu/chi theo Phương diện (danh mục) về số dư cuối; Breakdown = loại thu/chi (không có loại: dương thu, âm chi)"),
   defaultSize: { w: 8, h: 4 },
   data: NESTED,
   fields: [
-    { key: "incomeValues", label: "Giá trị loại nghĩa là thu (phân cách phẩy)", type: "text", placeholder: "thu, income", group: "style" },
-    { key: "opening", label: "Số dư đầu kỳ", type: "number", placeholder: "0", group: "style" },
+    { key: "incomeValues", label: vt("Giá trị loại nghĩa là thu (phân cách phẩy)"), type: "text", placeholder: vt("thu, income"), group: "style" },
+    { key: "opening", label: vt("Số dư đầu kỳ"), type: "number", placeholder: "0", group: "style" },
   ],
   defaultSpec: () => ({ dimension: { prop: "category" }, breakdown: { prop: "type" }, measures: [{ agg: "sum", prop: "amount" }] }),
   model(rows, ctx) {
     const colors = { pos: ctx.color.series(0, 2), neg: ctx.color.series(1, 2) };
     if (!ctx.items) return { kind: "ok", model: { ...M4.SAMPLE_WATERFALL, ...colors } };
     const iv = list(ctx.config.incomeValues);
-    const income = new Set((iv.length ? iv : ["thu", "income"]).map((v) => v.trim().toLowerCase()));
+    const income = new Set((iv.length ? iv : ["thu", "income"]).map((v) => v.trim().toLowerCase())); // i18n-ignore: giá trị khớp dữ liệu
     const sums = new Map<string, number>();
     for (const r of ordered(rows, ctx)) {
       const a = r.values[0];
       if (!isNum(a)) continue;
       // shortcut: Breakdown "Khác" = bản ghi không ghi loại (giữ dấu); một loại thật tên "Khác" cũng bị coi như vậy.
-      const t = ctx.spec.breakdown && r.breakdown && r.breakdown !== "Khác" ? r.breakdown.trim().toLowerCase() : "";
+      const t = ctx.spec.breakdown && r.breakdown && r.breakdown !== OTHER_LABEL ? r.breakdown.trim().toLowerCase() : "";
       const signed = t ? (income.has(t) ? Math.abs(a) : -Math.abs(a)) : a;
       sums.set(labelOf(r), (sums.get(labelOf(r)) ?? 0) + signed);
     }
@@ -217,15 +219,15 @@ export const waterfallChart = chart<M4.WaterfallModel & { pos: string; neg: stri
     return okOr({ ...m, ...colors }, m.steps.length >= 3, ctx);
   },
   paint(el, m, io) {
-    paintWaterfall(lifeCard(el, { title: titleOf(io.config, "Dòng tiền trong tháng"), icon: "trending-up", type: "Thác nước", sub: "Cộng dồn tăng/giảm về kết quả cuối", cls: "pdw-dc-waterfall" }), m, m.pos, m.neg);
+    paintWaterfall(lifeCard(el, { title: titleOf(io.config, vt("Dòng tiền trong tháng")), icon: "trending-up", type: vt("Thác nước"), sub: vt("Cộng dồn tăng/giảm về kết quả cuối"), cls: "pdw-dc-waterfall" }), m, m.pos, m.neg);
   },
 });
 
 export const sankeyChart = chart<M6.SankeyModel & { srcFill: string[]; dstFill: string[] }>({
   type: "dc-sankey",
-  title: "Dòng chảy (Sankey)",
+  title: vt("Dòng chảy (Sankey)"),
   icon: "shuffle",
-  desc: "Phương diện = nguồn, Breakdown = kết quả, Chỉ số = lưu lượng (độ dày); tối đa 5 nguồn / 4 kết quả",
+  desc: vt("Phương diện = nguồn, Breakdown = kết quả, Chỉ số = lưu lượng (độ dày); tối đa 5 nguồn / 4 kết quả"),
   defaultSize: { w: 4, h: 4 },
   data: NESTED,
   defaultSpec: () => ({ dimension: { prop: "channel" }, breakdown: { prop: "outcome" }, measures: [{ agg: "count" }] }),
@@ -238,7 +240,7 @@ export const sankeyChart = chart<M6.SankeyModel & { srcFill: string[]; dstFill: 
     return okOr(fills(M6.sankeyFromPairs(pairs)), pairs.length > 0, ctx);
   },
   paint(el, m, io) {
-    paintSankey(lifeCard(el, { title: titleOf(io.config, "Dòng chảy khách hàng"), icon: "shuffle", type: "Dòng chảy", sub: "Dòng chuyển từ nguồn → kết quả, độ dày = lưu lượng", cls: "pdw-dc-sankey" }), m);
+    paintSankey(lifeCard(el, { title: titleOf(io.config, vt("Dòng chảy khách hàng")), icon: "shuffle", type: vt("Dòng chảy"), sub: vt("Dòng chuyển từ nguồn → kết quả, độ dày = lưu lượng"), cls: "pdw-dc-sankey" }), m);
   },
 });
 
@@ -246,9 +248,9 @@ type Ribbon = { periods: string[]; cats: { name: string; ranks: number[]; fill: 
 
 export const ribbonChart = chart<Ribbon>({
   type: "dc-ribbon",
-  title: "Thay đổi thứ hạng",
+  title: vt("Thay đổi thứ hạng"),
   icon: "waves",
-  desc: "Thứ hạng 4 nhóm Breakdown lớn nhất qua 5 tháng gần nhất: Phương diện = Field ngày (theo tháng), Chỉ số = giá trị",
+  desc: vt("Thứ hạng 4 nhóm Breakdown lớn nhất qua 5 tháng gần nhất: Phương diện = Field ngày (theo tháng), Chỉ số = giá trị"),
   defaultSize: { w: 4, h: 3 },
   data: { ...NESTED, dimensionKind: "date" },
   defaultSpec: () => ({ dimension: { prop: "date", granularity: "month" }, breakdown: { prop: "product" }, measures: [{ agg: "count" }] }),
@@ -262,10 +264,10 @@ export const ribbonChart = chart<Ribbon>({
     const names = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
     if (names.length < 2) return empty(ctx);
     const series = names.map((name) => ({ name, values: months.map((m) => inWin.filter((r) => r.breakdown === name && r.dimension.slice(0, 7) === m).reduce((a, r) => a + (r.values[0] as number), 0)) }));
-    return { kind: "ok", model: paint(M4.ribbonModel({ periods: months.map((m) => `T${Number(m.slice(5))}`), series })) };
+    return { kind: "ok", model: paint(M4.ribbonModel({ periods: months.map((m) => monthShort(Number(m.slice(5)))), series })) };
   },
   paint(el, m, io) {
-    paintRibbon(lifeCard(el, { title: titleOf(io.config, "Thay đổi thứ hạng"), icon: "waves", type: "Dải thứ hạng", sub: "Thứ hạng danh mục theo thời gian", cls: "pdw-dc-ribbon" }), m);
+    paintRibbon(lifeCard(el, { title: titleOf(io.config, vt("Thay đổi thứ hạng")), icon: "waves", type: vt("Dải thứ hạng"), sub: vt("Thứ hạng danh mục theo thời gian"), cls: "pdw-dc-ribbon" }), m);
   },
 });
 
@@ -275,14 +277,14 @@ const twoOf = (names: [string, string]): DataCapability => ({ dimensions: 1, mea
 
 export const slopeChart = chart<{ rows: (M3.SlopeRow & { fill: string })[] }>({
   type: "dc-slope",
-  title: "Thứ hạng thói quen",
+  title: vt("Thứ hạng thói quen"),
   icon: "git-commit",
-  desc: "Thứ hạng đổi chỗ giữa hai mốc: Phương diện = hạng mục, Chỉ số Kỳ trước + Kỳ này (tự xếp hạng, cao nhất = #1)",
+  desc: vt("Thứ hạng đổi chỗ giữa hai mốc: Phương diện = hạng mục, Chỉ số Kỳ trước + Kỳ này (tự xếp hạng, cao nhất = #1)"),
   defaultSize: { w: 4, h: 4 },
-  data: twoOf(["Kỳ trước", "Kỳ này"]),
+  data: twoOf([vt("Kỳ trước"), vt("Kỳ này")]),
   fields: [
-    { key: "beforeLabel", label: "Nhãn cột trái", type: "text", placeholder: "TUẦN TRƯỚC", group: "style" },
-    { key: "afterLabel", label: "Nhãn cột phải", type: "text", placeholder: "TUẦN NÀY", group: "style" },
+    { key: "beforeLabel", label: vt("Nhãn cột trái"), type: "text", placeholder: vt("TUẦN TRƯỚC"), group: "style" },
+    { key: "afterLabel", label: vt("Nhãn cột phải"), type: "text", placeholder: vt("TUẦN NÀY"), group: "style" },
   ],
   defaultSpec: perNote("before", "after"),
   model(rows, ctx) {
@@ -294,22 +296,22 @@ export const slopeChart = chart<{ rows: (M3.SlopeRow & { fill: string })[] }>({
     return okOr(paint(got.map((r, i) => ({ label: labelOf(r), r0: ra[i], r1: rb[i] }))), got.length >= 2, ctx);
   },
   paint(el, m, io) {
-    const body = lifeCard(el, { title: titleOf(io.config, "Thứ hạng thói quen"), icon: "git-commit", type: "Độ dốc thứ hạng", sub: "Thứ hạng đổi chỗ giữa hai mốc", cls: "pdw-lp-dc-slope" });
-    paintSlope(body, m.rows, str(io.config.beforeLabel, "TUẦN TRƯỚC"), str(io.config.afterLabel, "TUẦN NÀY"));
+    const body = lifeCard(el, { title: titleOf(io.config, vt("Thứ hạng thói quen")), icon: "git-commit", type: vt("Độ dốc thứ hạng"), sub: vt("Thứ hạng đổi chỗ giữa hai mốc"), cls: "pdw-lp-dc-slope" });
+    paintSlope(body, m.rows, str(io.config.beforeLabel, vt("TUẦN TRƯỚC")), str(io.config.afterLabel, vt("TUẦN NÀY")));
   },
 });
 
 export const dumbbellChart = chart<{ rows: M3.DumbbellRow[] }>({
   type: "dc-dumbbell",
-  title: "Điểm gắn kết theo phòng ban",
+  title: vt("Điểm gắn kết theo phòng ban"),
   icon: "crosshair",
-  desc: "Khoảng cách giữa hai giá trị mỗi hạng mục: Phương diện = hạng mục, Chỉ số Đầu kỳ + Hiện tại",
+  desc: vt("Khoảng cách giữa hai giá trị mỗi hạng mục: Phương diện = hạng mục, Chỉ số Đầu kỳ + Hiện tại"),
   defaultSize: { w: 4, h: 4 },
-  data: twoOf(["Đầu kỳ", "Hiện tại"]),
+  data: twoOf([vt("Đầu kỳ"), vt("Hiện tại")]),
   fields: [
-    { key: "max", label: "Thang tối đa", type: "number", placeholder: "100", group: "style" },
-    { key: "startLabel", label: "Nhãn đầu kỳ", type: "text", placeholder: "Đầu năm", group: "style" },
-    { key: "endLabel", label: "Nhãn hiện tại", type: "text", placeholder: "Hiện tại", group: "style" },
+    { key: "max", label: vt("Thang tối đa"), type: "number", placeholder: "100", group: "style" },
+    { key: "startLabel", label: vt("Nhãn đầu kỳ"), type: "text", placeholder: vt("Đầu năm"), group: "style" },
+    { key: "endLabel", label: vt("Nhãn hiện tại"), type: "text", placeholder: vt("Hiện tại"), group: "style" },
   ],
   defaultSpec: perNote("start", "current"),
   model(rows, ctx) {
@@ -319,8 +321,8 @@ export const dumbbellChart = chart<{ rows: M3.DumbbellRow[] }>({
   },
   paint(el, m, io) {
     const c = io.config;
-    const body = lifeCard(el, { title: titleOf(c, "Điểm gắn kết theo phòng ban"), icon: "crosshair", type: "Khoảng hai mốc", sub: "Khoảng cách giữa hai giá trị mỗi hạng mục", cls: "pdw-lp-dc-dumbbell" });
-    paintDumbbell(body, m.rows, num(c.max, 100), str(c.startLabel, "Đầu năm"), str(c.endLabel, "Hiện tại"));
+    const body = lifeCard(el, { title: titleOf(c, vt("Điểm gắn kết theo phòng ban")), icon: "crosshair", type: vt("Khoảng hai mốc"), sub: vt("Khoảng cách giữa hai giá trị mỗi hạng mục"), cls: "pdw-lp-dc-dumbbell" });
+    paintDumbbell(body, m.rows, num(c.max, 100), str(c.startLabel, vt("Đầu năm")), str(c.endLabel, vt("Hiện tại")));
   },
 });
 

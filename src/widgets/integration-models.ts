@@ -2,6 +2,7 @@
 // Vault Pet, Periodic Notes, Templater). Không import "obsidian" — test trong Node.
 
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /** Ngôn ngữ khối mã → plugin cần bật để Obsidian vẽ được khối đó. */
 export const BLOCK_PLUGINS: Record<string, { id: string; name: string }> = {
@@ -21,7 +22,7 @@ export const COMMAND_PLUGINS: Record<string, string> = {
   "vault-pet": "Vault Pet",
   "periodic-notes": "Periodic Notes",
   "templater-obsidian": "Templater",
-  "daily-notes": "Daily notes (lõi Obsidian)",
+  "daily-notes": vt("Daily notes (lõi Obsidian)"),
 };
 
 /** Lệnh của một plugin = id bắt đầu bằng `<pluginId>:`, hoặc đúng bằng id (lệnh lõi `daily-notes`). */

@@ -6,6 +6,7 @@ import type { CollectionItem } from "../data/source-types";
 import { itemDay, lastMonths, readNum } from "../data/day-series";
 import type { Agg } from "./dc-kit";
 import { str as toText } from "../data/json-read";
+import { vt, monthShort } from "../i18n";
 
 // Bản thuần của readLabel/groupValues (dc-kit kéo theo "obsidian" nên test Node không import được giá trị).
 export function readLabel(item: CollectionItem, labelProp: string): string {
@@ -39,7 +40,7 @@ export function groupValues(items: CollectionItem[], labelProp: string | null, v
   }));
 }
 
-const monthLabel = (ym: string) => `T${Number(ym.slice(5))}`;
+const monthLabel = (ym: string) => monthShort(Number(ym.slice(5)));
 const prevYear = (ym: string) => `${Number(ym.slice(0, 4)) - 1}${ym.slice(4)}`;
 
 /** Tổng `valueProp` theo tháng "YYYY-MM". */
@@ -57,7 +58,7 @@ function sumByMonth(items: CollectionItem[], dateProp: string, valueProp: string
 
 /* ---------- 9. Progress list ---------- */
 export interface ProgRow { label: string; percent: number }
-export const SAMPLE_PROG: ProgRow[] = [["Marketing", 72], ["Kỹ thuật", 54], ["Vận hành", 88], ["Nhân sự", 41], ["R&D", 63]].map(([label, percent]) => ({ label: String(label), percent: Number(percent) }));
+export const SAMPLE_PROG: ProgRow[] = [["Marketing", 72], [vt("Kỹ thuật"), 54], [vt("Vận hành"), 88], [vt("Nhân sự"), 41], ["R&D", 63]].map(([label, percent]) => ({ label: String(label), percent: Number(percent) }));
 /** % = valueProp; có targetProp thì % = value / target × 100. Gộp theo nhãn. */
 export function progressRows(items: CollectionItem[], o: { labelProp: string; valueProp: string; targetProp: string }): ProgRow[] {
   if (!o.targetProp) return groupValues(items, o.labelProp, o.valueProp, "sum").map((g) => ({ label: g.label, percent: Math.round(g.value) }));
@@ -133,7 +134,7 @@ export function rng(seed: number): () => number {
 }
 export const SAMPLE_SCATTER: ScatterModel = (() => {
   const r = rng(7);
-  return { pts: Array.from({ length: 15 }, () => [0.08 + r() * 0.86, 0.08 + r() * 0.84, 0.32 + r() * 0.68] as [number, number, number]), xLabel: "chi phí →" };
+  return { pts: Array.from({ length: 15 }, () => [0.08 + r() * 0.86, 0.08 + r() * 0.84, 0.32 + r() * 0.68] as [number, number, number]), xLabel: vt("chi phí →") };
 })();
 const norm = (v: number, lo: number, hi: number) => (hi > lo ? (v - lo) / (hi - lo) : 0.5);
 /** Mỗi note = 1 bong bóng (x, y, kích thước tuỳ chọn), quy về khung 0..1 như prototype. */

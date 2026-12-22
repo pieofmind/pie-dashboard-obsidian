@@ -1,6 +1,7 @@
 // Thanh tìm kiếm: phân loại câu gõ + tính nhẩm + tỷ giá + URL Wikipedia. Hàm thuần, test trong Node.
 import { formatEn } from "../data/format-number";
 import { evalCalc } from "./calc-eval";
+import { vt } from "../i18n";
 
 export type SearchQuery =
   | { kind: "empty" }
@@ -13,6 +14,7 @@ export type SearchQuery =
   | { kind: "prop"; key: string; value: string }
   | { kind: "text"; text: string };
 
+// i18n-ignore: hậu tố số người dùng gõ, không phải chữ hiển thị
 const SUFFIX: Record<string, number> = { k: 1e3, tr: 1e6, ty: 1e9, "tỷ": 1e9 };
 
 /** "350k" → 350000, "1,5tr" → 1500000. Parser nhận cả dấu phẩy thập phân khi người dùng gõ. */
@@ -130,7 +132,7 @@ export function newNoteName(pattern: string, query: string, fmt: (p: string) => 
         .replace(/{{\s*date\s*(?::([^}]+))?}}/gi, (_m, f?: string) => fmt(f?.trim() || "YYYY-MM-DD"))
         .replace(/{{\s*time\s*(?::([^}]+))?}}/gi, (_m, f?: string) => fmt(f?.trim() || "HH-mm"))
     : q;
-  return raw.replace(BAD_NAME, " ").replace(/\s+/g, " ").trim() || "Không tên";
+  return raw.replace(BAD_NAME, " ").replace(/\s+/g, " ").trim() || vt("Không tên");
 }
 
 /** Vị trí [đầu, cuối) của câu gõ trong `text`, so không dấu; chịu được chữ NFD (dấu tách rời). */
@@ -151,7 +153,7 @@ export function matchRange(text: string, query: string): [number, number] | null
   return [at[s], end];
 }
 
-const DAYS = ["Chủ nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"];
+const DAYS = [vt("Chủ nhật"), vt("thứ Hai"), vt("thứ Ba"), vt("thứ Tư"), vt("thứ Năm"), vt("thứ Sáu"), vt("thứ Bảy")];
 /** Nhãn thời điểm cho lịch sử tìm: giờ nếu hôm nay, "hôm qua", thứ trong tuần, rồi ngày/tháng. */
 export function histLabel(at: number, now: number): string {
   const a = new Date(at), n = new Date(now);
@@ -159,7 +161,7 @@ export function histLabel(at: number, now: number): string {
   const diff = Math.round((day(n) - day(a)) / 86400000);
   const p2 = (x: number) => String(x).padStart(2, "0");
   if (diff <= 0) return `${p2(a.getHours())}:${p2(a.getMinutes())}`;
-  if (diff === 1) return "hôm qua";
+  if (diff === 1) return vt("hôm qua");
   if (diff < 7) return DAYS[a.getDay()];
   return `${p2(a.getDate())}/${p2(a.getMonth() + 1)}`;
 }

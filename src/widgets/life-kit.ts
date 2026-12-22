@@ -1,4 +1,5 @@
 import { setIcon } from "obsidian";
+import { weekdayShort } from "../i18n";
 
 /* ============================================================
    Life kit — bộ dựng DOM dùng chung cho 18 widget Personal Life
@@ -121,7 +122,7 @@ export function pad2(n: number): string {
 export function weekdayLabel(ymd: string): string {
   const [y, m, d] = ymd.split("-").map(Number);
   const wd = new Date(y, m - 1, d).getDay();
-  return ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][wd];
+  return weekdayShort((wd + 6) % 7);
 }
 
 /** Tiêu đề card: người dùng (hoặc Gói) đặt `title` thì dùng, không thì giữ chữ mặc định của prototype. */

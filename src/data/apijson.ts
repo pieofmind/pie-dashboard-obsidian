@@ -5,6 +5,7 @@ import { assertNetAllowed } from "./net-gate";
 import { pickTitle } from "./remote-http";
 import { markTruncation } from "./row-truncation";
 import { formatEn } from "./format-number";
+import { vt } from "../i18n";
 
 /**
  * #79 — nguồn "API JSON" (Q6 của #69): một URL trả JSON (webhook bán hàng, API báo cáo). Người dùng khai Đường dẫn và
@@ -95,7 +96,7 @@ export function formatDateParam(ymd: string, format: ApiJsonDateFormat, edge: "f
 /** URL gốc + Đường dẫn (+ tham số ngày khi nguồn bật và Dashboard có khoảng ngày). URL không phải http(s) → ném. */
 export function apiJsonUrl(config: ApiJsonConfig, s: Pick<ApiJsonSource, "path" | "dateParams" | "range">): string {
   const base = String(config.baseUrl ?? "").trim().replace(/\/+$/, "");
-  if (!isHttpUrl(base)) throw new ApiJsonError("URL không hợp lệ", "URL phải bắt đầu bằng http:// hoặc https://");
+  if (!isHttpUrl(base)) throw new ApiJsonError(vt("URL không hợp lệ"), vt("URL phải bắt đầu bằng http:// hoặc https://"));
   const path = String(s.path ?? "").trim().replace(/^\/+/, "");
   let url = path ? `${base}/${path}` : base;
   if (s.dateParams && s.range) {
@@ -134,27 +135,27 @@ export async function fetchApiJson(
   try {
     res = await requestUrl({ url, method: "GET", headers, throw: false });
   } catch {
-    throw new ApiJsonError("Không kết nối được", `${hostOf(url)} không phản hồi. Kiểm mạng hoặc URL gốc.`);
+    throw new ApiJsonError(vt("Không kết nối được"), vt("{v0} không phản hồi. Kiểm mạng hoặc URL gốc.", { v0: hostOf(url) }));
   }
   const ms = Date.now() - started;
   const bytes = res.arrayBuffer?.byteLength ?? res.text.length;
   if (bytes > MAX_RESPONSE_BYTES) {
     const mb = (n: number) => formatEn(n / 1024 / 1024, 0, 1);
     throw new ApiJsonError(
-      "Phản hồi quá lớn",
-      `${mb(bytes)} MB, quá giới hạn ${mb(MAX_RESPONSE_BYTES)} MB cho một lần gọi. Bật Tham số ngày để lấy từng khoảng, hoặc tạo bảng tổng hợp ở nguồn.`
+      vt("Phản hồi quá lớn"),
+      vt("{v0} MB, quá giới hạn {v1} MB cho một lần gọi. Bật Tham số ngày để lấy từng khoảng, hoặc tạo bảng tổng hợp ở nguồn.", { v0: mb(bytes), v1: mb(MAX_RESPONSE_BYTES) })
     );
   }
   let json: unknown;
   try {
     json = JSON.parse(res.text);
   } catch {
-    const kind = /^\s*</.test(res.text) ? "trang HTML" : "nội dung không phải JSON";
-    throw new ApiJsonError("Phản hồi không phải JSON", `Máy chủ trả về ${kind} (mã ${res.status}). Kiểm lại Đường dẫn.`);
+    const kind = /^\s*</.test(res.text) ? "trang HTML" : vt("nội dung không phải JSON");
+    throw new ApiJsonError(vt("Phản hồi không phải JSON"), vt("Máy chủ trả về {kind} (mã {status}). Kiểm lại Đường dẫn.", { kind, status: res.status }));
   }
   if (res.status < 200 || res.status >= 300) {
     const auth = res.status === 401 || res.status === 403;
-    throw new ApiJsonError(`Máy chủ trả mã ${res.status}`, auth ? "Kiểm lại Tên header và Token của kết nối." : "Kiểm lại Đường dẫn.");
+    throw new ApiJsonError(vt("Máy chủ trả mã {status}", { status: res.status }), auth ? vt("Kiểm lại Tên header và Token của kết nối.") : vt("Kiểm lại Đường dẫn."));
   }
   return { json, bytes, ms, status: res.status };
 }
@@ -163,10 +164,11 @@ export async function fetchApiJson(
 export type RowsHost = "phản hồi" | "file";
 
 /** Lỗi Mảng dòng: liệt kê các mảng có thật trong phản hồi (hoặc file). */
-export function rowsPathError(rowsPath: string, arrays: RowArray[], host: RowsHost = "phản hồi"): ApiJsonError {
-  const has = arrays.map((a) => `${a.path || `(cả ${host})`} (${formatEn(a.rows)})`).join(", ");
+export function rowsPathError(rowsPath: string, arrays: RowArray[], hostKey: RowsHost = "phản hồi"): ApiJsonError { // i18n-ignore: khoá RowsHost
+  const host = hostKey === "file" ? vt("file") : vt("phản hồi");
+  const has = arrays.map((a) => `${a.path || vt("(cả {host})", { host })} (${formatEn(a.rows)})`).join(", ");
   const Host = host[0].toUpperCase() + host.slice(1);
-  return new ApiJsonError("Sai Mảng dòng", `${Host} không có ${rowsPath || "mảng dòng ở gốc"}. ${has ? `Có: ${has}.` : `Không thấy mảng đối tượng nào trong ${host}.`}`);
+  return new ApiJsonError(vt("Sai Mảng dòng"), vt("{Host} không có {v1}. {v2}", { Host, v1: rowsPath || vt("mảng dòng ở gốc"), v2: has ? vt("Có: {has}.", { has }) : vt("Không thấy mảng đối tượng nào trong {host}.", { host }) }));
 }
 
 /** Gọi Đường dẫn một lần, liệt kê mọi mảng đối tượng trong phản hồi (ô "Chọn mảng dòng" của wizard). */
@@ -210,7 +212,7 @@ export function makeApiJsonAdapter(resolve: ConnResolver): DataSourceAdapter {
         rows = (await probeApiJson(config, r?.secret, s)).rows;
       } catch (e) {
         // Mất mạng → lỗi trơn để #78 dùng số đã lưu / hiện "Chưa tải được nguồn"; lỗi cấu hình giữ nguyên.
-        if (e instanceof ApiJsonError && e.title === "Không kết nối được") throw new Error(e.detail);
+        if (e instanceof ApiJsonError && e.title === vt("Không kết nối được")) throw new Error(e.detail);
         throw e;
       }
       const toRecords = (list: Record<string, unknown>[]): RawRecord[] =>
@@ -228,9 +230,9 @@ export const apiJsonConnectionType: ConnectionType = {
   label: "API JSON",
   icon: "braces",
   configFields: [
-    { key: "baseUrl", label: "URL gốc", type: "text", placeholder: "https://api.example.vn" },
-    { key: "headerName", label: "Tên header", type: "text", placeholder: "X-Internal-Token" },
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 300 },
+    { key: "baseUrl", label: vt("URL gốc"), type: "text", placeholder: "https://api.example.vn" },
+    { key: "headerName", label: vt("Tên header"), type: "text", placeholder: "X-Internal-Token" },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 300 },
   ],
   secretFields: [{ key: "token", label: "Token", type: "password" }],
   resourceFields: [],

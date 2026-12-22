@@ -10,6 +10,7 @@ import { renderThemeImport } from "./theme-import-view";
 import { confirmModal } from "./confirm-modal";
 import { cleanThemeName, fillVariant, normHex, toDtcg, type UserThemeData, type UserVariant } from "../theme-file";
 import { findTheme, type ThemeDef } from "../theme-roles";
+import { vt } from "../i18n";
 
 /** Đích áp Theme: một dashboard (key = id) hoặc Theme mặc định cho dashboard mới. */
 export const DEFAULT_TARGET = "__default";
@@ -29,14 +30,14 @@ export interface ThemeManagerDeps {
   obsidianIsDark: () => boolean;
 }
 
-const MODE_TXT: Record<string, string> = { light: "sáng", dark: "tối", auto: "theo Obsidian" };
+const MODE_TXT: Record<string, string> = { light: vt("sáng"), dark: vt("tối"), auto: vt("theo Obsidian") };
 const ROLE_ROWS: Array<[string, RoleKey[]]> = [
-  ["Nền · thẻ · viền", ["bg", "card", "line"]],
-  ["Chữ", ["text", "muted", "faint"]],
-  ["Nhấn", ["accent"]],
-  ["Thang dữ liệu", ["t1", "t2", "t3", "t4", "t5"]],
-  ["Trạng thái", ["over", "ok", "warn", "bad"]],
-  ["Phân loại", ["c1", "c2", "c3", "c4", "c5"]],
+  [vt("Nền · thẻ · viền"), ["bg", "card", "line"]],
+  [vt("Chữ"), ["text", "muted", "faint"]],
+  [vt("Nhấn"), ["accent"]],
+  [vt("Thang dữ liệu"), ["t1", "t2", "t3", "t4", "t5"]],
+  [vt("Trạng thái"), ["over", "ok", "warn", "bad"]],
+  [vt("Phân loại"), ["c1", "c2", "c3", "c4", "c5"]],
 ];
 
 export class ThemeManagerModal extends PdModal {
@@ -73,8 +74,8 @@ export class ThemeManagerModal extends PdModal {
     if (this.importing) return this.renderImport();
 
     new Setting(contentEl)
-      .setName("Áp cho")
-      .setDesc("Bấm một Theme là áp ngay. Chọn \"Dashboard mới\" để đặt Theme mặc định.")
+      .setName(vt("Áp cho"))
+      .setDesc(vt("Bấm một Theme là áp ngay. Chọn \"Dashboard mới\" để đặt Theme mặc định."))
       .addDropdown((d) => {
         this.deps.targets().forEach((t) => { d.addOption(t.key, t.label); });
         d.setValue(this.target).onChange((v) => {
@@ -87,31 +88,31 @@ export class ThemeManagerModal extends PdModal {
     const body = contentEl.createDiv({ cls: "pd-tm-body" });
     const left = body.createDiv({ cls: "pd-tm-list" });
 
-    left.createDiv({ cls: "pd-tm-lbl", text: `Theme của bạn · ${userThemes.list().length}` });
+    left.createDiv({ cls: "pd-tm-lbl", text: vt("Theme của bạn · {length}", { length: userThemes.list().length }) });
     const mine = left.createDiv({ cls: "pd-tm-grid" });
     userThemes.list().forEach((e) => {
       const def = findTheme(e.id)!;
       const card = this.themeCard(mine, def, cur.id);
       card.onclick = () => void this.pick(e.id);
       const act = card.createDiv({ cls: "pd-tm-act" });
-      this.actBtn(act, "Sửa", () => this.startEdit(def, e.id));
-      this.actBtn(act, "Nhân bản", () => void this.duplicate(e.id));
-      this.actBtn(act, "Xuất JSON", () => void this.exportJson(e.id));
-      this.actBtn(act, "Xoá", () => void this.remove(e.id));
+      this.actBtn(act, vt("Sửa"), () => this.startEdit(def, e.id));
+      this.actBtn(act, vt("Nhân bản"), () => void this.duplicate(e.id));
+      this.actBtn(act, vt("Xuất JSON"), () => void this.exportJson(e.id));
+      this.actBtn(act, vt("Xoá"), () => void this.remove(e.id));
     });
     const pending = userThemes.draftFor(this.target);
     if (pending) {
       const row = left.createDiv({ cls: "pd-tm-draft" });
-      row.createSpan({ text: `Bản nháp chưa lưu: ${pending.data.name}` });
-      this.actBtn(row, "Sửa tiếp", () => { this.editor = { initial: pending.data, editingId: pending.editingId }; this.render(); });
-      this.actBtn(row, "Bỏ", () => this.discardDraft());
+      row.createSpan({ text: vt("Bản nháp chưa lưu: {name}", { name: pending.data.name }) });
+      this.actBtn(row, vt("Sửa tiếp"), () => { this.editor = { initial: pending.data, editingId: pending.editingId }; this.render(); });
+      this.actBtn(row, vt("Bỏ", undefined, "draft"), () => this.discardDraft());
     }
-    if (!userThemes.list().length && !pending) left.createDiv({ cls: "pd-ap-hint", text: "Chưa có Theme nào của bạn." });
+    if (!userThemes.list().length && !pending) left.createDiv({ cls: "pd-ap-hint", text: vt("Chưa có Theme nào của bạn.") });
     new Setting(left)
-      .addButton((b) => b.setButtonText("+ Tuỳ chỉnh màu").onClick(() => this.startEdit(findTheme(cur.id) ?? BUILTIN_THEMES[0])))
-      .addButton((b) => b.setButtonText("Nhập design system…").onClick(() => { this.importing = true; this.render(); }));
+      .addButton((b) => b.setButtonText(vt("+ Tuỳ chỉnh màu")).onClick(() => this.startEdit(findTheme(cur.id) ?? BUILTIN_THEMES[0])))
+      .addButton((b) => b.setButtonText(vt("Nhập design system…")).onClick(() => { this.importing = true; this.render(); }));
 
-    left.createDiv({ cls: "pd-tm-lbl", text: `Có sẵn · ${BUILTIN_THEMES.length}` });
+    left.createDiv({ cls: "pd-tm-lbl", text: vt("Có sẵn · {length}", { length: BUILTIN_THEMES.length }) });
     const grid = left.createDiv({ cls: "pd-tm-grid" });
     BUILTIN_THEMES.forEach((def) => {
       const card = this.themeCard(grid, def, cur.id);
@@ -120,19 +121,19 @@ export class ThemeManagerModal extends PdModal {
 
     this.renderCurrent(body.createDiv({ cls: "pd-tm-cur" }), cur);
 
-    new Setting(contentEl).addButton((b) => b.setButtonText("Đóng").onClick(() => this.close()));
+    new Setting(contentEl).addButton((b) => b.setButtonText(vt("Đóng")).onClick(() => this.close()));
   }
 
   private renderCurrent(host: HTMLElement, cur: DashboardThemeConfig): void {
     const def = BUILTIN_THEMES.find((t) => t.id === cur.id);
     const r = resolveThemeRoles(cur.id, cur.mode, this.deps.obsidianIsDark());
-    host.createDiv({ cls: "pd-tm-lbl", text: "Đang dùng" });
+    host.createDiv({ cls: "pd-tm-lbl", text: vt("Đang dùng") });
     host.createDiv({ cls: "pd-tm-curnm", text: def?.label ?? (cur.label || cur.id) });
-    host.createDiv({ cls: "pd-ap-hint", text: def?.source ?? "Màu tuỳ chỉnh" });
+    host.createDiv({ cls: "pd-ap-hint", text: def?.source ?? vt("Màu tuỳ chỉnh") });
     if (!r) return;
     host.createDiv({
       cls: "pd-ap-hint",
-      text: r.locked ? `Chỉ có Mode ${MODE_TXT[r.mode]} — Chế độ khoá theo Theme.` : `Mode ${MODE_TXT[r.mode]}`,
+      text: r.locked ? vt("Chỉ có Mode {v0} — Chế độ khoá theo Theme.", { v0: MODE_TXT[r.mode] }) : `Mode ${MODE_TXT[r.mode]}`,
     });
     ROLE_ROWS.forEach(([label, keys]) => {
       const row = host.createDiv({ cls: "pd-tm-roles" });
@@ -195,7 +196,7 @@ export class ThemeManagerModal extends PdModal {
       return this.render();
     }
     if (def.id !== "obsidian") return this.captureEdit(def, editingId);
-    void confirmModal(this.app, "Theo Obsidian đang đọc màu theme Obsidian đang chạy. Tuỳ chỉnh sẽ CHỤP LẠI màu hiện tại thành Theme riêng — sau đó không đổi theo Obsidian nữa. Tiếp tục?").then((ok) => {
+    void confirmModal(this.app, vt("Theo Obsidian đang đọc màu theme Obsidian đang chạy. Tuỳ chỉnh sẽ CHỤP LẠI màu hiện tại thành Theme riêng — sau đó không đổi theo Obsidian nữa. Tiếp tục?")).then((ok) => {
       if (ok) this.captureEdit(def, editingId);
     });
   }
@@ -208,7 +209,7 @@ export class ThemeManagerModal extends PdModal {
       const hex = Object.fromEntries(Object.entries(v).map(([k, c]) => [k, this.toHex(String(c))]));
       variants[mode] = fillVariantFrom(hex);
     }
-    this.editor = { initial: { name: editingId ? def.label : cleanThemeName(`${def.label} của tôi`), variants }, editingId };
+    this.editor = { initial: { name: editingId ? def.label : cleanThemeName(vt("{label} của tôi", { label: def.label })), variants }, editingId };
     this.render();
   }
 
@@ -248,7 +249,7 @@ export class ThemeManagerModal extends PdModal {
   private async duplicate(id: string): Promise<void> {
     const e = userThemes.get(id);
     if (!e) return;
-    await userThemes.save({ ...e.data, name: cleanThemeName(`${e.data.name} (bản sao)`) });
+    await userThemes.save({ ...e.data, name: cleanThemeName(vt("{name} (bản sao)", { name: e.data.name })) });
     this.render();
   }
 
@@ -256,12 +257,12 @@ export class ThemeManagerModal extends PdModal {
     const e = userThemes.get(id);
     if (!e) return;
     await navigator.clipboard.writeText(JSON.stringify(toDtcg(e.data), null, 2));
-    new Notice(`Đã chép JSON của "${e.data.name}" vào clipboard.`);
+    new Notice(vt("Đã chép JSON của \"{name}\" vào clipboard.", { name: e.data.name }));
   }
 
   private async remove(id: string): Promise<void> {
     const e = userThemes.get(id);
-    if (!e || !(await confirmModal(this.app, `Xoá Theme "${e.data.name}"? Dashboard đang dùng nó sẽ về Theme mặc định.`))) return;
+    if (!e || !(await confirmModal(this.app, vt("Xoá Theme \"{name}\"? Dashboard đang dùng nó sẽ về Theme mặc định.", { name: e.data.name })))) return;
     await userThemes.remove(id);
     await this.deps.onDeleted(id);
     this.syncSurface();

@@ -13,6 +13,7 @@ import { DRAFT_ID, userThemes } from "./theme-store";
 import { applyThemeSurface, getThemePreset } from "./themes";
 import type { DashboardView } from "./view";
 import { openDashboardSwitcher } from "./view-switcher";
+import { locale, vt } from "./i18n";
 
 /** Obsidian đang ở theme tối? (class do chính Obsidian gắn lên body). */
 export function obsidianIsDark(dv: DashboardView): boolean {
@@ -130,7 +131,7 @@ export function renderSidebar(dv: DashboardView, root: HTMLElement): void {
   const date = hero.createDiv({ cls: "pd-sb-date" });
   const svg = hero.createSvg("svg", { cls: "pd-sb-rings", attr: { viewBox: "0 0 88 88", width: "62", height: "62" } });
   const legend = hero.createDiv({ cls: "pd-sb-legend" });
-  const RINGS: Array<[string, number]> = [["Năm", 38], ["Quý", 27], ["Tuần", 16]];
+  const RINGS: Array<[string, number]> = [[vt("Năm"), 38], [vt("Quý"), 27], [vt("Tuần"), 16]];
   const arcs = RINGS.map(([, r], i) => {
     svg.createSvg("circle", { cls: "pd-sb-ring-track", attr: { r: String(r), cx: "44", cy: "44" } });
     return svg.createSvg("circle", { cls: ["pd-sb-ring-arc", `pd-sb-ring-${i}`], attr: { r: String(r), cx: "44", cy: "44", transform: "rotate(-90 44 44)" } });
@@ -143,7 +144,7 @@ export function renderSidebar(dv: DashboardView, root: HTMLElement): void {
   const upd = () => {
     const d = new Date();
     time.setText(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
-    date.setText(d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit" }));
+    date.setText(d.toLocaleDateString(locale(), { weekday: "long", day: "2-digit", month: "2-digit" }));
     periodProgress(d).forEach((pct, i) => {
       const C = 2 * Math.PI * RINGS[i][1];
       arcs[i].setAttr("stroke-dasharray", `${(C * pct) / 100} ${C}`);
@@ -157,7 +158,7 @@ export function renderSidebar(dv: DashboardView, root: HTMLElement): void {
   // Ô tìm = mở bảng chọn dashboard có sẵn (không dựng tìm kiếm thứ hai).
   const find = sb.createDiv({ cls: "pd-sb-find", attr: { role: "button" } });
   setIcon(find.createSpan({ cls: "pd-sb-find-ic" }), "search");
-  find.createSpan({ text: "Tìm dashboard…" });
+  find.createSpan({ text: vt("Tìm dashboard…") });
   find.onclick = (e) => openDashboardSwitcher(dv, e);
 
   // S14.4 — nav HOẠT ĐỘNG: mặc định liệt kê dashboard (bấm = chuyển); cấu hình được qua

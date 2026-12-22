@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // #64 (ADR-0012) — Đường tham chiếu + xu hướng: ô Kiểu dáng chung `refLines` của hợp đồng biểu đồ. Hàm thuần:
 // từ dãy giá trị đang vẽ (theo thứ tự trục) tính ra đường; hàm vẽ của từng loại chỉ đặt đường lên thang của nó.
 // Màu chỉ qua Vai trò (ADR-0011): Trung tính, hoặc Trạng thái theo ngưỡng của Chỉ số (#21).
@@ -12,8 +13,8 @@ export interface RefLineCfg { kind: RefKind; value?: number; label?: string; col
 /** Đường đã tính: đi thẳng từ `from` (mốc đầu) tới `to` (mốc cuối); dải = vùng giữa `from` (min) và `to` (max). */
 export interface RefLine { kind: RefKind; label: string; from: number; to: number; band?: boolean; color: string; text: string }
 
-export const REF_KIND_LABEL: Record<RefKind, string> = { const: "Mục tiêu", average: "Trung bình", median: "Trung vị", band: "Min–max", trend: "Xu hướng" };
-export const REF_COLOR_LABEL: Record<RefColor, string> = { neutral: "Trung tính", status: "Trạng thái" };
+export const REF_KIND_LABEL: Record<RefKind, string> = { const: vt("Mục tiêu"), average: vt("Trung bình"), median: vt("Trung vị"), band: "Min–max", trend: vt("Xu hướng") };
+export const REF_COLOR_LABEL: Record<RefColor, string> = { neutral: vt("Trung tính"), status: vt("Trạng thái") };
 const NEUTRAL = "var(--pd-muted)";
 
 /** Đọc `config.refLines` (không tin cậy): bỏ dòng sai loại, số dạng chuỗi được đọc, màu lạ bỏ. */

@@ -14,6 +14,7 @@ import {
   parseDashboardFile,
   serializeDashboardFile,
 } from "./dashboard-file";
+import { vt } from "./i18n";
 
 /** File đã biết của một dashboard. */
 interface KnownFile {
@@ -172,8 +173,8 @@ export class DashboardFileSync implements DashboardFileBackend {
         }
       } catch (err) {
         if (k) k.text = ""; // lần flush sau thử ghi lại
-        console.error("[PieDashboard] ghi file dashboard lỗi", d.name, err);
-        new Notice(`Pie Dashboard: không ghi được file của dashboard "${d.name}".`);
+        console.error(vt("[PieDashboard] ghi file dashboard lỗi"), d.name, err);
+        new Notice(vt("Pie Dashboard: không ghi được file của dashboard \"{name}\".", { name: d.name }));
       }
     }
     const alive = new Set(data.dashboards.map((d) => d.id));
@@ -238,8 +239,8 @@ export class DashboardFileSync implements DashboardFileBackend {
     this.rememberAll(rewrite);
     await this.store.save();
     if (broken.length) {
-      console.warn("[PieDashboard] file dashboard không đọc được", broken);
-      new Notice(`Pie Dashboard: ${broken.length} file dashboard hỏng JSON, đã bỏ qua: ${broken.join(", ")}`, 10000);
+      console.warn(vt("[PieDashboard] file dashboard không đọc được"), broken);
+      new Notice(vt("Pie Dashboard: {length} file dashboard hỏng JSON, đã bỏ qua: {v1}", { length: broken.length, v1: broken.join(", ") }), 10000);
     }
   }
 
@@ -257,7 +258,7 @@ export class DashboardFileSync implements DashboardFileBackend {
     const bundle = parseDashboardFile(data, this.validWidgetTypes(), this.store.getCollections());
     if (!bundle) {
       if (owner && hasDashboardFrontmatter(data)) {
-        new Notice(`Pie Dashboard: file "${file.path}" hỏng JSON — vẫn giữ bản đang mở. Sửa lại file để cập nhật.`);
+        new Notice(vt("Pie Dashboard: file \"{path}\" hỏng JSON — vẫn giữ bản đang mở. Sửa lại file để cập nhật.", { path: file.path }));
       }
       return;
     }
@@ -320,7 +321,7 @@ export class DashboardFileSync implements DashboardFileBackend {
         const expected = { dashboard: d, collections: layers.collections, views: layers.views };
         const got = back && { dashboard: back.dashboard, collections: back.collections, views: back.views };
         if (stableStringify(got) !== stableStringify(expected)) {
-          throw new Error(`đọc lại file không khớp dashboard "${d.name}" (${path})`);
+          throw new Error(vt("đọc lại file không khớp dashboard \"{name}\" ({path})", { name: d.name, path }));
         }
         this.known.set(d.id, { path, text, disk: text, name: d.name });
       }
@@ -328,14 +329,14 @@ export class DashboardFileSync implements DashboardFileBackend {
       this.store.attachFileBackend(this);
       await this.store.enableFileMode();
       if (legacy.length) {
-        new Notice(`Pie Dashboard: đã chuyển ${legacy.length} dashboard thành file trong "${dir || "/"}".`, 8000);
+        new Notice(vt("Pie Dashboard: đã chuyển {length} dashboard thành file trong \"{v1}\".", { length: legacy.length, v1: dir || "/" }), 8000);
       }
       return true;
     } catch (err) {
-      console.error("[PieDashboard] migrate dashboard → file thất bại", err);
+      console.error(vt("[PieDashboard] migrate dashboard → file thất bại"), err);
       for (const file of created) await this.app.fileManager.trashFile(file).catch(() => undefined);
       this.known.clear();
-      new Notice("Pie Dashboard: chưa chuyển được dashboard sang file — vẫn dùng data.json. Xem console.", 10000);
+      new Notice(vt("Pie Dashboard: chưa chuyển được dashboard sang file — vẫn dùng data.json. Xem console."), 10000);
       return false;
     }
   }
@@ -361,8 +362,8 @@ export class DashboardFileSync implements DashboardFileBackend {
       await adapter.write(path, JSON.stringify({ version: DATA_VERSION, files }, null, 2));
       return true;
     } catch (err) {
-      console.error("[PieDashboard] không sao lưu được file dashboard trước migration — giữ nguyên file", err);
-      new Notice("Pie Dashboard: không sao lưu được file dashboard bản cũ, chưa ghi bản đã chuyển đổi. Xem console.", 10000);
+      console.error(vt("[PieDashboard] không sao lưu được file dashboard trước migration — giữ nguyên file"), err);
+      new Notice(vt("Pie Dashboard: không sao lưu được file dashboard bản cũ, chưa ghi bản đã chuyển đổi. Xem console."), 10000);
       return false;
     }
   }

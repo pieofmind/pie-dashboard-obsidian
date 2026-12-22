@@ -1,6 +1,7 @@
 import type { WidgetField } from "../registry";
 import { itemDay, readNum } from "../data/day-series";
 import { sourceFields } from "./life-tracker-pack";
+import { vt } from "../i18n";
 
 /* ============================================================
    Data & Charts kit — khung chung cho 45 widget gallery
@@ -22,7 +23,7 @@ export const MLAB = "font-size:9.5px;font-family:var(--font-mono);text-transform
 
 /** Field nguồn chung + field riêng của widget (đặt trước). `withDate=false` bỏ ô property ngày. */
 export function dcFields(extra: WidgetField[], withDate = true): WidgetField[] {
-  return [{ key: "title", label: "Tiêu đề (trống = tiêu đề mặc định)", type: "text" }, { key: "quiet", label: "Gọn: ẩn nhãn loại và dòng mô tả", type: "toggle" }, ...extra, ...sourceFields().filter((f) => withDate || f.key !== "dateProp")];
+  return [{ key: "title", label: vt("Tiêu đề (trống = tiêu đề mặc định)"), type: "text" }, { key: "quiet", label: vt("Gọn: ẩn nhãn loại và dòng mô tả"), type: "toggle" }, ...extra, ...sourceFields().filter((f) => withDate || f.key !== "dateProp")];
 }
 /** Ô property chuẩn (gợi ý tên property trong vault). */
 export const propField = (key: string, label: string, placeholder: string): WidgetField => ({ key, label, type: "property-suggest", placeholder });

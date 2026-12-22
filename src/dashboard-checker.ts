@@ -8,11 +8,12 @@ import { hasBinding } from "./registry";
 import { checkDashboard, renderCheckReport, type DashboardResult, type WidgetProbe } from "./data/dashboard-check";
 import { toLocalYmd } from "./data/local-date";
 import { dataTier } from "./data/large-data";
+import { vt } from "./i18n";
 
 /* Phần chạm vault của bước "plugin tự kiểm dashboard" (đợt 1). Logic thuần ở data/dashboard-check.ts.
    Agent dựng dashboard bằng cách ghi file nhưng không nhìn thấy kết quả — note này là mắt của nó. */
 
-export const CHECK_NOTE_NAME = "Kiểm dashboard.md";
+export const CHECK_NOTE_NAME = "Kiểm dashboard.md"; // i18n-ignore: tên file trong vault, đổi theo ngôn ngữ là lạc note cũ
 /** Chờ sau thay đổi cuối rồi mới kiểm — tránh kiểm lại hàng chục lần khi agent ghi nhiều file. */
 const DEBOUNCE_MS = 2500;
 
@@ -42,7 +43,7 @@ export class DashboardChecker {
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => {
       this.timer = null;
-      void this.run().catch((err) => console.error("[PieDashboard] kiểm dashboard lỗi", err));
+      void this.run().catch((err) => console.error(vt("[PieDashboard] kiểm dashboard lỗi"), err));
     }, delay);
   }
 
@@ -138,8 +139,8 @@ export class DashboardChecker {
       else return;
       this.lastText = text;
     } catch (err) {
-      console.error("[PieDashboard] không ghi được note kiểm dashboard", err);
-      new Notice("Pie Dashboard: không ghi được note kiểm dashboard — xem Console.");
+      console.error(vt("[PieDashboard] không ghi được note kiểm dashboard"), err);
+      new Notice(vt("Pie Dashboard: không ghi được note kiểm dashboard — xem Console."));
     }
   }
 }

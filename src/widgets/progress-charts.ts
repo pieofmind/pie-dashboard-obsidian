@@ -20,13 +20,14 @@ import { paintActualTarget, paintKpiGauges, paintKpiRings, paintThermo } from ".
 import { paintGauge, paintProg } from "./dc-2-pack";
 import { paintBullet, paintMiniGauges, paintRadial } from "./dc-3-pack";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 type Config = Record<string, unknown>;
-const TITLE: WidgetField = { key: "title", label: "Tiêu đề (trống = tiêu đề mặc định)", type: "text" };
-const QUIET: WidgetField = { key: "quiet", label: "Gọn: ẩn nhãn loại và dòng mô tả", type: "toggle" };
-const UNIT: WidgetField = { key: "unitProp", label: "Property đơn vị (vd %, Tr)", type: "property-suggest", placeholder: "unit", group: "style" };
+const TITLE: WidgetField = { key: "title", label: vt("Tiêu đề (trống = tiêu đề mặc định)"), type: "text" };
+const QUIET: WidgetField = { key: "quiet", label: vt("Gọn: ẩn nhãn loại và dòng mô tả"), type: "toggle" };
+const UNIT: WidgetField = { key: "unitProp", label: vt("Property đơn vị (vd %, Tr)"), type: "property-suggest", placeholder: "unit", group: "style" };
 /** Ô Chỉ số theo vị trí trong panel Dữ liệu. */
-const DATA = { dimensions: 1 as const, measures: [1, 2] as [number, number], dimensionKind: "any" as const, measureNames: ["Giá trị", "Mục tiêu"] };
+const DATA = { dimensions: 1 as const, measures: [1, 2] as [number, number], dimensionKind: "any" as const, measureNames: [vt("Giá trị"), vt("Mục tiêu")] };
 const SAMPLE_ROW: AggRow[] = [{ dimension: "__all__", values: [68, 100] }];
 const titleOf = (c: Config, fb: string) => str(c.title, fb);
 const empty = <T>(ctx: ChartModelCtx): ModelResult<T> => ({ kind: "empty", reason: ctx.itemCount ? "allNull" : "noRows" });
@@ -70,9 +71,9 @@ function gaugeSample(c: Config, style: GaugeStyle): GaugeView {
 
 export const gaugeChart: ChartDef<GaugeView> = {
   type: "gauge",
-  title: "Đồng hồ",
+  title: vt("Đồng hồ"),
   icon: "gauge",
-  desc: "Cung tiến độ: một số so mục tiêu, ba vùng, cụm nhỏ theo nhóm, hoặc KPI so Mục tiêu theo nhóm",
+  desc: vt("Cung tiến độ: một số so mục tiêu, ba vùng, cụm nhỏ theo nhóm, hoặc KPI so Mục tiêu theo nhóm"),
   defaultSize: { w: 4, h: 4 },
   group: "metrics",
   data: DATA,
@@ -80,9 +81,9 @@ export const gaugeChart: ChartDef<GaugeView> = {
   fields: [
     TITLE,
     QUIET,
-    { key: "gaugeStyle", label: "Kiểu dáng", type: "select", options: [...GAUGE_STYLES], optionLabels: { single: "Một số", zones: "Ba vùng", mini: "Cụm nhỏ", kpi: "So mục tiêu theo nhóm" }, group: "style" },
-    { key: "target", label: "Mục tiêu khi không có Chỉ số Mục tiêu (mặc định 100)", type: "number", group: "style", dependsOn: { key: "gaugeStyle", values: ["single"] } },
-    { key: "max", label: "Thang tối đa (mặc định 100)", type: "number", placeholder: "100", group: "style", dependsOn: { key: "gaugeStyle", values: ["zones"] } },
+    { key: "gaugeStyle", label: vt("Kiểu dáng"), type: "select", options: [...GAUGE_STYLES], optionLabels: { single: vt("Một số"), zones: vt("Ba vùng"), mini: vt("Cụm nhỏ"), kpi: vt("So mục tiêu theo nhóm") }, group: "style" },
+    { key: "target", label: vt("Mục tiêu khi không có Chỉ số Mục tiêu (mặc định 100)"), type: "number", group: "style", dependsOn: { key: "gaugeStyle", values: ["single"] } },
+    { key: "max", label: vt("Thang tối đa (mặc định 100)"), type: "number", placeholder: "100", group: "style", dependsOn: { key: "gaugeStyle", values: ["zones"] } },
     { ...UNIT, dependsOn: { key: "gaugeStyle", values: ["kpi"] } },
   ],
   sample: SAMPLE_ROW,
@@ -120,10 +121,10 @@ export const gaugeChart: ChartDef<GaugeView> = {
       return;
     }
     if (m.style === "zones")
-      return paintGauge(lifeCard(el, { title: titleOf(c, "Chỉ số sức khỏe tổng"), icon: "gauge", type: "Đồng hồ ba vùng", sub: "Một KPI đơn nằm trong dải mục tiêu", cls: "pdw-dc-gauge" }), m);
+      return paintGauge(lifeCard(el, { title: titleOf(c, vt("Chỉ số sức khỏe tổng")), icon: "gauge", type: vt("Đồng hồ ba vùng"), sub: vt("Một KPI đơn nằm trong dải mục tiêu"), cls: "pdw-dc-gauge" }), m);
     if (m.style === "mini")
-      return paintMiniGauges(lifeCard(el, { title: titleOf(c, "Tài nguyên hệ thống"), icon: "gauge", type: "Cụm đồng hồ", sub: "Cụm bán nguyệt cho nhiều chỉ số nhỏ", cls: "pdw-lp-dc-gauges" }), m.rows);
-    paintKpiGauges(lifeCard(el, { title: titleOf(c, "KPI tháng — Thực tế so Mục tiêu"), icon: "target", type: "KPI bán nguyệt", sub: "Dải KPI bán nguyệt, cung tô theo % đạt mục tiêu", cls: "pdw-lp-dc-gauges" }), m.rows);
+      return paintMiniGauges(lifeCard(el, { title: titleOf(c, vt("Tài nguyên hệ thống")), icon: "gauge", type: vt("Cụm đồng hồ"), sub: vt("Cụm bán nguyệt cho nhiều chỉ số nhỏ"), cls: "pdw-lp-dc-gauges" }), m.rows);
+    paintKpiGauges(lifeCard(el, { title: titleOf(c, vt("KPI tháng — Thực tế so Mục tiêu")), icon: "target", type: vt("KPI bán nguyệt"), sub: vt("Dải KPI bán nguyệt, cung tô theo % đạt mục tiêu"), cls: "pdw-lp-dc-gauges" }), m.rows);
   },
 };
 
@@ -144,25 +145,25 @@ function ringSample(c: Config, style: RingStyle): RingView {
 
 export const ringsChart: ChartDef<RingView> = {
   type: "rings",
-  title: "Vòng tiến độ",
+  title: vt("Vòng tiến độ"),
   icon: "disc",
-  desc: "Vòng % theo nhóm: vòng lồng, lưới vòng, tỏa tròn, hoặc KPI so Mục tiêu; % = Giá trị ÷ Mục tiêu, Giá trị là %, hoặc tỉ trọng trên tổng",
+  desc: vt("Vòng % theo nhóm: vòng lồng, lưới vòng, tỏa tròn, hoặc KPI so Mục tiêu; % = Giá trị ÷ Mục tiêu, Giá trị là %, hoặc tỉ trọng trên tổng"),
   defaultSize: { w: 4, h: 4 },
   group: "metrics",
   data: DATA,
   fields: [
     TITLE,
     QUIET,
-    { key: "ringStyle", label: "Kiểu dáng", type: "select", options: [...RING_STYLES], optionLabels: { activity: "Vòng lồng", course: "Lưới vòng", kpi: "So mục tiêu", radial: "Tỏa tròn" }, group: "style" },
-    { key: "ringValue", label: "Cách tính %", type: "select", options: ["percent", "share"], optionLabels: { percent: "Theo Giá trị (và Mục tiêu)", share: "Tỉ trọng trên tổng" }, group: "style", dependsOn: { key: "ringStyle", values: ["activity", "course"] } },
+    { key: "ringStyle", label: vt("Kiểu dáng"), type: "select", options: [...RING_STYLES], optionLabels: { activity: vt("Vòng lồng"), course: vt("Lưới vòng"), kpi: vt("So mục tiêu"), radial: vt("Tỏa tròn") }, group: "style" },
+    { key: "ringValue", label: vt("Cách tính %"), type: "select", options: ["percent", "share"], optionLabels: { percent: vt("Theo Giá trị (và Mục tiêu)"), share: vt("Tỉ trọng trên tổng") }, group: "style", dependsOn: { key: "ringStyle", values: ["activity", "course"] } },
     { ...UNIT, dependsOn: { key: "ringStyle", values: ["kpi"] } },
     {
       key: "ringsJson",
-      label: "Các vòng (khi chưa Bind nguồn)",
+      label: vt("Các vòng (khi chưa Bind nguồn)"),
       type: "percent-items",
       itemFields: [
-        { key: "label", label: "Nhãn", type: "text" },
-        { key: "percent", label: "Phần trăm", type: "percent" },
+        { key: "label", label: vt("Nhãn"), type: "text" },
+        { key: "percent", label: vt("Phần trăm"), type: "percent" },
       ],
     },
   ],
@@ -191,13 +192,13 @@ export const ringsChart: ChartDef<RingView> = {
   paint(el, m, io) {
     const c = io.config;
     if (m.style === "kpi")
-      return paintKpiRings(lifeCard(el, { title: titleOf(c, "Tiến độ mục tiêu"), icon: "disc", type: "Vòng tiến độ", sub: "Vòng tròn % hoàn thành cho từng chỉ số", cls: "pdw-lp-dc-rings" }), m.rows);
+      return paintKpiRings(lifeCard(el, { title: titleOf(c, vt("Tiến độ mục tiêu")), icon: "disc", type: vt("Vòng tiến độ"), sub: vt("Vòng tròn % hoàn thành cho từng chỉ số"), cls: "pdw-lp-dc-rings" }), m.rows);
     if (m.style === "radial")
-      return paintRadial(lifeCard(el, { title: titleOf(c, "Hoàn thành thói quen"), icon: "disc", type: "Thanh tỏa tròn", sub: "Nhiều hạng mục % tỏa theo vòng", cls: "pdw-lp-dc-radial" }), m.rows);
+      return paintRadial(lifeCard(el, { title: titleOf(c, vt("Hoàn thành thói quen")), icon: "disc", type: vt("Thanh tỏa tròn"), sub: vt("Nhiều hạng mục % tỏa theo vòng"), cls: "pdw-lp-dc-radial" }), m.rows);
     const course = m.style === "course";
     const body = lifeCard(el, course
-      ? { title: str(c.title, "Khóa học đang theo"), icon: "award", type: "Khóa học", sub: c.title ? "" : "Tỉ lệ hoàn thành mỗi khóa học", cls: "pdw-lp-rings" }
-      : { title: str(c.title, "Vòng vận động hôm nay"), icon: "disc", type: "Vòng hoạt động", sub: c.title ? "" : "Ba mục tiêu vận động lồng nhau", cls: "pdw-lp-rings" });
+      ? { title: str(c.title, vt("Khóa học đang theo")), icon: "award", type: vt("Khóa học"), sub: c.title ? "" : vt("Tỉ lệ hoàn thành mỗi khóa học"), cls: "pdw-lp-rings" }
+      : { title: str(c.title, vt("Vòng vận động hôm nay")), icon: "disc", type: vt("Vòng hoạt động"), sub: c.title ? "" : vt("Ba mục tiêu vận động lồng nhau"), cls: "pdw-lp-rings" });
     paintRingSet(body, m.rings, course);
   },
 };
@@ -214,17 +215,17 @@ function firstItems(ctx: ChartModelCtx): Map<string, CollectionItem> {
 
 export const bulletChart: ChartDef<{ rows: M3.BulletRow[] }> = {
   type: "dc-bullet",
-  title: "KPI so mục tiêu",
+  title: vt("KPI so mục tiêu"),
   icon: "crosshair",
-  desc: "Thanh gọn xếp chồng: Phương diện = nhãn, Chỉ số Giá trị + Mục tiêu (thiếu Mục tiêu = bằng Giá trị); thang đọc từ bản ghi",
+  desc: vt("Thanh gọn xếp chồng: Phương diện = nhãn, Chỉ số Giá trị + Mục tiêu (thiếu Mục tiêu = bằng Giá trị); thang đọc từ bản ghi"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: DATA,
   fields: [
     TITLE,
     QUIET,
-    { key: "maxProp", label: "Property thang tối đa (tuỳ chọn)", type: "property-suggest", placeholder: "max", group: "style" },
-    { key: "max", label: "Thang tối đa mặc định", type: "number", placeholder: "100", group: "style" },
+    { key: "maxProp", label: vt("Property thang tối đa (tuỳ chọn)"), type: "property-suggest", placeholder: "max", group: "style" },
+    { key: "max", label: vt("Thang tối đa mặc định"), type: "number", placeholder: "100", group: "style" },
   ],
   sample: SAMPLE_ROW,
   defaultSpec: titleSpec("value", "target"),
@@ -243,7 +244,7 @@ export const bulletChart: ChartDef<{ rows: M3.BulletRow[] }> = {
     return okOr({ rows: out }, out.length > 0, ctx);
   },
   paint(el, m, io) {
-    paintBullet(lifeCard(el, { title: titleOf(io.config, "KPI so mục tiêu"), icon: "crosshair", type: "Thanh so mục tiêu", sub: "Thay cho đồng hồ khi cần gọn & xếp chồng", cls: "pdw-lp-dc-bullet" }), m.rows);
+    paintBullet(lifeCard(el, { title: titleOf(io.config, vt("KPI so mục tiêu")), icon: "crosshair", type: vt("Thanh so mục tiêu"), sub: vt("Thay cho đồng hồ khi cần gọn & xếp chồng"), cls: "pdw-lp-dc-bullet" }), m.rows);
   },
 };
 
@@ -253,9 +254,9 @@ function targetRows(rows: AggRow[], ctx: ChartModelCtx): M1.KpiRow[] {
 
 export const thermoChart: ChartDef<{ rows: M1.KpiRow[] }> = {
   type: "dc-kpi-thermo",
-  title: "Đạt mục tiêu theo tháng",
+  title: vt("Đạt mục tiêu theo tháng"),
   icon: "columns",
-  desc: "Cột thực tế + vạch Mục tiêu theo kỳ (12 kỳ cuối): Phương diện = kỳ, Chỉ số Giá trị + Mục tiêu",
+  desc: vt("Cột thực tế + vạch Mục tiêu theo kỳ (12 kỳ cuối): Phương diện = kỳ, Chỉ số Giá trị + Mục tiêu"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: DATA,
@@ -269,15 +270,15 @@ export const thermoChart: ChartDef<{ rows: M1.KpiRow[] }> = {
     return okOr({ rows: out }, out.length > 0, ctx);
   },
   paint(el, m, io) {
-    paintThermo(lifeCard(el, { title: titleOf(io.config, "Đạt mục tiêu theo tháng"), icon: "columns", type: "Cột nhiệt kế", sub: "Cột thực tế + vạch mục tiêu theo kỳ", cls: "pdw-lp-dc-thermo" }), m.rows);
+    paintThermo(lifeCard(el, { title: titleOf(io.config, vt("Đạt mục tiêu theo tháng")), icon: "columns", type: vt("Cột nhiệt kế"), sub: vt("Cột thực tế + vạch mục tiêu theo kỳ"), cls: "pdw-lp-dc-thermo" }), m.rows);
   },
 };
 
 export const actualTargetChart: ChartDef<{ rows: M1.KpiRow[] }> = {
   type: "dc-actual-target",
-  title: "Thực tế vs Mục tiêu",
+  title: vt("Thực tế vs Mục tiêu"),
   icon: "crosshair",
-  desc: "Thanh thực tế + vạch Mục tiêu + chênh lệch: Phương diện = nhãn, Chỉ số Giá trị + Mục tiêu",
+  desc: vt("Thanh thực tế + vạch Mục tiêu + chênh lệch: Phương diện = nhãn, Chỉ số Giá trị + Mục tiêu"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: DATA,
@@ -290,16 +291,16 @@ export const actualTargetChart: ChartDef<{ rows: M1.KpiRow[] }> = {
     return okOr({ rows: out }, out.length > 0, ctx);
   },
   paint(el, m, io) {
-    paintActualTarget(lifeCard(el, { title: titleOf(io.config, "Thực tế vs Mục tiêu"), icon: "crosshair", type: "Thực tế so mục tiêu", sub: "Thanh thực tế + vạch mục tiêu + chênh lệch", cls: "pdw-lp-dc-actual" }), m.rows);
+    paintActualTarget(lifeCard(el, { title: titleOf(io.config, vt("Thực tế vs Mục tiêu")), icon: "crosshair", type: vt("Thực tế so mục tiêu"), sub: vt("Thanh thực tế + vạch mục tiêu + chênh lệch"), cls: "pdw-lp-dc-actual" }), m.rows);
   },
 };
 
 /* ---------- Thanh tiến độ ---------- */
 export const progressListChart: ChartDef<{ rows: M2.ProgRow[] }> = {
   type: "dc-progress-list",
-  title: "Ngân sách sử dụng",
+  title: vt("Ngân sách sử dụng"),
   icon: "sliders-horizontal",
-  desc: "Thanh tiến độ có nhãn: Phương diện = nhãn, % = Giá trị, hoặc Giá trị ÷ Mục tiêu khi có Chỉ số Mục tiêu",
+  desc: vt("Thanh tiến độ có nhãn: Phương diện = nhãn, % = Giá trị, hoặc Giá trị ÷ Mục tiêu khi có Chỉ số Mục tiêu"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: DATA,
@@ -318,7 +319,7 @@ export const progressListChart: ChartDef<{ rows: M2.ProgRow[] }> = {
     return okOr({ rows: out }, out.length > 0, ctx);
   },
   paint(el, m, io) {
-    paintProg(lifeCard(el, { title: titleOf(io.config, "Ngân sách sử dụng"), icon: "sliders-horizontal", type: "Tiến độ", sub: "Thanh tiến độ có nhãn", cls: "pdw-dc-prog" }), m.rows);
+    paintProg(lifeCard(el, { title: titleOf(io.config, vt("Ngân sách sử dụng")), icon: "sliders-horizontal", type: vt("Tiến độ"), sub: vt("Thanh tiến độ có nhãn"), cls: "pdw-dc-prog" }), m.rows);
   },
 };
 

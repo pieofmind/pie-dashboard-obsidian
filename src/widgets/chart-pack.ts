@@ -17,6 +17,7 @@ import { contractBar } from "./bar-chart";
 import { contractLine } from "./line-chart";
 import { h, mono } from "./life-kit";
 import { loadBound } from "./bound-rows";
+import { vt } from "../i18n";
 
 /* ============================================================
    S3.2→S3.4 — Chart pack (widget data-bound category "data")
@@ -55,7 +56,7 @@ function firstMeasure(spec: DataSpec): Measure {
 function sourceFields(): WidgetField[] {
   return [
     SOURCE_FIELD,
-    { key: "filtersJson", label: "Bộ lọc riêng", type: "filters" },
+    { key: "filtersJson", label: vt("Bộ lọc riêng"), type: "filters" },
   ];
 }
 
@@ -97,14 +98,14 @@ export const legacyGaugeWidget: WidgetDef = {
   data: { dimensions: 0, measures: [1, 1] },
   title: "Gauge",
   icon: "gauge",
-  desc: "Nửa vòng cung — % hoàn thành hoặc value/target",
+  desc: vt("Nửa vòng cung — % hoàn thành hoặc value/target"),
   defaultSize: { w: 3, h: 3 },
   category: "data",
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
-    { key: "dataMode", label: "Kiểu số", type: "select", options: ["static", "percent-done", "count-target"] },
-    { key: "value", label: "Giá trị (khi static)", type: "number" },
-    { key: "target", label: "Mục tiêu (mặc định 100)", type: "number" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
+    { key: "dataMode", label: vt("Kiểu số"), type: "select", options: ["static", "percent-done", "count-target"] },
+    { key: "value", label: vt("Giá trị (khi static)"), type: "number" },
+    { key: "target", label: vt("Mục tiêu (mặc định 100)"), type: "number" },
     ...sourceFields(),
   ],
   render(el, inst, ctx) {
@@ -120,7 +121,7 @@ export const legacyGaugeWidget: WidgetDef = {
     // KHÔNG rơi về số tĩnh (68%) trông y như số thật.
     const paintEmpty = () => {
       body.empty();
-      body.createDiv({ cls: "pdw-empty", text: "Gộp dữ liệu ra rỗng — kiểm tra nguồn/field" });
+      body.createDiv({ cls: "pdw-empty", text: vt("Gộp dữ liệu ra rỗng — kiểm tra nguồn/field") });
     };
 
     // Có nguồn → dữ liệu thật qua engine chung (AD-10): aggregate() → gaugeModel().
@@ -153,16 +154,16 @@ export const legacyGaugeWidget: WidgetDef = {
 
 /** Mẫu wActivityRings của prototype (hiện khi CHƯA cấu hình nguồn lẫn ringsJson). */
 export const SAMPLE_RINGS: Array<RingSpec & { sub: string }> = [
-  { label: "Vận động", percent: 86, sub: "520/600 kcal" },
-  { label: "Bài tập", percent: 72, sub: "43/60 phút" },
-  { label: "Đứng dậy", percent: 58, sub: "7/12 giờ" },
+  { label: vt("Vận động"), percent: 86, sub: "520/600 kcal" },
+  { label: vt("Bài tập"), percent: 72, sub: vt("43/60 phút") },
+  { label: vt("Đứng dậy"), percent: 58, sub: vt("7/12 giờ") },
 ];
 /** Mẫu wCourse ("Course rings") — kiểu hiển thị `ringStyle: course`. */
 export const SAMPLE_COURSES: Array<RingSpec & { sub?: string }> = [
   { label: "UX Design", percent: 90 },
   { label: "Python", percent: 62 },
-  { label: "Tài chính", percent: 100 },
-  { label: "Nhiếp ảnh", percent: 35 },
+  { label: vt("Tài chính"), percent: 100 },
+  { label: vt("Nhiếp ảnh"), percent: 35 },
 ];
 /** Màu 3 vòng theo đúng thứ tự prototype (đậm → nhạt trên Thang dữ liệu). */
 const RING_COLORS = ["var(--pd-t1)", "var(--pd-t3)", "var(--pd-t4)"];

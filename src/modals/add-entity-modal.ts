@@ -6,6 +6,7 @@ import { DataSourceDef, DataSourceKind } from "../data/source-types";
 import { entityIdOf } from "../data/entity-identity";
 import { collectMdFilePaths, ListInputSuggest } from "../views/suggest-utils";
 import { nonEmpty } from "../config-fields";
+import { vt } from "../i18n";
 
 function buildSourceFromDraft(draft: Record<string, string>): DataSourceDef {
   const kind = (draft.kind || "property") as DataSourceKind;
@@ -47,30 +48,30 @@ export class AddEntityModal extends PdModal {
     contentEl.addClass("pd-config-modal");
     contentEl.createEl("h3", { text: "Add Entity" });
 
-    new Setting(contentEl).setName("Tên").addText((t) =>
+    new Setting(contentEl).setName(vt("Tên")).addText((t) =>
       t.setPlaceholder("Tasks, CRM, SOP...").onChange((v) => (this.draft.name = v))
     );
-    new Setting(contentEl).setName("Loại entity").addText((t) =>
+    new Setting(contentEl).setName(vt("Loại entity")).addText((t) =>
       t.setPlaceholder("Task, Lead, Project...").onChange((v) => (this.draft.entityType = v))
     );
-    new Setting(contentEl).setName("Nguồn").addDropdown((d) => {
+    new Setting(contentEl).setName(vt("Nguồn")).addDropdown((d) => {
       ["property", "folder", "tag", "task", "bases", "dataview"].forEach((kind) => { d.addOption(kind, kind); });
       d.setValue(this.draft.kind).onChange((v) => (this.draft.kind = v));
     });
     new Setting(contentEl).setName("Property").addText((t) =>
       t.setPlaceholder("type").onChange((v) => (this.draft.property = v))
     );
-    new Setting(contentEl).setName("Bằng giá trị").addText((t) =>
+    new Setting(contentEl).setName(vt("Bằng giá trị")).addText((t) =>
       t.setPlaceholder("project, lead, sop...").onChange((v) => (this.draft.equals = v))
     );
     new Setting(contentEl).setName("Folder").addText((t) =>
-      t.setPlaceholder("Tên thư mục").onChange((v) => (this.draft.folder = v))
+      t.setPlaceholder(vt("Tên thư mục")).onChange((v) => (this.draft.folder = v))
     );
     new Setting(contentEl).setName("Tag").addText((t) =>
       t.setPlaceholder("#project").onChange((v) => (this.draft.tag = v))
     );
     new Setting(contentEl).setName("Task path").addText((t) => {
-      t.setPlaceholder("Tasks.md hoặc tên thư mục").onChange((v) => (this.draft.taskPath = v));
+      t.setPlaceholder(vt("Tasks.md hoặc tên thư mục")).onChange((v) => (this.draft.taskPath = v));
       // S20.4 (AC2) — cùng picker gợi ý .md như field taskPath ở form Sửa widget (AC4: vẫn gõ tay
       // được cả thư mục, suggest chỉ trợ giúp).
       new ListInputSuggest(this.app, t.inputEl, () => collectMdFilePaths(this.app), (v) => {
@@ -90,14 +91,14 @@ export class AddEntityModal extends PdModal {
     );
 
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Tạo entity").setCta().onClick(() => this.save()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Tạo entity")).setCta().onClick(() => this.save()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private save(): void {
     const name = nonEmpty(this.draft.name);
     if (!name) {
-      new Notice("Cần nhập tên entity");
+      new Notice(vt("Cần nhập tên entity"));
       return;
     }
     const source = buildSourceFromDraft(this.draft);

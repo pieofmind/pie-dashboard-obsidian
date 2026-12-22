@@ -2,6 +2,7 @@
 import { Setting } from "obsidian";
 import type { DataSpec } from "../data/source-types";
 import { readDisplay, setDisplay, type DisplayFrom } from "../data/display-limit";
+import { vt } from "../i18n";
 
 export interface DisplaySettingCtx {
   spec(): DataSpec;
@@ -11,17 +12,17 @@ export interface DisplaySettingCtx {
 
 export function renderDisplaySetting(container: HTMLElement, ctx: DisplaySettingCtx): void {
   const d = readDisplay(ctx.spec());
-  new Setting(container).setName("Hiển thị").addDropdown((dd) => {
-    dd.addOption("all", "Tất cả");
-    dd.addOption("top", "N hàng trên cùng");
-    dd.addOption("bottom", "N hàng dưới cùng");
+  new Setting(container).setName(vt("Hiển thị")).addDropdown((dd) => {
+    dd.addOption("all", vt("Tất cả"));
+    dd.addOption("top", vt("N hàng trên cùng"));
+    dd.addOption("bottom", vt("N hàng dưới cùng"));
     dd.setValue(d.from).onChange((v) => {
       ctx.applySpec(setDisplay(ctx.spec(), { from: v as DisplayFrom }));
       ctx.rerender();
     });
   });
   if (d.from === "all") return;
-  new Setting(container).setName("Số điểm").addText((t) => {
+  new Setting(container).setName(vt("Số điểm")).addText((t) => {
     t.inputEl.type = "number";
     t.setValue(String(d.n)).onChange((v) => {
       const n = Number(v);
@@ -29,7 +30,7 @@ export function renderDisplaySetting(container: HTMLElement, ctx: DisplaySetting
     });
   });
   new Setting(container)
-    .setName('Nhóm phần còn lại thành "Khác"')
-    .setDesc("Gộp theo đúng phép gộp của Chỉ số; tỉ trọng (%) vẫn tính trên tổng đầy đủ.")
+    .setName(vt("Nhóm phần còn lại thành \"Khác\""))
+    .setDesc(vt("Gộp theo đúng phép gộp của Chỉ số; tỉ trọng (%) vẫn tính trên tổng đầy đủ."))
     .addToggle((t) => t.setValue(d.others).onChange((v) => ctx.applySpec(setDisplay(ctx.spec(), { others: v }))));
 }

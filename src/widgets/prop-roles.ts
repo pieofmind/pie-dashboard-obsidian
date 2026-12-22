@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 /**
  * Nhóm ngữ nghĩa của từng ô "Property …" ở widget dc-*: CHỈ SỐ (số đo, gộp được), PHƯƠNG DIỆN (nhãn/nhóm) hay NGÀY.
  * ADR-0003: ngữ nghĩa field thuộc Entity; ô của widget chỉ cần nói "tôi cần loại nào" để picker xếp cột đúng loại lên đầu.
@@ -32,4 +33,4 @@ export function fieldGroup(meta: FieldMeta): SlotRole {
   return "dimension";
 }
 
-export const GROUP_LABEL: Record<SlotRole, string> = { measure: "chỉ số", dimension: "phương diện", date: "ngày" };
+export const GROUP_LABEL: Record<SlotRole, string> = { measure: vt("chỉ số"), dimension: vt("phương diện"), date: vt("ngày") };

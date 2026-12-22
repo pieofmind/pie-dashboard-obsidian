@@ -1,4 +1,5 @@
 import type { DashboardThemeConfig } from "./types";
+import { vt } from "./i18n";
 
 /**
  * Vai trò màu (ADR-0011). Widget chỉ gọi màu qua Vai trò, không gọi tên sắc.
@@ -40,7 +41,7 @@ export const BUILTIN_THEMES: ThemeDef[] = [
   },
   {
     // Bám theme Obsidian đang chạy: mọi giá trị là biến Obsidian, đổi theo live.
-    id: "obsidian", label: "Theo Obsidian", source: "Đọc màu theme Obsidian đang chạy",
+    id: "obsidian", label: vt("Theo Obsidian"), source: vt("Đọc màu theme Obsidian đang chạy"),
     variants: {
       auto: { bg: "var(--background-primary)", card: "var(--background-secondary)", line: "var(--background-modifier-border)",
         text: "var(--text-normal)", muted: "var(--text-muted)", faint: "var(--text-faint)", accent: "var(--interactive-accent)",
@@ -63,7 +64,8 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     },
   },
   {
-    id: "rose-pine", label: "Rosé Pine", source: "rosepinetheme.com · MIT (Dawn sáng, Moon tối)",
+    id: "rose-pine", label: "Rosé Pine", // i18n-ignore: tên riêng
+    source: vt("rosepinetheme.com · MIT (Dawn sáng, Moon tối)"),
     variants: {
       light: { bg: "#faf4ed", card: "#fffaf3", line: "#f2e9e1", text: "#575279", muted: "#6e6a86", faint: "#9893a5", accent: "#907aa9",
         over: "#286983", ok: "#56949f", warn: "#b8741f", bad: "#b4637a", c1: "#907aa9", c2: "#56949f", c3: "#b8741f", c4: "#d7827e", c5: "#286983" },
@@ -94,7 +96,7 @@ export const BUILTIN_THEMES: ThemeDef[] = [
   },
   {
     // Gỗ óc chó trên giấy kem. Bản sáng khai sẵn Thang; bản tối sinh từ Nhấn.
-    id: "walnut", label: "Walnut", source: "Pie · gỗ óc chó (sáng + tối)",
+    id: "walnut", label: "Walnut", source: vt("Pie · gỗ óc chó (sáng + tối)"),
     variants: {
       light: { bg: "#F7F1E7", card: "#FFFDF9", line: "#EDE2D0", text: "#22170D", muted: "#7A6450", faint: "#B8A690", accent: "#8A5F32",
         t1: "#8A5F32", t2: "#A87A43", t3: "#C29660", t4: "#D6B78C", t5: "#F4EBDD",

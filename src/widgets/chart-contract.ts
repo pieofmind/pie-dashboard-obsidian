@@ -32,6 +32,7 @@ import { applyRunningCalcs } from "../data/running-calc";
 import { isRollupItems, rawCount } from "../data/rollup";
 import { RollupUnsupportedError } from "../data/errors";
 import { effectiveFields } from "../data/effective-schema";
+import { vt } from "../i18n";
 
 export { sliceByZoom };
 
@@ -42,20 +43,20 @@ export function refLinesOf(values: Array<number | null>, ctx: ChartModelCtx): Re
 }
 
 /** #64 — Ô Kiểu dáng chung "Đường tham chiếu" (khoá chung, giữ khi đổi loại). */
-export const REF_LINES_FIELD: WidgetField = { key: "refLines", label: "Đường tham chiếu", type: "ref-lines", group: "style" };
+export const REF_LINES_FIELD: WidgetField = { key: "refLines", label: vt("Đường tham chiếu"), type: "ref-lines", group: "style" };
 
 /** #65 — Ô Kiểu dáng "Định dạng có điều kiện": quy tắc của widget, ghi đè quy tắc của Field cùng tên. */
-export const COND_RULES_FIELD: WidgetField = { key: "condRules", label: "Định dạng có điều kiện", type: "cond-rules", group: "style" };
+export const COND_RULES_FIELD: WidgetField = { key: "condRules", label: vt("Định dạng có điều kiện"), type: "cond-rules", group: "style" };
 
 /** Vì sao biểu đồ rỗng — mỗi lý do một câu cho người dùng biết phải làm gì. */
 export type EmptyReason = "noRows" | "incompleteSpec" | "allNull" | "noDateField";
 
 /** Câu hiện trong khối rỗng chuẩn. */
 export const EMPTY_TEXT: Record<EmptyReason, string> = {
-  noRows: "Chưa có dòng nào",
-  incompleteSpec: "Chưa đủ Chỉ số — chọn Field cho Chỉ số trong phần Sửa",
-  allNull: "Mọi giá trị đều trống",
-  noDateField: "Phép Gần nhất cần Field ngày — chọn Field ngày cho View hoặc thêm Field kiểu ngày vào Entity",
+  noRows: vt("Chưa có dòng nào"),
+  incompleteSpec: vt("Chưa đủ Chỉ số — chọn Field cho Chỉ số trong phần Sửa"),
+  allNull: vt("Mọi giá trị đều trống"),
+  noDateField: vt("Phép Gần nhất cần Field ngày — chọn Field ngày cho View hoặc thêm Field kiểu ngày vào Entity"),
 };
 
 /** Kết quả hàm mô hình: vẽ được, hoặc rỗng kèm lý do. */
@@ -173,14 +174,14 @@ function formatterOf(config: Record<string, unknown>, field?: FieldSpec, calc?: 
 }
 
 /** #50 — công tắc "Thay đổi cách sắp xếp" (mặc định tắt): bật thì thanh công cụ có nút Sắp xếp. */
-export const SORT_CHANGE_FIELD: WidgetField = { key: "allowSortChange", label: "Thay đổi cách sắp xếp", type: "toggle", defaultOff: true };
+export const SORT_CHANGE_FIELD: WidgetField = { key: "allowSortChange", label: vt("Thay đổi cách sắp xếp"), type: "toggle", defaultOff: true };
 
 /** #56 — công tắc "Thu phóng" (mặc định tắt). `disabledReason` có thì công tắc mờ kèm lý do (Kiểu không có trục liên tục). */
 export function zoomField(disabledReason: WidgetField["disabledReason"]): WidgetField {
-  return { key: "allowZoom", label: "Thu phóng", type: "toggle", defaultOff: true, disabledReason };
+  return { key: "allowZoom", label: vt("Thu phóng"), type: "toggle", defaultOff: true, disabledReason };
 }
 
-export const NO_ZOOM_REASON = "Kiểu này không có trục thời gian/liên tục để phóng to";
+export const NO_ZOOM_REASON = vt("Kiểu này không có trục thời gian/liên tục để phóng to");
 
 function zoomAllowed(c: Record<string, unknown>): boolean {
   return c.allowZoom === true || c.allowZoom === "true";
@@ -237,7 +238,7 @@ export function drillLevelName(st: DrillState, level: string, fields: FieldSpec[
 function attachToolbar(el: HTMLElement, ctx: WidgetCtx, def: { title: string }, config: Record<string, unknown>, rows: AggRow[], spec: DataSpec, fields: FieldSpec[], drill?: DrillState, saved?: DataSpec): void {
   if (ctx.editMode) return;
   const name = (typeof config.title === "string" && config.title.trim()) || def.title;
-  const filters: ToolbarButton = { act: "filters", icon: "filter", tooltip: "Bộ lọc đang áp dụng", run: () => ctx.openAppliedFilters?.() };
+  const filters: ToolbarButton = { act: "filters", icon: "filter", tooltip: vt("Bộ lọc đang áp dụng"), run: () => ctx.openAppliedFilters?.() };
   const setDrill = (l: string | undefined) => ctx.setTempDrill?.(l);
   const label = (k: string) => fields.find((f) => f.key === k)?.label || k;
   const setMetrics = (patch: TempMetrics) => ctx.setTempMetrics?.(mergeTemp(ctx.tempMetrics, patch));
@@ -250,9 +251,9 @@ function attachToolbar(el: HTMLElement, ctx: WidgetCtx, def: { title: string }, 
     filters,
   ];
   const bar = renderWidgetToolbar(el, buttons, [
-    { title: "Xuất dữ liệu (CSV)", icon: "download", run: () => downloadCsv(name, aggRowsToCsv(rows, spec, fields)) },
-    { title: "Đặt lại thao tác", icon: "undo-2", run: () => ctx.resetInteractions?.() },
-    ...(ctx.copyStateLink ? [{ title: "Sao chép link trạng thái", icon: "link", run: () => ctx.copyStateLink?.() }] : []),
+    { title: vt("Xuất dữ liệu (CSV)"), icon: "download", run: () => downloadCsv(name, aggRowsToCsv(rows, spec, fields)) },
+    { title: vt("Đặt lại thao tác"), icon: "undo-2", run: () => ctx.resetInteractions?.() },
+    ...(ctx.copyStateLink ? [{ title: vt("Sao chép link trạng thái"), icon: "link", run: () => ctx.copyStateLink?.() }] : []),
   ]);
   if (drill && !drill.isDefault) renderDrillReset(bar, drillLevelName(drill, drill.current, fields), () => setDrill(undefined));
 }
@@ -327,7 +328,7 @@ export function chartWidget<M>(def: ChartDef<M>): WidgetDef & { switchGroup: Swi
         // shortcut: mẫu chưa có Entity nên không có ngưỡng Trạng thái; đủ vì mẫu chỉ để xem hình dáng.
         paintResult(el, def, run(def.sample, def.sample.length, colorsOf(spec, undefined)), io);
         el.addClass("pd-has-sample");
-        el.createSpan({ cls: "pd-chart-sample", text: "Mẫu" });
+        el.createSpan({ cls: "pd-chart-sample", text: vt("Mẫu") });
         return;
       }
       const resolved = resolveCollectionSpecOrError(el, def.type, config, ctx, "list");
@@ -348,7 +349,7 @@ export function chartWidget<M>(def: ChartDef<M>): WidgetDef & { switchGroup: Swi
       const cmpSet = effectiveCompare(spec, ctx.compareDefault);
       const cmpProp = scope.prop ?? dateProp;
       const cq = cmpSet.mode !== "off" && cmpProp ? compareQuery(scoped, cmpSet, now, cmpProp) : undefined;
-      const cmpOff = cmpSet.mode !== "off" && !cmpProp ? { unavailable: "Entity không có Field ngày" } : undefined;
+      const cmpOff = cmpSet.mode !== "off" && !cmpProp ? { unavailable: vt("Entity không có Field ngày") } : undefined;
       const globals = cq ? cq.current : scoped;
       const modelSpec = cq?.dateRange ? { ...spec, dateRange: cq.dateRange } : spec;
       // #63 AC1 — Chỉ số biểu thức: "Trên từng dòng" tính trước khi gộp, "Sau khi gộp" tính trên giá trị đã gộp.
@@ -387,7 +388,7 @@ export function chartWidget<M>(def: ChartDef<M>): WidgetDef & { switchGroup: Swi
         const measuredOthers = refs.some((r) => r.entity !== own && measuredEntity(r.entity));
         const localFilter = !!resolved.query?.filter && JSON.stringify(resolved.query.filter) !== "{}";
         const name = (id: string) => ctx.store?.getCollection(id)?.name ?? id;
-        if (localFilter && measuredOthers) throw new RelationJoinError(`Bộ lọc của widget / View chỉ áp được lên ${name(own)}, không lên Chỉ số qua Quan hệ — bỏ bộ lọc hoặc bỏ Chỉ số đó.`);
+        if (localFilter && measuredOthers) throw new RelationJoinError(vt("Bộ lọc của widget / View chỉ áp được lên {v0}, không lên Chỉ số qua Quan hệ — bỏ bộ lọc hoặc bỏ Chỉ số đó.", { v0: name(own) }));
         const rowsOf: Record<string, CollectionItem[]> = { [own]: items };
         for (const id of new Set(refs.map((r) => r.entity))) {
           if (id === own) continue;

@@ -2,6 +2,7 @@
 import { normalizePath, type App } from "obsidian";
 import { fromDtcg, legacyToConvert, legacyToUserTheme, toDtcg, uniqueThemeId, userThemeId, USER_THEME_PREFIX, type UserThemeData } from "./theme-file";
 import { setUserThemes, type ThemeDef } from "./theme-roles";
+import { vt } from "./i18n";
 
 const SUB = "Themes";
 /** id của bản nháp Tuỳ chỉnh màu trong sổ Theme (không bao giờ thành file). */
@@ -9,7 +10,7 @@ export const DRAFT_ID = "user-__draft";
 export interface ThemeDraft { data: UserThemeData; editingId?: string; target: string }
 export type UserThemeEntry = { id: string; data: UserThemeData };
 
-const toDef = (e: UserThemeEntry): ThemeDef => ({ id: e.id, label: e.data.name, source: "Theme của bạn", variants: e.data.variants });
+const toDef = (e: UserThemeEntry): ThemeDef => ({ id: e.id, label: e.data.name, source: vt("Theme của bạn"), variants: e.data.variants });
 
 export class UserThemeStore {
   private entries: UserThemeEntry[] = [];
@@ -24,7 +25,7 @@ export class UserThemeStore {
   }
   private path(id: string): string { return `${this.dir()}/${id.slice(USER_THEME_PREFIX.length)}.json`; }
   private publish(): void {
-    const d = this.draft ? [{ id: DRAFT_ID, label: this.draft.data.name, source: "Bản nháp (chưa lưu)", variants: this.draft.data.variants }] : [];
+    const d = this.draft ? [{ id: DRAFT_ID, label: this.draft.data.name, source: vt("Bản nháp (chưa lưu)"), variants: this.draft.data.variants }] : [];
     setUserThemes([...this.entries.map(toDef), ...d]);
   }
 
@@ -36,9 +37,9 @@ export class UserThemeStore {
       for (const f of (await ad.list(this.dir())).files.filter((p) => p.endsWith(".json")).sort()) {
         try {
           const r = fromDtcg(JSON.parse(await ad.read(f)));
-          if (!r.ok) { console.warn("[PieDashboard] bỏ qua file Theme lỗi", f, r.error); continue; }
+          if (!r.ok) { console.warn(vt("[PieDashboard] bỏ qua file Theme lỗi"), f, r.error); continue; }
           out.push({ id: USER_THEME_PREFIX + f.slice(f.lastIndexOf("/") + 1, -5), data: r.theme });
-        } catch (err) { console.warn("[PieDashboard] không đọc được file Theme", f, err); }
+        } catch (err) { console.warn(vt("[PieDashboard] không đọc được file Theme"), f, err); }
       }
     }
     this.entries = out;
@@ -81,7 +82,7 @@ export const initUserThemes = (app: App, baseFolder: () => string): UserThemeSto
 /** #19 — chuyển Theme lưu kiểu cũ thành file. Trả phần CHƯA có file (không chuyển được / ghi lỗi) để giữ lại: không mất dữ liệu. */
 export async function migrateLegacyThemes<T extends { name: string; theme: { accent: string; surface: string } }>(store: UserThemeStore, saved: readonly T[]): Promise<T[]> {
   for (const { src, data } of legacyToConvert(saved, store.list().map((e) => e.data))) {
-    try { await store.save(data); } catch (err) { console.warn("[PieDashboard] chuyển Theme cũ lỗi", src.name, err); }
+    try { await store.save(data); } catch (err) { console.warn(vt("[PieDashboard] chuyển Theme cũ lỗi"), src.name, err); }
   }
   const have = store.list().map((e) => e.data);
   return saved.filter((s) => legacyToUserTheme(s) === null || legacyToConvert([s], have).length > 0);

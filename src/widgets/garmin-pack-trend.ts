@@ -6,6 +6,7 @@ import { SAMPLE_FITNESS_AGE, SAMPLE_VO2_MAX, SAMPLE_INTENSITY, SAMPLE_FLOORS, SA
 import type { Vo2MaxModel, IntensityMinutesModel, FloorsModel, HrvModel } from "./garmin-pack-types";
 import { WEEKDAY, fitnessAgeModel, vo2MaxModel, intensityMinutesModel, floorsModel, hrvModel } from "./garmin-pack-models";
 import { paintFitnessAge } from "./garmin-pack-activity";
+import { vt } from "../i18n";
 
 /* ---------- Nhóm 1 · phong cách "Bảng đo": số lớn + một câu + một biểu đồ tuần ---------- */
 const CW = 260;
@@ -63,14 +64,14 @@ function band(svg: SVGSVGElement, Y: (v: number) => number, lo: number, hi: numb
 
 function paintVo2Max(body: HTMLElement, m: Vo2MaxModel): void {
   const [tLo, tHi] = m.tierRange;
-  statHead(body, String(m.value), "ml/kg/phút", m.statusLabel, m.statusTone, `${m.sport} · ${m.fitnessAgeDesc.split(" · ")[0]}`);
+  statHead(body, String(m.value), vt("ml/kg/phút"), m.statusLabel, m.statusTone, `${m.sport} · ${m.fitnessAgeDesc.split(" · ")[0]}`);
   const hist = m.history.length ? m.history : [m.value];
   const svg = chart(body);
   const Y = yScale(Math.min(...hist, tLo) - 1, Math.max(...hist, tHi) + 1);
   const X = xSlot(hist.length);
   band(svg, Y, tLo, tHi);
   polyline(svg, hist, X, Y);
-  svgText(svg, 0, CH + 14, `${hist.length - 1} ngày trước`, undefined, "start");
+  svgText(svg, 0, CH + 14, vt("{v0} ngày trước", { v0: hist.length - 1 }), undefined, "start");
   svgText(svg, CW, CH + 14, "nay", undefined, "end");
 }
 
@@ -79,10 +80,10 @@ function paintIntensityMinutes(body: HTMLElement, m: IntensityMinutesModel): voi
   statHead(
     body,
     String(m.totalMinutes),
-    `/ ${m.goalMinutes} phút tuần`,
-    reached ? "Đạt mục tiêu" : `Còn ${m.goalMinutes - m.totalMinutes} phút`,
+    vt("/ {goalMinutes} phút tuần", { goalMinutes: m.goalMinutes }),
+    reached ? vt("Đạt mục tiêu") : vt("Còn {v0} phút", { v0: m.goalMinutes - m.totalMinutes }),
     reached ? "var(--pd-ok)" : "var(--pd-muted)",
-    `Hôm nay ${m.todayMinutes} · Mạnh ${m.vigorousMinutes}×2 + Vừa ${m.moderateMinutes}`
+    vt("Hôm nay {todayMinutes} · Mạnh {vigorousMinutes}×2 + Vừa {moderateMinutes}", { todayMinutes: m.todayMinutes, vigorousMinutes: m.vigorousMinutes, moderateMinutes: m.moderateMinutes })
   );
   // Biểu đồ cộng dồn: thấy ngày nào cắt vạch mục tiêu.
   const cum: number[] = [];
@@ -93,7 +94,7 @@ function paintIntensityMinutes(body: HTMLElement, m: IntensityMinutesModel): voi
   dashed(svg, Y(m.goalMinutes));
   polyline(svg, cum, X, Y);
   const cross = cum.findIndex((c) => c >= m.goalMinutes);
-  if (cross >= 0) svgText(svg, X(cross), Y(cum[cross]) - 8, `đạt ${WEEKDAY[(cross + 1) % 7]}`, "var(--pd-accent)", cross === 6 ? "end" : "middle");
+  if (cross >= 0) svgText(svg, X(cross), Y(cum[cross]) - 8, vt("đạt {v0}", { v0: WEEKDAY[(cross + 1) % 7] }), "var(--pd-accent)", cross === 6 ? "end" : "middle");
   for (let i = 0; i < 7; i++) svgText(svg, X(i), CH + 14, WEEKDAY[(i + 1) % 7], undefined, i === 0 ? "start" : i === 6 ? "end" : "middle");
 }
 
@@ -103,10 +104,10 @@ function paintFloors(body: HTMLElement, m: FloorsModel): void {
   statHead(
     body,
     String(m.floors),
-    "tầng hôm nay",
-    `${hit}/${n} ngày ≥ ${m.goal}`,
+    vt("tầng hôm nay"),
+    vt("{hit}/{n} ngày ≥ {goal}", { hit, n, goal: m.goal }),
     hit === n ? "var(--pd-ok)" : "var(--pd-muted)",
-    `Xuống ${m.floorsDescended} tầng · leo ≈ ${Math.round(m.metersAscended)} m`
+    vt("Xuống {floorsDescended} tầng · leo ≈ {v1} m", { floorsDescended: m.floorsDescended, v1: Math.round(m.metersAscended) })
   );
   const svg = chart(body);
   const vals = n ? m.daily : [m.floors];
@@ -123,7 +124,7 @@ function paintFloors(body: HTMLElement, m: FloorsModel): void {
 }
 
 function paintHrv(body: HTMLElement, m: HrvModel): void {
-  statHead(body, String(m.lastNight), "ms", m.status, m.statusTone, `TB 7 đêm ${m.weeklyAvg} ms · dải chuẩn ${m.baselineLow}–${m.baselineHigh}`);
+  statHead(body, String(m.lastNight), "ms", m.status, m.statusTone, vt("TB 7 đêm {weeklyAvg} ms · dải chuẩn {baselineLow}–{baselineHigh}", { weeklyAvg: m.weeklyAvg, baselineLow: m.baselineLow, baselineHigh: m.baselineHigh }));
   const vals = m.nights.length ? m.nights : [m.lastNight];
   const svg = chart(body);
   const Y = yScale(Math.min(...vals, m.weeklyAvg) - 5, Math.max(...vals, m.weeklyAvg) + 5);
@@ -136,25 +137,25 @@ function paintHrv(body: HTMLElement, m: HrvModel): void {
 
 export const garminVo2MaxWidget: WidgetDef = {
   type: "garmin-vo2max",
-  title: "VO2 Max khi chạy",
+  title: vt("VO2 Max khi chạy"),
   icon: "activity",
-  desc: "VO2 Max hiện tại, hạng thể lực Cooper và đường VO2 theo ngày so với dải của hạng",
+  desc: vt("VO2 Max hiện tại, hạng thể lực Cooper và đường VO2 theo ngày so với dải của hạng"),
   defaultSize: { w: 3, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-vo2max"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "VO2 Max khi chạy"),
+      title: str(c.title, vt("VO2 Max khi chạy")),
       icon: "activity",
       type: "VO2 MAX",
-      sub: "Dung tích oxy tối đa & Thể lực tim mạch",
+      sub: vt("Dung tích oxy tối đa & Thể lực tim mạch"),
       cls: "pdw-lp-garmin-vo2",
     });
 
@@ -171,25 +172,25 @@ export const garminVo2MaxWidget: WidgetDef = {
 
 export const garminIntensityMinutesWidget: WidgetDef = {
   type: "garmin-intensity-minutes",
-  title: "Số phút cường độ",
+  title: vt("Số phút cường độ"),
   icon: "zap",
-  desc: "Tổng phút cường độ tuần (Mạnh tính ×2), đường cộng dồn T2–CN cắt vạch mục tiêu tuần",
+  desc: vt("Tổng phút cường độ tuần (Mạnh tính ×2), đường cộng dồn T2–CN cắt vạch mục tiêu tuần"),
   defaultSize: { w: 3, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-intensity-minutes"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Số phút cường độ"),
+      title: str(c.title, vt("Số phút cường độ")),
       icon: "zap",
       type: "INTENSITY",
-      sub: "Phút vận động Vừa (1x) & Mạnh (2x) trong tuần",
+      sub: vt("Phút vận động Vừa (1x) & Mạnh (2x) trong tuần"),
       cls: "pdw-lp-garmin-int",
     });
 
@@ -206,25 +207,25 @@ export const garminIntensityMinutesWidget: WidgetDef = {
 
 export const garminFloorsWidget: WidgetDef = {
   type: "garmin-floors",
-  title: "Số tầng leo",
+  title: vt("Số tầng leo"),
   icon: "trending-up",
-  desc: "Số tầng leo hôm nay, cột 7 ngày gần nhất so với mốc mục tiêu mỗi ngày",
+  desc: vt("Số tầng leo hôm nay, cột 7 ngày gần nhất so với mốc mục tiêu mỗi ngày"),
   defaultSize: { w: 3, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-floors"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Số tầng leo"),
+      title: str(c.title, vt("Số tầng leo")),
       icon: "trending-up",
       type: "FLOORS",
-      sub: "Số tầng leo lên, đi xuống & Chuỗi 7 ngày",
+      sub: vt("Số tầng leo lên, đi xuống & Chuỗi 7 ngày"),
       cls: "pdw-lp-garmin-floors",
     });
 
@@ -241,25 +242,25 @@ export const garminFloorsWidget: WidgetDef = {
 
 export const garminHrvWidget: WidgetDef = {
   type: "garmin-hrv",
-  title: "Biến thiên nhịp tim (HRV)",
+  title: vt("Biến thiên nhịp tim (HRV)"),
   icon: "heart",
-  desc: "HRV đêm qua, đường 7 đêm gần nhất so với trung bình tuần và dải chuẩn cá nhân",
+  desc: vt("HRV đêm qua, đường 7 đêm gần nhất so với trung bình tuần và dải chuẩn cá nhân"),
   defaultSize: { w: 3, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-hrv"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Biến thiên nhịp tim (HRV)"),
+      title: str(c.title, vt("Biến thiên nhịp tim (HRV)")),
       icon: "heart",
       type: "HRV STATUS",
-      sub: "Chỉ số đêm qua, TB 7 ngày & Dải baseline",
+      sub: vt("Chỉ số đêm qua, TB 7 ngày & Dải baseline"),
       cls: "pdw-lp-garmin-hrv",
     });
 
@@ -276,25 +277,25 @@ export const garminHrvWidget: WidgetDef = {
 
 export const garminFitnessAgeWidget: WidgetDef = {
   type: "garmin-fitness-age",
-  title: "Tuổi thể chất & Thành phần cơ thể",
+  title: vt("Tuổi thể chất & Thành phần cơ thể"),
   icon: "heart-pulse",
-  desc: "Tuổi thể chất, thanh trượt mục tiêu và 3 đòn bẩy cải thiện sức khỏe",
+  desc: vt("Tuổi thể chất, thanh trượt mục tiêu và 3 đòn bẩy cải thiện sức khỏe"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-fitness-age"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Tuổi thể chất & Thành phần cơ thể"),
+      title: str(c.title, vt("Tuổi thể chất & Thành phần cơ thể")),
       icon: "heart-pulse",
       type: "FITNESS AGE",
-      sub: "Ước tính tuổi sinh học theo vận động và chỉ số cơ thể",
+      sub: vt("Ước tính tuổi sinh học theo vận động và chỉ số cơ thể"),
       cls: "pdw-lp-garmin-fit",
     });
 

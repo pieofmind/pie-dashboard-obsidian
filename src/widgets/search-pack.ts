@@ -13,6 +13,7 @@ import {
   tagGroup, tipsGroup, type Chip, type Group, type Hist, type How, type Item, type Openers,
 } from "./search-sources";
 import { str } from "./life-kit";
+import { vt } from "../i18n";
 
 const HIST_KEY = "pie-dashboard-search-history";
 const DEBOUNCE = 140;
@@ -71,7 +72,7 @@ async function fillDetail(ctx: WidgetCtx, det: HTMLElement, it: Item, alive: () 
     det.createEl("h2", { text: it.title });
     det.createDiv({ cls: "pdw-sx-path", text: f.parent?.path || "/" });
     const img = det.createEl("img", { cls: "pdw-sx-img", attr: { src: ctx.app.vault.getResourcePath(f), alt: it.title } });
-    img.onerror = () => img.replaceWith(createDiv({ cls: "pdw-sx-path", text: "Không mở được ảnh" }));
+    img.onerror = () => img.replaceWith(createDiv({ cls: "pdw-sx-path", text: vt("Không mở được ảnh") }));
     return true;
   }
   if (kind !== "note" || f.extension !== "md") return false;
@@ -97,42 +98,42 @@ async function fillDetail(ctx: WidgetCtx, det: HTMLElement, it: Item, alive: () 
 }
 
 const ENGINES = ["tu-tim", "quick-switcher", "omnisearch"] as const;
-const TYPE_FIELDS = CHIPS.filter(([k]) => k !== "all").map(([k, l]) => ({ key: `type_${k}`, label: `Hiện loại: ${l}`, type: "toggle" as const }));
+const TYPE_FIELDS = CHIPS.filter(([k]) => k !== "all").map(([k, l]) => ({ key: `type_${k}`, label: vt("Hiện loại: {l}", { l }), type: "toggle" as const }));
 /** Ô cũ `showWeb: false` tắt mọi trả lời ra mạng. */
 const answerOn = (cfg: Record<string, unknown>, key: string, net: boolean) => on(cfg[key]) && !(net && cfg[key] === undefined && cfg.showWeb === false);
 
 export const searchBarWidget: WidgetDef = {
   type: "search-bar",
-  title: "Thanh tìm kiếm",
+  title: vt("Thanh tìm kiếm"),
   icon: "search",
-  desc: "Tìm note, mở dashboard, chạy lệnh (>), tính nhẩm, tỷ giá (100 usd vnd), Wikipedia (wiki …)",
+  desc: vt("Tìm note, mở dashboard, chạy lệnh (>), tính nhẩm, tỷ giá (100 usd vnd), Wikipedia (wiki …)"),
   defaultSize: { w: 8, h: 3 },
   category: "personal",
   shell: "bare",
   fields: [
-    { key: "placeholder", label: "Chữ gợi ý", type: "text", placeholder: "Tìm note, lệnh, phép tính…" },
-    { key: "filterStyle", label: "Kiểu bộ lọc loại file", type: "select", options: [...FILTER_STYLES] },
-    { key: "engine", label: "Bộ máy tìm (tu-tim / quick-switcher / omnisearch)", type: "select", options: [...ENGINES] },
-    { key: "showNotes", label: "Tìm note", type: "toggle" },
-    { key: "showDashboards", label: "Tìm dashboard", type: "toggle" },
-    { key: "searchContent", label: "Tìm cả trong nội dung note", type: "toggle" },
-    { key: "showCalc", label: "Trả lời nhanh: tính nhẩm", type: "toggle" },
-    { key: "showFx", label: "Trả lời nhanh: đổi tiền (ra mạng)", type: "toggle" },
-    { key: "showStock", label: "Trả lời nhanh: cổ phiếu, crypto (ra mạng)", type: "toggle" },
-    { key: "showWeather", label: "Trả lời nhanh: thời tiết (ra mạng)", type: "toggle" },
-    { key: "showWiki", label: "Trả lời nhanh: Wikipedia (ra mạng)", type: "toggle" },
-    { key: "wikiLang", label: "Ngôn ngữ Wikipedia", type: "text", placeholder: "vi" },
-    { key: "showRandom", label: "Trả lời nhanh: đồng xu, xúc xắc, số ngẫu nhiên", type: "toggle" },
-    { key: "showDates", label: "Trả lời nhanh: ngày tháng", type: "toggle" },
-    { key: "showWorldTime", label: "Trả lời nhanh: giờ ở nơi khác", type: "toggle" },
-    { key: "showNewNote", label: "Hiện nút cạnh ô tìm", type: "toggle" },
-    { key: "buttonAction", label: "Nút cạnh ô tìm làm gì (note-moi / tim-web)", type: "select", options: ["note-moi", "tim-web"] },
-    { key: "webEngine", label: "Trang tìm trên web", type: "select", options: Object.keys(WEB_ENGINES) },
-    { key: "newNoteText", label: "Chữ trên nút Note mới", type: "text", placeholder: "Note mới" },
-    { key: "newNoteTemplate", label: "Mẫu cho note mới (để trống = note trống)", type: "file-suggest" },
-    { key: "newNoteFolder", label: "Thư mục note mới (để trống = nơi Obsidian đặt note mới)", type: "folder-suggest" },
-    { key: "newNoteName", label: "Tên note mới: {{query}} chữ đang gõ, {{date}}, {{date:DD-MM}}, {{time}}", type: "text", placeholder: "{{query}}" },
-    { key: "onlyShownTypes", label: "Chỉ tìm các loại file đang hiện", type: "toggle" },
+    { key: "placeholder", label: vt("Chữ gợi ý"), type: "text", placeholder: vt("Tìm note, lệnh, phép tính…") },
+    { key: "filterStyle", label: vt("Kiểu bộ lọc loại file"), type: "select", options: [...FILTER_STYLES] },
+    { key: "engine", label: vt("Bộ máy tìm (tu-tim / quick-switcher / omnisearch)"), type: "select", options: [...ENGINES] },
+    { key: "showNotes", label: vt("Tìm note"), type: "toggle" },
+    { key: "showDashboards", label: vt("Tìm dashboard"), type: "toggle" },
+    { key: "searchContent", label: vt("Tìm cả trong nội dung note"), type: "toggle" },
+    { key: "showCalc", label: vt("Trả lời nhanh: tính nhẩm"), type: "toggle" },
+    { key: "showFx", label: vt("Trả lời nhanh: đổi tiền (ra mạng)"), type: "toggle" },
+    { key: "showStock", label: vt("Trả lời nhanh: cổ phiếu, crypto (ra mạng)"), type: "toggle" },
+    { key: "showWeather", label: vt("Trả lời nhanh: thời tiết (ra mạng)"), type: "toggle" },
+    { key: "showWiki", label: vt("Trả lời nhanh: Wikipedia (ra mạng)"), type: "toggle" },
+    { key: "wikiLang", label: vt("Ngôn ngữ Wikipedia"), type: "text", placeholder: "vi" },
+    { key: "showRandom", label: vt("Trả lời nhanh: đồng xu, xúc xắc, số ngẫu nhiên"), type: "toggle" },
+    { key: "showDates", label: vt("Trả lời nhanh: ngày tháng"), type: "toggle" },
+    { key: "showWorldTime", label: vt("Trả lời nhanh: giờ ở nơi khác"), type: "toggle" },
+    { key: "showNewNote", label: vt("Hiện nút cạnh ô tìm"), type: "toggle" },
+    { key: "buttonAction", label: vt("Nút cạnh ô tìm làm gì (note-moi / tim-web)"), type: "select", options: ["note-moi", "tim-web"] },
+    { key: "webEngine", label: vt("Trang tìm trên web"), type: "select", options: Object.keys(WEB_ENGINES) },
+    { key: "newNoteText", label: vt("Chữ trên nút Note mới"), type: "text", placeholder: vt("Note mới") },
+    { key: "newNoteTemplate", label: vt("Mẫu cho note mới (để trống = note trống)"), type: "file-suggest" },
+    { key: "newNoteFolder", label: vt("Thư mục note mới (để trống = nơi Obsidian đặt note mới)"), type: "folder-suggest" },
+    { key: "newNoteName", label: vt("Tên note mới: {{query}} chữ đang gõ, {{date}}, {{date:DD-MM}}, {{time}}"), type: "text", placeholder: "{{query}}" },
+    { key: "onlyShownTypes", label: vt("Chỉ tìm các loại file đang hiện"), type: "toggle" },
     ...TYPE_FIELDS,
   ],
   render(el, inst, ctx) {
@@ -140,7 +141,7 @@ export const searchBarWidget: WidgetDef = {
     const app = ctx.app;
     const style = filterStyleOf(cfg);
     const op = openers(ctx);
-    const basePh = str(cfg.placeholder, "Tìm note, lệnh, phép tính…");
+    const basePh = str(cfg.placeholder, vt("Tìm note, lệnh, phép tính…"));
     el.addClass("pdw", "pdw-sx", `is-${style}`);
 
     const head = el.createDiv({ cls: "pdw-sx-head" });
@@ -148,25 +149,25 @@ export const searchBarWidget: WidgetDef = {
     const pill = top.createDiv({ cls: "pdw-sx-pill" });
     const scopeB = style === "trong-o-tim" ? pill.createEl("button", { cls: "pdw-sx-scope", attr: { "aria-haspopup": "true" } }) : null;
     if (!scopeB) setIcon(pill.createSpan({ cls: "pdw-sx-glass" }), "search");
-    const input = pill.createEl("input", { cls: "pdw-sx-in", type: "text", attr: { "aria-label": "Tìm kiếm", autocomplete: "off", spellcheck: "false" } });
+    const input = pill.createEl("input", { cls: "pdw-sx-in", type: "text", attr: { "aria-label": vt("Tìm kiếm"), autocomplete: "off", spellcheck: "false" } });
     pill.onclick = (e) => { if (e.target === pill) input.focus(); };
     if (on(cfg.showNewNote)) {
       const web = cfg.buttonAction === "tim-web";
       const nb = top.createEl("button", { cls: "pdw-sx-new" });
       setIcon(nb.createSpan(), web ? "globe" : "plus");
-      nb.appendText(web ? "Tìm trên web" : str(cfg.newNoteText, "Note mới"));
+      nb.appendText(web ? vt("Tìm trên web") : str(cfg.newNoteText, vt("Note mới")));
       nb.onclick = async () => {
         if (web) { if (input.value.trim()) window.open(webSearchUrl(cfg.webEngine, input.value)); else input.focus(); return; }
         const f = await createNote(app, { folder: cfg.newNoteFolder, template: cfg.newNoteTemplate, name: cfg.newNoteName }, input.value);
         if (f) op.file(f, "open");
       };
     }
-    const chipsEl = style === "hang-nut" ? head.createDiv({ cls: "pdw-sx-chips", attr: { role: "radiogroup", "aria-label": "Lọc loại" } }) : null;
+    const chipsEl = style === "hang-nut" ? head.createDiv({ cls: "pdw-sx-chips", attr: { role: "radiogroup", "aria-label": vt("Lọc loại") } }) : null;
     const menu = scopeB ? head.createDiv({ cls: "pdw-sx-menu" }) : null;
     // Lớp nổi dưới ô tìm (như Hearth): không chiếm chỗ trong thẻ, đè lên dashboard bên dưới.
     const panel = head.createDiv({ cls: "pdw-sx-panel", attr: { role: "listbox" } });
     const grid = panel.createDiv({ cls: "pdw-sx-grid" });
-    const rail = style === "cot-trai" ? grid.createDiv({ cls: "pdw-sx-rail", attr: { role: "radiogroup", "aria-label": "Lọc loại" } }) : null;
+    const rail = style === "cot-trai" ? grid.createDiv({ cls: "pdw-sx-rail", attr: { role: "radiogroup", "aria-label": vt("Lọc loại") } }) : null;
     const list = grid.createDiv({ cls: "pdw-sx-list" });
     const det = grid.createDiv({ cls: "pdw-sx-det" });
     const foot = panel.createDiv({ cls: "pdw-sx-foot" });
@@ -199,7 +200,7 @@ export const searchBarWidget: WidgetDef = {
       b.onclick = (e) => { e.preventDefault(); pick(k === chip && k !== "all" ? "all" : k); };
     };
     const paintFilters = () => {
-      input.placeholder = chip === "all" ? basePh : `Tìm trong ${label(chip).toLowerCase()}…`;
+      input.placeholder = chip === "all" ? basePh : vt("Tìm trong {v0}…", { v0: label(chip).toLowerCase() });
       if (chipsEl) { chipsEl.empty(); for (const k of shown()) filterButton(chipsEl, k, "pdw-sx-chip", false); }
       if (rail) { rail.empty(); for (const k of shown()) filterButton(rail, k, "pdw-sx-rit", true); }
       if (scopeB) {
@@ -221,7 +222,7 @@ export const searchBarWidget: WidgetDef = {
     const act = (it: Item | undefined, how: How = "open") => {
       if (!it) return;
       const g = groups.find((x) => x.calc);
-      if (!it.run && !it.fill && g?.calc) { void navigator.clipboard?.writeText(Number.isFinite(g.calc.raw) ? String(g.calc.raw) : g.calc.value); new Notice(`Đã chép ${g.calc.value}`); return; }
+      if (!it.run && !it.fill && g?.calc) { void navigator.clipboard?.writeText(Number.isFinite(g.calc.raw) ? String(g.calc.raw) : g.calc.value); new Notice(vt("Đã chép {value}", { value: g.calc.value })); return; }
       if (it.fill !== undefined) { input.value = it.fill; update(); input.focus(); return; }
       if (it.file || it.icon === "dash") remember();
       it.run?.(how);
@@ -231,16 +232,16 @@ export const searchBarWidget: WidgetDef = {
       const it = flat[sel];
       if (!it?.run) return;
       const m = new Menu();
-      m.addItem((i) => i.setTitle("Mở").setIcon("file").onClick(() => act(it)));
+      m.addItem((i) => i.setTitle(vt("Mở")).setIcon("file").onClick(() => act(it)));
       if (it.file) {
         const f = it.file;
-        m.addItem((i) => i.setTitle("Mở trong tab mới").setIcon("file-plus").onClick(() => act(it, "tab")));
-        m.addItem((i) => i.setTitle("Mở cạnh bên").setIcon("columns-2").onClick(() => act(it, "split")));
-        m.addItem((i) => i.setTitle("Chép link").setIcon("link").onClick(() => {
+        m.addItem((i) => i.setTitle(vt("Mở trong tab mới")).setIcon("file-plus").onClick(() => act(it, "tab")));
+        m.addItem((i) => i.setTitle(vt("Mở cạnh bên")).setIcon("columns-2").onClick(() => act(it, "split")));
+        m.addItem((i) => i.setTitle(vt("Chép link")).setIcon("link").onClick(() => {
           void navigator.clipboard?.writeText(app.fileManager.generateMarkdownLink(f, ""));
-          new Notice("Đã chép link");
+          new Notice(vt("Đã chép link"));
         }));
-        m.addItem((i) => i.setTitle("Hiện trong cây thư mục").setIcon("folder-open").onClick(() => op.folder(f)));
+        m.addItem((i) => i.setTitle(vt("Hiện trong cây thư mục")).setIcon("folder-open").onClick(() => op.folder(f)));
       }
       if (e instanceof MouseEvent) m.showAtMouseEvent(e);
       else { const r = input.getBoundingClientRect(); m.showAtPosition({ x: r.left, y: r.bottom }); }
@@ -253,9 +254,9 @@ export const searchBarWidget: WidgetDef = {
       const q = input.value.trim();
       const total = groups.reduce((n, g) => n + (g.count ? Number(g.count.replace(/\D/g, "")) || g.items.length : g.items.length), 0);
       const status = groups.some((g) => g.calc) ? ""
-        : groups[0]?.title === "Tìm gần đây" ? "Tìm gần đây"
+        : groups[0]?.title === vt("Tìm gần đây") ? vt("Tìm gần đây")
         : !q && chip === "all" ? ""
-        : `${chip !== "all" ? label(chip) + ": " : ""}${fmtCount(total)} kết quả`;
+        : vt("{v0}{v1} kết quả", { v0: chip !== "all" ? label(chip) + ": " : "", v1: fmtCount(total) });
       if (status) foot.createSpan({ cls: "pdw-sx-st", text: status });
       const btn = (text: string, keys: string, pri: boolean, fn: (e: MouseEvent) => void) => {
         const b = foot.createEl("button", { cls: "pdw-sx-act" + (pri ? " is-pri" : ""), text });
@@ -263,13 +264,13 @@ export const searchBarWidget: WidgetDef = {
         b.onclick = fn;
       };
       if (!flat.length && !groups.some((g) => g.calc)) {
-        if (q) btn("Tìm trên web", "↵", true, () => window.open(webSearchUrl(cfg.webEngine, q)));
+        if (q) btn(vt("Tìm trên web"), "↵", true, () => window.open(webSearchUrl(cfg.webEngine, q)));
         return;
       }
-      if (it?.file) btn("Tab mới", "⌘↵", false, () => act(it, "tab"));
-      if (it?.run) btn("Hành động", "⌘K", false, (e) => actionMenu(e));
+      if (it?.file) btn(vt("Tab mới"), "⌘↵", false, () => act(it, "tab"));
+      if (it?.run) btn(vt("Hành động"), "⌘K", false, (e) => actionMenu(e));
       const calc = groups.find((g) => g.calc);
-      btn(it?.verb ?? (calc && !it ? "Chép" : "Mở"), "↵", true, () => act(it ?? { icon: "calc", title: "" }));
+      btn(it?.verb ?? (calc && !it ? vt("Chép") : vt("Mở")), "↵", true, () => act(it ?? { icon: "calc", title: "" }));
     };
 
     const showDetail = () => {
@@ -296,8 +297,8 @@ export const searchBarWidget: WidgetDef = {
         panel.removeClass("has-det");
         const none = list.createDiv({ cls: "pdw-sx-none" });
         iconTile(none, "search");
-        if (q) { none.createEl("b", { text: `Không thấy "${q}"` }); none.appendText("Thử bớt chữ, hoặc chọn loại khác."); }
-        else { none.createEl("b", { text: "Gõ để tìm" }); none.appendText("Tên note, nội dung, #tag, thuộc tính:giá trị, >lệnh, phép tính."); }
+        if (q) { none.createEl("b", { text: vt("Không thấy \"{q}\"", { q }) }); none.appendText(vt("Thử bớt chữ, hoặc chọn loại khác.")); }
+        else { none.createEl("b", { text: vt("Gõ để tìm") }); none.appendText(vt("Tên note, nội dung, #tag, thuộc tính:giá trị, >lệnh, phép tính.")); }
         drawFoot();
         return;
       }
@@ -311,7 +312,7 @@ export const searchBarWidget: WidgetDef = {
           v.createDiv({ cls: "pdw-sx-q", text: g.calc.expr });
           v.createDiv({ cls: "pdw-sx-v" + (g.calc.value.length > 14 ? " is-long" : ""), text: g.calc.value });
           a.createSpan({ cls: "pdw-sx-sp" });
-          const cp = a.createEl("button", { cls: "pdw-sx-cp", text: "Chép" });
+          const cp = a.createEl("button", { cls: "pdw-sx-cp", text: vt("Chép") });
           kb(cp, "↵");
           cp.onclick = () => act({ icon: "calc", title: "" });
         }
@@ -331,16 +332,16 @@ export const searchBarWidget: WidgetDef = {
         if (rest) {
           const b = list.createEl("button", { cls: "pdw-sx-more" });
           setIcon(b.createSpan({ cls: "pdw-sx-mi" }), "chevron-down");
-          b.createSpan({ text: `Hiện thêm ${fmtCount(Math.min(rest, MORE_STEP))} kết quả` });
-          b.createEl("small", { text: `còn ${fmtCount(rest)}` });
+          b.createSpan({ text: vt("Hiện thêm {v0} kết quả", { v0: fmtCount(Math.min(rest, MORE_STEP)) }) });
+          b.createEl("small", { text: vt("còn {v0}", { v0: fmtCount(rest) }) });
           b.onclick = () => { g.items.push(...g.more!.splice(0, MORE_STEP)); const keep = list.scrollTop; draw(); list.scrollTop = keep; };
         }
       }
       if (!q && chip === "all") {
         const h = list.createDiv({ cls: "pdw-sx-hint" });
-        h.appendText("Gõ ");
+        h.appendText(vt("Gõ "));
         h.createEl("code", { text: "?" });
-        h.appendText(" để xem mẹo tìm");
+        h.appendText(vt(" để xem mẹo tìm"));
       }
       if (sel >= flat.length) sel = 0;
       drawFoot();
@@ -354,7 +355,7 @@ export const searchBarWidget: WidgetDef = {
       if (engine === "omnisearch") {
         void omniGroup(app, text, op).then((g) => {
           if (!alive()) return;
-          if (g === null) groups.push({ title: "Omnisearch", items: [{ icon: "search", title: "Chưa bật plugin Omnisearch", path: "Cài và bật Omnisearch, hoặc đổi Bộ máy tìm về tu-tim" }] });
+          if (g === null) groups.push({ title: "Omnisearch", items: [{ icon: "search", title: vt("Chưa bật plugin Omnisearch"), path: vt("Cài và bật Omnisearch, hoặc đổi Bộ máy tìm về tu-tim") }] });
           else groups.push(...g);
           draw();
         });
@@ -365,7 +366,7 @@ export const searchBarWidget: WidgetDef = {
         const named = new Set(groups.flatMap((g) => [...g.items, ...(g.more ?? [])]).map((i) => i.file?.path).filter(Boolean) as string[]);
         let content: Group | null = null;
         void scanContent(app, text, named, alive, op, (h) => {
-          if (!content) { content = { title: "Trong nội dung", items: [] }; groups.push(content); }
+          if (!content) { content = { title: vt("Trong nội dung"), items: [] }; groups.push(content); }
           content.items.push(h);
           content.count = String(content.items.length);
           const keep = sel;
@@ -385,10 +386,10 @@ export const searchBarWidget: WidgetDef = {
       groups = [];
       // Nhóm "Đang tra…" giữ chỗ ở đầu danh sách; xong thì thay đúng nhóm đó, không xoá kết quả note bên dưới.
       const pending = (p: Promise<Group>) => {
-        const ph: Group = { title: "Đang tra…", items: [] };
+        const ph: Group = { title: vt("Đang tra…"), items: [] };
         groups.unshift(ph);
         const put = (g: Group) => { if (!alive()) return; const i = groups.indexOf(ph); if (i >= 0) groups.splice(i, 1, g); draw(); };
-        p.then(put).catch((e) => put({ title: "Ra mạng", items: [{ icon: "web", title: netMsg(e) }] }));
+        p.then(put).catch((e) => put({ title: vt("Ra mạng"), items: [{ icon: "web", title: netMsg(e) }] }));
       };
       if (q.kind === "empty") {
         if (chip === "all") { const h = historyGroup(hist()); groups = h ? [h] : []; }
@@ -397,7 +398,7 @@ export const searchBarWidget: WidgetDef = {
       else if (q.kind === "command") groups = [commandGroup(app, q.text)];
       else if (q.kind === "tag") groups = [tagGroup(app, q.text, op)];
       else if (q.kind === "prop") groups = [propGroup(app, q.key, q.value, op)];
-      else if (q.kind === "calc") groups = [{ title: "Tính nhẩm", items: [], calc: { expr: `${q.text} =`, value: formatNumber(q.value), raw: q.value } }];
+      else if (q.kind === "calc") groups = [{ title: vt("Tính nhẩm"), items: [], calc: { expr: `${q.text} =`, value: formatNumber(q.value), raw: q.value } }];
       else if (q.kind === "fx" || q.kind === "wiki") pending(fxWikiGroup(q, str(cfg.wikiLang, "vi")));
       else {
         const now = new Date();
@@ -406,11 +407,11 @@ export const searchBarWidget: WidgetDef = {
           ?? (answerOn(cfg, "showWorldTime", false) ? worldTimeAnswer(q.text, now) : null);
         const ask = remoteAsk(q.text);
         const askOn = ask && answerOn(cfg, ask.kind === "weather" ? "showWeather" : "showStock", true);
-        if (ans) groups.push({ title: ans.kind === "random" ? "Ngẫu nhiên" : ans.kind === "date" ? "Ngày tháng" : "Giờ", items: [], calc: { expr: ans.expr, value: ans.value, raw: Number.NaN } });
+        if (ans) groups.push({ title: ans.kind === "random" ? vt("Ngẫu nhiên") : ans.kind === "date" ? vt("Ngày tháng") : vt("Giờ"), items: [], calc: { expr: ans.expr, value: ans.value, raw: Number.NaN } });
         else if (ask && askOn) pending(askGroup(ask));
         textSearch(q.text, alive);
       }
-      groups = groups.filter((g) => g.items.length || g.calc || g.title === "Đang tra…");
+      groups = groups.filter((g) => g.items.length || g.calc || g.title === vt("Đang tra…"));
       draw();
     };
 

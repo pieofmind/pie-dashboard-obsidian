@@ -8,6 +8,7 @@ import { dashboardEntityIds, knownEntityIds } from "./data/dashboard-entities";
 import { migrateImportPart, importVersion } from "./store-migrate";
 import { StoreCore } from "./store-core";
 import { StoreEntities } from "./store-entities";
+import { vt } from "./i18n";
 
 export class StoreTemplates extends StoreEntities {
   async addDashboardFromTemplate(name: string, bundle: DashboardTemplateBundle): Promise<DashboardDef> {
@@ -50,7 +51,7 @@ export class StoreTemplates extends StoreEntities {
     const { relations, conflicts } = mergeRelationsReport(this.getRelations(), incoming, new Set(collections.map((c) => c.id)));
     const name = (id: string) => collections.find((c) => c.id === id)?.name ?? id;
     // Cặp Entity đã có Quan hệ khác trong vault: giữ cái đang có, nói rõ — widget gói dùng khoá khác có thể ra số khác.
-    if (conflicts.length) new Notice(`Pie Dashboard: giữ Quan hệ đang có, bỏ ${conflicts.length} Quan hệ của gói trùng cặp nhưng khác cột khoá: ${conflicts.map((r) => `${name(r.fromEntity)} → ${name(r.toEntity)} qua ${r.fromField}`).join("; ")}.`, 12000);
+    if (conflicts.length) new Notice(vt("Pie Dashboard: giữ Quan hệ đang có, bỏ {length} Quan hệ của gói trùng cặp nhưng khác cột khoá: {v1}.", { length: conflicts.length, v1: conflicts.map((r) => `${name(r.fromEntity)} → ${name(r.toEntity)} qua ${r.fromField}`).join("; ") }), 12000);
     return { relations };
   }
 

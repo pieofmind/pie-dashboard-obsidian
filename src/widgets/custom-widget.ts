@@ -3,6 +3,7 @@ import { isOffline } from "../data/net-gate";
 import { kpiTile } from "./workspace-render";
 import { THEME_LISTENER, parseBlocks, sandboxCss, type Block } from "./custom-widget-model";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /* ============================================================
    Widget Tuỳ chỉnh — người dùng dán JSON hoặc HTML khi Pie chưa có widget họ cần.
@@ -11,20 +12,9 @@ import { str as toText } from "../data/json-read";
      được vault/Obsidian/cookie. Pie bơm sẵn biến màu + class mẫu để code tự theo style.
    ============================================================ */
 
-export const CUSTOM_JSON_SAMPLE = `{
-  "blocks": [
-    { "type": "stat", "label": "Doanh thu tháng", "value": "1.24B", "trend": "+12% so tháng trước" },
-    { "type": "progress", "label": "Mục tiêu quý", "value": 68, "max": 100 },
-    { "type": "list", "title": "Việc chính", "items": ["Chốt hợp đồng A", "Gửi báo giá B"] },
-    { "type": "table", "columns": ["Kênh", "Lead"], "rows": [["Facebook", 42], ["Zalo", 17]] }
-  ]
-}`;
+export const CUSTOM_JSON_SAMPLE = vt("{\n  \"blocks\": [\n    { \"type\": \"stat\", \"label\": \"Doanh thu tháng\", \"value\": \"1.24B\", \"trend\": \"+12% so tháng trước\" },\n    { \"type\": \"progress\", \"label\": \"Mục tiêu quý\", \"value\": 68, \"max\": 100 },\n    { \"type\": \"list\", \"title\": \"Việc chính\", \"items\": [\"Chốt hợp đồng A\", \"Gửi báo giá B\"] },\n    { \"type\": \"table\", \"columns\": [\"Kênh\", \"Lead\"], \"rows\": [[\"Facebook\", 42], [\"Zalo\", 17]] }\n  ]\n}");
 
-export const CUSTOM_HTML_SAMPLE = `<div class="pd-card">
-  <div class="pd-muted">Khách mới hôm nay</div>
-  <div class="pd-stat" id="n">0</div>
-  <button class="pd-btn" onclick="n.textContent = +n.textContent + 1">+1</button>
-</div>`;
+export const CUSTOM_HTML_SAMPLE = vt("<div class=\"pd-card\">\n  <div class=\"pd-muted\">Khách mới hôm nay</div>\n  <div class=\"pd-stat\" id=\"n\">0</div>\n  <button class=\"pd-btn\" onclick=\"n.textContent = +n.textContent + 1\">+1</button>\n</div>");
 
 const s = (v: unknown) => toText(v);
 
@@ -60,7 +50,7 @@ function renderHtml(el: HTMLElement, html: string): () => void {
     return { vars: Object.fromEntries(TOKENS.map((k) => [k, cs.getPropertyValue(k).trim()])), font: cs.fontFamily };
   };
   const first = read();
-  const frame = el.createEl("iframe", { cls: "pdw-cw-frame", attr: { sandbox: "allow-scripts", title: "Widget tuỳ chỉnh" } });
+  const frame = el.createEl("iframe", { cls: "pdw-cw-frame", attr: { sandbox: "allow-scripts", title: vt("Widget tuỳ chỉnh") } });
   // Chế độ riêng tư: CSP chặn mọi tải mạng của code trong hộp cát (fetch, ảnh/script ngoài).
   const csp = isOffline() ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: app:">` : "";
   frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">${csp}<style>${sandboxCss(first.vars, first.font)}</style><script>${THEME_LISTENER}</script></head><body>${html}</body></html>`;
@@ -83,15 +73,15 @@ function renderHtml(el: HTMLElement, html: string): () => void {
 
 export const customWidget: WidgetDef = {
   type: "custom",
-  title: "Tuỳ chỉnh (JSON / HTML)",
+  title: vt("Tuỳ chỉnh (JSON / HTML)"),
   icon: "code",
-  desc: "Dán JSON khối dựng sẵn hoặc HTML/CSS/JS để tự làm widget Pie chưa có",
+  desc: vt("Dán JSON khối dựng sẵn hoặc HTML/CSS/JS để tự làm widget Pie chưa có"),
   defaultSize: { w: 4, h: 4 },
   category: "personal",
   fields: [
-    { key: "mode", label: "Chế độ", type: "select", options: ["json", "html"], optionLabels: { json: "Khối dựng sẵn (JSON)", html: "Code HTML/CSS/JS" } },
-    { key: "json", label: "JSON (khối: stat, progress, list, table, heading, text)", type: "textarea", placeholder: CUSTOM_JSON_SAMPLE, dependsOn: { key: "mode", values: ["json"] } },
-    { key: "html", label: "HTML (chạy trong hộp cát; class mẫu: pd-card, pd-stat, pd-muted, pd-btn, pd-grid)", type: "textarea", placeholder: CUSTOM_HTML_SAMPLE, dependsOn: { key: "mode", values: ["html"] } },
+    { key: "mode", label: vt("Chế độ"), type: "select", options: ["json", "html"], optionLabels: { json: vt("Khối dựng sẵn (JSON)"), html: "Code HTML/CSS/JS" } },
+    { key: "json", label: vt("JSON (khối: stat, progress, list, table, heading, text)"), type: "textarea", placeholder: CUSTOM_JSON_SAMPLE, dependsOn: { key: "mode", values: ["json"] } },
+    { key: "html", label: vt("HTML (chạy trong hộp cát; class mẫu: pd-card, pd-stat, pd-muted, pd-btn, pd-grid)"), type: "textarea", placeholder: CUSTOM_HTML_SAMPLE, dependsOn: { key: "mode", values: ["html"] } },
   ],
   render(el, inst) {
     el.addClass("pdw", "pdw-cw");

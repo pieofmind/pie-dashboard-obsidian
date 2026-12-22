@@ -20,6 +20,7 @@ import { renderEditDialog, renderLayoutDialog, renderManageDialog, type EditDraf
 import { renderRelProps } from "./data-model-rel-props";
 import { openAddEntity, renderCardMenu, renderDashDialog, renderDashEmpty, renderDashProps, tabDashboard, type DashDialog } from "./data-model-dashboard";
 import { focusCardClass, focusView, renderEntityRels, suggestionMenu } from "./data-model-entity-rels";
+import { vt } from "../i18n";
 
 const CARD_W = 190;
 const HEAD_H = 30;
@@ -101,7 +102,7 @@ export class DataModelModal extends PdModal {
 
   famOf(id: string): string {
     const c = this.store.getCollection(id);
-    return (c?.schema?.family ?? inferFamily(c?.source)) === "document" ? "Note" : "Bảng";
+    return (c?.schema?.family ?? inferFamily(c?.source)) === "document" ? "Note" : vt("Bảng");
   }
 
   iconOf(id: string): string {
@@ -182,7 +183,7 @@ export class DataModelModal extends PdModal {
     const cur = this.currentLayout();
     const keep = new Set(this.shown());
     const positions = Object.fromEntries(Object.entries(this.pos).filter(([k]) => keep.has(k)));
-    this.store.saveModelLayout({ ...cur, positions, auto: [...this.auto].filter((k) => keep.has(k)) }).catch((err) => console.error("[PieDashboard] lưu bố cục Mô hình dữ liệu lỗi", err));
+    this.store.saveModelLayout({ ...cur, positions, auto: [...this.auto].filter((k) => keep.has(k)) }).catch((err) => console.error(vt("[PieDashboard] lưu bố cục Mô hình dữ liệu lỗi"), err));
   }
 
   kindOf(id: string, f: string): FieldKind {
@@ -197,7 +198,7 @@ export class DataModelModal extends PdModal {
         if (this.loaded) this.render();
       },
       (err) => {
-        console.error(`[PieDashboard] Mô hình dữ liệu: nạp Entity ${c.name} lỗi`, err);
+        console.error(vt("[PieDashboard] Mô hình dữ liệu: nạp Entity {name} lỗi", { name: c.name }), err);
         this.rows.set(c.id, undefined);
       }
     );
@@ -205,7 +206,7 @@ export class DataModelModal extends PdModal {
 
   async onOpen(): Promise<void> {
     this.innerEl = this.contentEl.createDiv({ cls: "pd-mdl-inner" });
-    this.innerEl.createDiv({ cls: "pd-mdp-empty", text: "Đang nạp dữ liệu các Entity…" });
+    this.innerEl.createDiv({ cls: "pd-mdp-empty", text: vt("Đang nạp dữ liệu các Entity…") });
     // Một nguồn từ xa treo (NocoDB bảng lớn) không được giữ cả màn ở "Đang nạp": quá LOAD_WAIT_MS thì vẽ trước, nguồn đó về sau vẽ lại.
     await Promise.all(this.entities().map((c) => Promise.race([this.loadEntity(c), new Promise<void>((r) => window.setTimeout(r, LOAD_WAIT_MS))])));
     this.loaded = true;
@@ -289,31 +290,31 @@ export class DataModelModal extends PdModal {
     const top = el.createDiv({ cls: "pd-mdl-top" });
     const title = top.createDiv({ cls: "pd-mdl-title" });
     icon(title, "workflow");
-    title.createEl("b", { text: "Mô hình dữ liệu" });
+    title.createEl("b", { text: vt("Mô hình dữ liệu") });
     const nRel = this.items.filter((i) => i.stored).length;
     const dash = this.currentTab().kind === "dashboard";
     const nSug = this.items.filter((i) => i.state === "suggest").length;
     title.createEl("small", {
       text: dash
-        ? `${this.currentTab().name}${focusView(this) ? ` · đang xem Quan hệ của ${this.nameOf(this.focus!)}` : ""} · ${this.shown().length} Entity · ${nRel} Quan hệ${nSug ? ` · ${nSug} gợi ý` : ""} · Quan hệ dùng chung mọi Dashboard`
-        : `${this.shown().length} Entity · ${nRel} Quan hệ · dùng chung mọi Dashboard`,
+        ? vt("{name}{v1} · {length} Entity · {nRel} Quan hệ{v4} · Quan hệ dùng chung mọi Dashboard", { name: this.currentTab().name, v1: focusView(this) ? vt(" · đang xem Quan hệ của {v0}", { v0: this.nameOf(this.focus!) }) : "", length: this.shown().length, nRel, v4: nSug ? vt(" · {nSug} gợi ý", { nSug }) : "" })
+        : vt("{length} Entity · {nRel} Quan hệ · dùng chung mọi Dashboard", { length: this.shown().length, nRel }),
     });
     const tools = top.createDiv({ cls: "pd-mdl-tools" });
-    if (dash) button(tools, "Thêm Entity", () => openAddEntity(this), "pd-mdl-tb", "plus");
-    button(tools, "Quản lý Quan hệ", () => this.setDialog({ kind: "manage" }), "pd-mdl-tb", "table");
+    if (dash) button(tools, vt("Thêm Entity"), () => openAddEntity(this), "pd-mdl-tb", "plus");
+    button(tools, vt("Quản lý Quan hệ"), () => this.setDialog({ kind: "manage" }), "pd-mdl-tb", "table");
     const sugs = this.items.filter((i) => !i.stored);
-    const detect = button(tools, "Tự phát hiện ", () => {
+    const detect = button(tools, vt("Tự phát hiện "), () => {
       if (sugs[0]) this.select({ k: "rel", id: sugs[0].id });
-      else new Notice("Không tìm thấy Quan hệ nào từ wikilink");
+      else new Notice(vt("Không tìm thấy Quan hệ nào từ wikilink"));
     }, "pd-mdl-tb", "search");
     detect.createSpan({ cls: "pd-mdl-badge", text: String(sugs.length) });
     tools.createSpan({ cls: "pd-mdl-sep" });
     button(tools, "−", () => this.zoomBy(-0.1), "pd-mdl-tb");
     tools.createSpan({ cls: "pd-mdl-zv", text: `${Math.round(this.zoom * 100)}%` });
     button(tools, "+", () => this.zoomBy(0.1), "pd-mdl-tb");
-    button(tools, "Vừa khung", () => this.fit(), "pd-mdl-tb");
+    button(tools, vt("Vừa khung"), () => this.fit(), "pd-mdl-tb");
     tools.createSpan({ cls: "pd-mdl-sep" });
-    button(tools, "Xong", () => this.close(), "pd-cfgx-btn is-primary");
+    button(tools, vt("Xong"), () => this.close(), "pd-cfgx-btn is-primary");
   }
 
   /* ---------------- Khung vẽ ---------------- */
@@ -329,9 +330,9 @@ export class DataModelModal extends PdModal {
       const hint = canvas.createDiv({ cls: "pd-mdl-hint" });
       icon(hint, "link");
       const t = hint.createSpan();
-      rich(t, [["Tạo Quan hệ:"], ` kéo một Field rồi thả lên Field của Entity khác.${dash ? "" : " Bấm đúp đường nối để sửa."}`]);
-      if (dash && this.items.some((i) => i.state === "suggest")) t.appendText(" Đường chấm có dấu + là Gợi ý, bấm để xem.");
-      const x = hint.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Ẩn gợi ý" } });
+      rich(t, [[vt("Tạo Quan hệ:")], vt(" kéo một Field rồi thả lên Field của Entity khác.{v0}", { v0: dash ? "" : vt(" Bấm đúp đường nối để sửa.") })]);
+      if (dash && this.items.some((i) => i.state === "suggest")) t.appendText(vt(" Đường chấm có dấu + là Gợi ý, bấm để xem."));
+      const x = hint.createEl("button", { cls: "clickable-icon", attr: { "aria-label": vt("Ẩn gợi ý") } });
       icon(x, "x");
       x.onclick = () => {
         this.hintOff = true;
@@ -461,13 +462,13 @@ export class DataModelModal extends PdModal {
       }
       this.typeIcon(row, this.kindOf(id, f));
       row.createSpan({ text: fieldLabel(f) });
-      if (drift.some((d) => d.health?.field === f)) row.createSpan({ cls: "pd-mdl-warn", text: "!", attr: { "aria-label": "Cột không còn trong nguồn" } });
+      if (drift.some((d) => d.health?.field === f)) row.createSpan({ cls: "pd-mdl-warn", text: "!", attr: { "aria-label": vt("Cột không còn trong nguồn") } });
       row.dataset.pdf = `${id}|${f}`;
       row.onclick = () => !this.moved && this.select({ k: "fld", id: `${id}|${f}` });
       this.dragLink(row, id, f);
     }
     if (hidden || this.expanded.has(id)) {
-      const more = card.createDiv({ cls: "pd-mdl-more", text: hidden ? `+${hidden} Field` : "Thu gọn" });
+      const more = card.createDiv({ cls: "pd-mdl-more", text: hidden ? `+${hidden} Field` : vt("Thu gọn") });
       more.onclick = (e) => {
         e.stopPropagation();
         if (hidden) this.expanded.add(id);
@@ -715,13 +716,13 @@ export class DataModelModal extends PdModal {
     if (!it.stored) return [];
     const fromName = this.nameOf(it.rel.fromEntity);
     const widgets = this.store.widgetsUsingRelation(it.rel).map((w) => `Widget ${typeof w.config?.title === "string" && w.config.title ? w.config.title : w.type}`);
-    return [...widgets, ...this.store.deleteImpact(it.rel.toEntity).calculated.filter((c) => c.entityName === fromName).map((c) => `Trường tính toán ${c.label}`)];
+    return [...widgets, ...this.store.deleteImpact(it.rel.toEntity).calculated.filter((c) => c.entityName === fromName).map((c) => vt("Trường tính toán {label}", { label: c.label }))];
   }
 
   async connect(it: RelItem): Promise<boolean> {
     const id = DashboardStore.newMetaId("rel_");
     const res = await this.store.addRelation({ ...it.rel, id });
-    if (!res.ok) new Notice(res.reason || "Không tạo được Quan hệ");
+    if (!res.ok) new Notice(res.reason || vt("Không tạo được Quan hệ"));
     else this.sel = { k: "rel", id };
     this.render();
     return res.ok;
@@ -742,11 +743,11 @@ export class DataModelModal extends PdModal {
   stateMessage(it: RelItem): Array<string | [string]> | null {
     if (it.state === "drift" && it.health) {
       const ent = it.health.side === "from" ? it.rel.fromEntity : it.rel.toEntity;
-      return ["Cột ", [fieldLabel(it.health.field ?? "")], ` không còn trong nguồn của ${this.nameOf(ent)}. Chọn cột khoá khác; không tự đổi để tránh nối sai.`];
+      return [vt("Cột "), [fieldLabel(it.health.field ?? "")], vt(" không còn trong nguồn của {v0}. Chọn cột khoá khác; không tự đổi để tránh nối sai.", { v0: this.nameOf(ent) })];
     }
     if (it.state === "multi") {
       const n = it.health?.multi ?? it.suggestion?.multi ?? 0;
-      return [[`${formatEn(n)} bản ghi`], " có nhiều link trong ", [it.rel.fromField], ". Đây là nhiều–nhiều, chưa hỗ trợ."];
+      return [[vt("{v0} bản ghi", { v0: formatEn(n) })], vt(" có nhiều link trong "), [it.rel.fromField], vt(". Đây là nhiều–nhiều, chưa hỗ trợ.")];
     }
     return null;
   }
@@ -764,7 +765,7 @@ export class DataModelModal extends PdModal {
     if (s?.k === "fld") return renderFieldProps(this, pp, s.id);
     const d = tabDashboard(this);
     if (d) return renderDashProps(this, pp, d);
-    pp.createDiv({ cls: "pd-mdp-empty", text: "Chọn một Quan hệ, Entity hoặc Field trên sơ đồ." });
+    pp.createDiv({ cls: "pd-mdp-empty", text: vt("Chọn một Quan hệ, Entity hoặc Field trên sơ đồ.") });
   }
 
   onClose(): void {

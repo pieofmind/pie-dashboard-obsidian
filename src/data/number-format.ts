@@ -1,23 +1,24 @@
 // #35 (ADR-0003/0012) — định dạng số: hàm thuần, KHÔNG DOM. Kiểu khai trên Field của Entity, widget ghi đè.
 // Thứ tự ưu tiên: widget → Field → mặc định (formatMeasure: gọn cho số lớn, đầy đủ cho số đếm nhỏ). Không đoán theo tên cột.
 import { formatEn, formatMeasure } from "./format-number";
+import { vt, unitH, unitM } from "../i18n";
 
 export const NUMBER_FORMATS = ["compact", "full", "percent", "currency", "decimal", "duration"] as const;
 export type NumberFormatKind = (typeof NUMBER_FORMATS)[number];
 
 export const NUMBER_FORMAT_LABEL: Record<NumberFormatKind, string> = {
-  compact: "Gọn",
-  full: "Đầy đủ",
-  percent: "Phần trăm",
-  currency: "Tiền",
-  decimal: "Thập phân",
-  duration: "Thời lượng",
+  compact: vt("Gọn"),
+  full: vt("Đầy đủ"),
+  percent: vt("Phần trăm"),
+  currency: vt("Tiền"),
+  decimal: vt("Thập phân"),
+  duration: vt("Thời lượng"),
 };
 
 /** Giá trị ô "Định dạng số" của widget nghĩa là "theo Field" (chưa ghi đè). */
 export const FOLLOW_FIELD = "theo-field";
 
-const CURRENCY_UNITS = new Set(["₫", "đ", "vnd", "vnđ"]);
+const CURRENCY_UNITS = new Set(["₫", "đ", "vnd", "vnđ"]); // i18n-ignore: đơn vị khớp dữ liệu
 /** Đơn vị thời gian → số phút trên 1 đơn vị. */
 const MINUTES_PER: Record<string, number> = { phút: 1, min: 1, giây: 1 / 60, s: 1 / 60, sec: 1 / 60, giờ: 60, h: 60 };
 
@@ -30,9 +31,9 @@ export function isNumberFormatKind(v: unknown): v is NumberFormatKind {
 /** Vì sao kiểu này không hợp đơn vị của Field (undefined = hợp). */
 export function formatIncompatReason(kind: NumberFormatKind, unit: string | undefined): string | undefined {
   const u = norm(unit);
-  if (kind === "percent" && u !== "%") return "chỉ hợp đơn vị %";
-  if (kind === "currency" && !CURRENCY_UNITS.has(u)) return "chỉ hợp đơn vị tiền (₫)";
-  if (kind === "duration" && !(u in MINUTES_PER)) return "chỉ hợp đơn vị thời gian (giây, phút, giờ)";
+  if (kind === "percent" && u !== "%") return vt("chỉ hợp đơn vị %");
+  if (kind === "currency" && !CURRENCY_UNITS.has(u)) return vt("chỉ hợp đơn vị tiền (₫)");
+  if (kind === "duration" && !(u in MINUTES_PER)) return vt("chỉ hợp đơn vị thời gian (giây, phút, giờ)");
   return undefined;
 }
 
@@ -55,7 +56,7 @@ export function formatNumber(n: number | null | undefined, kind: NumberFormatKin
       const total = Math.round(Math.abs(n) * (MINUTES_PER[norm(unit)] ?? 1));
       const h = Math.floor(total / 60);
       const m = total % 60;
-      return (n < 0 ? "-" : "") + (h ? `${h}g ${String(m).padStart(2, "0")}p` : `${m}p`);
+      return (n < 0 ? "-" : "") + (h ? `${h}${unitH()} ${String(m).padStart(2, "0")}${unitM()}` : `${m}${unitM()}`);
     }
   }
 }

@@ -5,15 +5,17 @@ import type { AggRow } from "./query";
 import { normalizeLimit } from "./query";
 import type { DataSpec, RunningCalc } from "./source-types";
 import { UNMATCHED_LABEL } from "./relations";
+import { vt } from "../i18n";
+import { OTHER_LABEL } from "./label-colors";
 
 export type { RunningCalc };
 
 export const RUNNING_CALCS: RunningCalc[] = ["running", "diff", "pct-diff"];
 
 export const RUNNING_CALC_LABEL: Record<RunningCalc, string> = {
-  running: "Lũy kế",
-  diff: "Chênh lệch với dòng trước",
-  "pct-diff": "% chênh lệch với dòng trước",
+  running: vt("Lũy kế"),
+  diff: vt("Chênh lệch với dòng trước"),
+  "pct-diff": vt("% chênh lệch với dòng trước"),
 };
 
 /** Có Chỉ số nào mang phép tính chạy không. */
@@ -28,7 +30,7 @@ export function hasRunningCalc(spec: Pick<DataSpec, "measures">): boolean {
 export function applyRunningCalcs(rows: AggRow[], spec: Pick<DataSpec, "measures" | "limit">): AggRow[] {
   if (!hasRunningCalc(spec)) return rows;
   const others = !!normalizeLimit(spec.limit)?.others;
-  const outside = (r: AggRow) => r.dimension === UNMATCHED_LABEL || (others && r.dimension === "Khác" && r.breakdown === undefined);
+  const outside = (r: AggRow) => r.dimension === UNMATCHED_LABEL || (others && r.dimension === OTHER_LABEL && r.breakdown === undefined);
   const state = new Map<string, Array<{ acc: number; prev: number | null | undefined }>>();
   const calcIdx = spec.measures.map((m, i) => (m.calc ? i : -1)).filter((i) => i >= 0);
   return rows.map((r) => {

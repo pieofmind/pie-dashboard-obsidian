@@ -13,6 +13,7 @@ import { attachDragSelect } from "./zoom-drag";
 import { formatCompact } from "./format-number";
 import { h, lifeCard, mono, str } from "./life-kit";
 import { STATE_COLOR, stateIcon, taskState } from "../views/task-tones";
+import { vt } from "../i18n";
 
 export const BAR_STYLES = ["rank", "leaderboard", "total"] as const;
 type BarStyle = (typeof BAR_STYLES)[number];
@@ -40,14 +41,14 @@ const BAR_DEFAULT_SPEC = () => ({ dimension: { prop: "status" }, measures: [{ ag
 const barZoomable = (c: Record<string, unknown>): boolean => !!chartSpecOf(c, BAR_DEFAULT_SPEC).dimension?.granularity;
 
 const FIELDS: WidgetField[] = [
-  { key: "title", label: "Tiêu đề", type: "text" },
-  { key: "barStyle", label: "Kiểu (thanh xếp hạng · bảng xếp hạng · tổng + %)", type: "select", options: [...BAR_STYLES], optionLabels: { rank: "Thanh xếp hạng", leaderboard: "Bảng xếp hạng", total: "Tổng + phần trăm" }, group: "style" },
-  { key: "max", label: "Thang tối đa (bảng xếp hạng)", type: "number", placeholder: "100", group: "style" },
-  { key: "unit", label: "Đơn vị sau tổng (tổng + %)", type: "text", placeholder: "mục", group: "style" },
-  { key: "highlight", label: "Nhóm tô màu nhấn (trống = nhóm lớn nhất)", type: "text", group: "style" },
+  { key: "title", label: vt("Tiêu đề"), type: "text" },
+  { key: "barStyle", label: vt("Kiểu (thanh xếp hạng · bảng xếp hạng · tổng + %)"), type: "select", options: [...BAR_STYLES], optionLabels: { rank: vt("Thanh xếp hạng"), leaderboard: vt("Bảng xếp hạng"), total: vt("Tổng + phần trăm") }, group: "style" },
+  { key: "max", label: vt("Thang tối đa (bảng xếp hạng)"), type: "number", placeholder: "100", group: "style" },
+  { key: "unit", label: vt("Đơn vị sau tổng (tổng + %)"), type: "text", placeholder: vt("mục"), group: "style" },
+  { key: "highlight", label: vt("Nhóm tô màu nhấn (trống = nhóm lớn nhất)"), type: "text", group: "style" },
   REF_LINES_FIELD,
-  { key: "allowCrossFilter", label: "Cho phép lọc chéo", type: "toggle" },
-  zoomField((c) => (barZoomable(c) ? undefined : "Phương diện không phải ngày — không có trục thời gian để phóng to")),
+  { key: "allowCrossFilter", label: vt("Cho phép lọc chéo"), type: "toggle" },
+  zoomField((c) => (barZoomable(c) ? undefined : vt("Phương diện không phải ngày — không có trục thời gian để phóng to"))),
   SORT_CHANGE_FIELD,
 ];
 
@@ -62,15 +63,15 @@ function textOf(style: BarStyle, v: number | null, fmt: (n: number | null) => st
 /** Định nghĩa Cột trên hợp đồng. Kiểu id giữ "bar-rank" để widget/pack cũ không phải đổi chỗ. */
 export const barChart: ChartDef<BarModel> = {
   type: "bar-rank",
-  title: "Cột",
+  title: vt("Cột"),
   icon: "bar-chart-horizontal",
-  desc: "Thanh ngang theo nhóm — xếp hạng, bảng điểm, hoặc tổng + phần trăm",
+  desc: vt("Thanh ngang theo nhóm — xếp hạng, bảng điểm, hoặc tổng + phần trăm"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: { dimensions: 1, measures: [1, 1], supportsBreakdown: true, dimensionKind: "any" },
   fields: FIELDS,
   zoomable: barZoomable,
-  sample: [{ dimension: "Nguyễn An", values: [94] }, { dimension: "Trần Bình", values: [86] }, { dimension: "Lê Cường", values: [78] }, { dimension: "Phạm Dung", values: [67] }],
+  sample: [{ dimension: vt("Nguyễn An"), values: [94] }, { dimension: vt("Trần Bình"), values: [86] }, { dimension: vt("Lê Cường"), values: [78] }, { dimension: vt("Phạm Dung"), values: [67] }],
   defaultSpec: BAR_DEFAULT_SPEC,
   model(rows, ctx) {
     if (!rows.length) return { kind: "empty", reason: ctx.itemCount ? "allNull" : "noRows" };
@@ -121,14 +122,14 @@ export const barChart: ChartDef<BarModel> = {
     const model: BarModel = { style, keys: order, rows: out, legend: bdLabels.map((b) => ({ label: b, color: color(b) })), refLegend: refs.map((l) => ({ text: l.text, color: l.color, band: !!l.band })) };
     if (style === "total") {
       model.total = explicit ? ctx.format(whole) : formatEn(whole);
-      model.unit = str(c.unit, "mục");
+      model.unit = str(c.unit, vt("mục"));
       model.hot = hot;
     }
     return { kind: "ok", model };
   },
   paint(el, m, io) {
     const c = io.config;
-    const body = lifeCard(el, { title: str(c.title, "Theo nhóm"), icon: "bar-chart-horizontal", type: m.style === "leaderboard" ? "Xếp hạng" : "Nhóm", sub: "", cls: "pdw-barrank" });
+    const body = lifeCard(el, { title: str(c.title, vt("Theo nhóm")), icon: "bar-chart-horizontal", type: m.style === "leaderboard" ? vt("Xếp hạng") : vt("Nhóm"), sub: "", cls: "pdw-barrank" });
     const pick = io.crossFilter;
     const status = (c.dataSpec as { dimension?: { prop?: string } } | undefined)?.dimension?.prop === "status";
     if (m.total !== undefined) {
@@ -154,7 +155,7 @@ export const barChart: ChartDef<BarModel> = {
         row.addClass("pd-chart-pick", "pd-clickable");
         row.setAttribute("data-value", r.key);
         row.setAttribute("role", "button");
-        row.setAttribute("aria-label", "Lọc theo " + r.label);
+        row.setAttribute("aria-label", vt("Lọc theo ") + r.label);
         row.onclick = () => pick(r.key);
       }
     });

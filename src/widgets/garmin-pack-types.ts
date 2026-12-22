@@ -1,4 +1,5 @@
 import type { SeriesPoint } from "../data/garmin";
+import { vt, weekdayShort } from "../i18n";
 
 /* ------------------------------------------------------------
    1. Models thuần (Pure models, độc lập với DOM để test TDD)
@@ -29,10 +30,10 @@ export const SAMPLE_BODY_BATTERY: BodyBatteryModel = {
   peak: 69,
   stress: 31,
   events: [
-    { time: "00:32", label: "Giấc ngủ", diff: "+44", tone: "var(--pd-t1)" },
-    { time: "07:49", label: "Chạy bộ", diff: "-14", tone: "var(--pd-t3)" },
-    { time: "14:04", label: "Chợp mắt", diff: "+13", tone: "var(--pd-t2)" },
-    { time: "18:18", label: "Căng thẳng", diff: "-8", tone: "var(--pd-t4)" },
+    { time: "00:32", label: vt("Giấc ngủ"), diff: "+44", tone: "var(--pd-t1)" },
+    { time: "07:49", label: vt("Chạy bộ"), diff: "-14", tone: "var(--pd-t3)" },
+    { time: "14:04", label: vt("Chợp mắt"), diff: "+13", tone: "var(--pd-t2)" },
+    { time: "18:18", label: vt("Căng thẳng"), diff: "-8", tone: "var(--pd-t4)" },
   ],
 };
 
@@ -59,7 +60,7 @@ export interface HypnogramModel {
 
 export const SAMPLE_HYPNOGRAM: HypnogramModel = {
   score: 57,
-  qualifier: "Kém (Poor)",
+  qualifier: vt("Kém (Poor)"),
   qualifierTone: "var(--pd-bad)",
   durationStr: "4g 24p",
   timeRange: "00:32 → 05:00",
@@ -87,15 +88,15 @@ export interface ReadinessModel {
 
 export const SAMPLE_READINESS: ReadinessModel = {
   score: 34,
-  status: "Thấp",
-  advice: "Được cải thiện bằng cách chợp mắt",
+  status: vt("Thấp"),
+  advice: vt("Được cải thiện bằng cách chợp mắt"),
   factors: [
-    { label: "Giấc ngủ", status: "Thấp", tagClass: "low", value: "57" },
-    { label: "Trạng thái HRV", status: "Cân bằng", tagClass: "good", value: "70ms" },
-    { label: "Giấc ngủ gần đây", status: "Khá", tagClass: "med" },
-    { label: "Nhu cầu hồi phục", status: "Trung bình", tagClass: "med" },
-    { label: "Tải luyện tập", status: "Rất cao", tagClass: "high", value: "90.2" },
-    { label: "Căng thẳng gần đây", status: "Trung bình", tagClass: "med" },
+    { label: vt("Giấc ngủ"), status: vt("Thấp"), tagClass: "low", value: "57" },
+    { label: vt("Trạng thái HRV"), status: vt("Cân bằng"), tagClass: "good", value: "70ms" },
+    { label: vt("Giấc ngủ gần đây"), status: vt("Khá"), tagClass: "med" },
+    { label: vt("Nhu cầu hồi phục"), status: vt("Trung bình"), tagClass: "med" },
+    { label: vt("Tải luyện tập"), status: vt("Rất cao"), tagClass: "high", value: "90.2" },
+    { label: vt("Căng thẳng gần đây"), status: vt("Trung bình"), tagClass: "med" },
   ],
 };
 
@@ -112,15 +113,15 @@ export interface TrainingStatusModel {
 }
 
 export const SAMPLE_TRAINING_STATUS: TrainingStatusModel = {
-  status: "Vượt xa (Overreaching)",
-  statusDesc: "Tải trọng tăng 13% trong 4 tuần qua · Cần thêm ngày hồi phục",
+  status: vt("Vượt xa (Overreaching)"),
+  statusDesc: vt("Tải trọng tăng 13% trong 4 tuần qua · Cần thêm ngày hồi phục"),
   pointerPercent: 93,
   vo2Max: 45,
-  vo2MaxBadge: "Tốt",
+  vo2MaxBadge: vt("Tốt"),
   load: 90.3,
-  loadBadge: "Rất cao",
+  loadBadge: vt("Rất cao"),
   hrvWeekly: 66,
-  hrvWeeklyBadge: "Cân bằng",
+  hrvWeeklyBadge: vt("Cân bằng"),
 };
 
 export interface CaloriesSplitModel {
@@ -184,7 +185,7 @@ export interface StressModel {
 
 export const SAMPLE_STRESS: StressModel = {
   avg: 31,
-  qualifier: "Thư thái / Nghỉ ngơi",
+  qualifier: vt("Thư thái / Nghỉ ngơi"),
   restTime: "10g 12p",
   lowTime: "3g 45p",
   medTime: "1g 20p",
@@ -227,12 +228,12 @@ export interface Vo2MaxModel {
 export const SAMPLE_VO2_MAX: Vo2MaxModel = {
   value: 45.0,
   precise: 44.7,
-  sport: "Chạy bộ",
-  statusLabel: "Tốt",
+  sport: vt("Chạy bộ"),
+  statusLabel: vt("Tốt"),
   statusTone: "var(--pd-ok)",
-  fitnessAgeDesc: "Top 20% cùng lứa tuổi · Thể lực cao",
+  fitnessAgeDesc: vt("Top 20% cùng lứa tuổi · Thể lực cao"),
   tierIndex: 3,
-  tierName: "TỐT",
+  tierName: vt("TỐT"),
   history: [44, 44, 45, 45, 44, 45, 45, 45],
   tierRange: [42, 47],
 };
@@ -280,7 +281,7 @@ export const SAMPLE_FLOORS: FloorsModel = {
   streak: [true, true, true, true, true, true, true],
   pct: 520,
   daily: [14, 22, 11, 16, 13, 18, 52],
-  days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+  days: [0, 1, 2, 3, 4, 5, 6].map(weekdayShort),
 };
 
 export interface HrvModel {
@@ -299,12 +300,12 @@ export interface HrvModel {
 export const SAMPLE_HRV: HrvModel = {
   lastNight: 70,
   weeklyAvg: 66,
-  status: "Cân bằng",
+  status: vt("Cân bằng"),
   statusTone: "var(--pd-ok)",
   baselineLow: 38,
   baselineHigh: 52,
-  feedback: "HRV đêm qua nằm trong phạm vi cân bằng, cho thấy cơ thể đang phục hồi tốt.",
+  feedback: vt("HRV đêm qua nằm trong phạm vi cân bằng, cho thấy cơ thể đang phục hồi tốt."),
   nights: [62, 70, 68, 61, 66, 71, 70],
-  days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+  days: [0, 1, 2, 3, 4, 5, 6].map(weekdayShort),
 };
 

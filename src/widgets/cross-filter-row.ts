@@ -2,6 +2,7 @@
 import { setIcon } from "obsidian";
 import type { CrossImpact } from "../data/cross-filter-scope";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /**
  * MỌI kiểu khung tiêu đề Widget (gate verify:cross-row-heads giữ đủ danh sách):
@@ -27,8 +28,8 @@ export function paintCrossRow(body: HTMLElement, impact: CrossImpact, label: (ke
   setIcon(tag.createSpan({ cls: "pd-cf-ic" }), impact.on ? "filter" : "filter-x");
   tag.createSpan({
     text: impact.on
-      ? `Bị lọc: ${impact.clauses.map((c) => `${label(c.property)} = ${(Array.isArray(c.value) ? c.value.join(",") : toText(c.value))}`).join(", ")} · ${impact.why}`
-      : `Không bị lọc · ${impact.why}`,
+      ? vt("Bị lọc: {v0} · {why}", { v0: impact.clauses.map((c) => `${label(c.property)} = ${(Array.isArray(c.value) ? c.value.join(",") : toText(c.value))}`).join(", "), why: impact.why })
+      : vt("Không bị lọc · {why}", { why: impact.why }),
   });
   // Thân vẽ tiêu đề SAU khi dòng đã chèn (nạp dữ liệu xong) → kiểm cả vị trí, không chỉ còn trong body.
   const place = () => {

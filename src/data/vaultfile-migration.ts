@@ -27,7 +27,7 @@ function convert(type: string, cfg: Config, collectionId: string): { type: strin
     // shortcut: "contains" khớp cả thư mục trùng đuôi tên (MyProjects); đổi sang tiền tố khi FilterClause có op đó.
     return { type: "collection", config: { ...title, collectionId, view: "board", groupProp: "folder", titleProp: "name", ...filters(...(root ? [{ property: "folder", op: "contains", value: root }] : [])) } };
   }
-  return { type: "kpi", config: { ...title, collectionId, label: "Tệp", dataSpec: { measures: [{ agg: "count" }] } } };
+  return { type: "kpi", config: { ...title, collectionId, label: "Tệp", dataSpec: { measures: [{ agg: "count" }] } } }; // i18n-ignore: migration ghi vào data.json, giữ nguyên mọi ngôn ngữ
 }
 
 /** Chuyển một mảng widget; trả thêm registry Entity (có Entity mới khi cần). */
@@ -39,7 +39,7 @@ function migrateWidgets(widgets: unknown[], entities: CollectionDef[]): [unknown
     const cfg: Config = w.config && typeof w.config === "object" ? (w.config as Config) : {};
     let ent = list.find((c) => c?.source && canonicalStringify(c.source) === KEY);
     if (!ent) {
-      ent = { id: entityIdOf(SOURCE), name: "Tệp trong vault", entityType: "vaultfile", source: SOURCE };
+      ent = { id: entityIdOf(SOURCE), name: "Tệp trong vault", entityType: "vaultfile", source: SOURCE }; // i18n-ignore: migration ghi vào data.json, giữ nguyên mọi ngôn ngữ
       list = [...list, ent];
     }
     const next = convert(type, cfg, ent.id);

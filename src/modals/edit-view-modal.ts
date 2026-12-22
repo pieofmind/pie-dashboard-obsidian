@@ -4,6 +4,7 @@ import { PdModal } from "../pd-modal";
 import { CollectionDef, SavedViewDef } from "../types";
 import { CollectionQuery, CollectionViewConfig } from "../data/source-types";
 import { renderViewFormFields, buildViewConfigFromDraft, draftFromView } from "./view-form";
+import { vt } from "../i18n";
 
 /**
  * S22.1 (AC1/AC2/AC4) — sửa CÁCH HIỂN THỊ của một View đã có ngay tại Data Manager. Dùng lại
@@ -30,11 +31,11 @@ export class EditViewModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
-    contentEl.createEl("h3", { text: "Sửa view" });
+    contentEl.createEl("h3", { text: vt("Sửa view") });
     renderViewFormFields(contentEl, this.draft, this.collections, "readonly");
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Lưu").setCta().onClick(() => this.save()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Lưu")).setCta().onClick(() => this.save()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private async save(): Promise<void> {
@@ -45,10 +46,10 @@ export class EditViewModal extends PdModal {
     }
     const ok = await this.onSave(this.view.id, { config: result.config, query: result.query });
     if (!ok) {
-      new Notice("Không lưu được view");
+      new Notice(vt("Không lưu được view"));
       return;
     }
-    new Notice("Đã lưu view");
+    new Notice(vt("Đã lưu view"));
     this.close();
   }
 

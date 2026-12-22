@@ -1,6 +1,7 @@
 // Logic pomodoro — thuần, không DOM (registry nối nút + tick). Tách ra để test được.
 
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 export interface PomodoroMode {
   id: "focus" | "short" | "long";
@@ -11,8 +12,8 @@ export interface PomodoroMode {
 /** 3 chế độ chuẩn. `minutes` là mặc định; config có thể ghi đè (xem modeSeconds). */
 export const POMODORO_MODES: PomodoroMode[] = [
   { id: "focus", label: "Pomodoro", minutes: 25 },
-  { id: "short", label: "Nghỉ ngắn", minutes: 5 },
-  { id: "long", label: "Nghỉ dài", minutes: 15 },
+  { id: "short", label: vt("Nghỉ ngắn"), minutes: 5 },
+  { id: "long", label: vt("Nghỉ dài"), minutes: 15 },
 ];
 
 /** Giây → "MM:SS". Âm → 00:00 (không hiện số âm); quá 60 phút vẫn hiện phút thô. */

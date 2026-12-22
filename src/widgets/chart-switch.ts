@@ -7,6 +7,7 @@ import { chartSpecOf } from "./chart-contract";
 import { parseStatusScale } from "../data/status-scale";
 import { LIFE_DATA, LIFE_RECORD_TYPES, lifeFitHint } from "../data/life-data-spec";
 import { GARMIN_TYPES, garminFitHint } from "../data/garmin-data-spec";
+import { vt } from "../i18n";
 
 type Config = Record<string, unknown>;
 
@@ -28,11 +29,11 @@ const EXCLUDED_TYPES = new Set(["filter", "filter-select", "filter-daterange", "
 const METRIC_TYPES = new Set<string>();
 
 const RECORD_VIEWS: Array<{ view: CollectionViewType; title: string; icon: string }> = [
-  { view: "list", title: "Danh sách", icon: "list" },
-  { view: "table", title: "Bảng", icon: "table" },
+  { view: "list", title: vt("Danh sách"), icon: "list" },
+  { view: "table", title: vt("Bảng"), icon: "table" },
   { view: "gallery", title: "Gallery", icon: "layout-grid" },
   { view: "board", title: "Board", icon: "kanban" },
-  { view: "calendar", title: "Lịch", icon: "calendar" },
+  { view: "calendar", title: vt("Lịch"), icon: "calendar" },
   { view: "timeline", title: "Timeline", icon: "gantt-chart" },
 ];
 
@@ -90,12 +91,12 @@ export function fitHint(target: WidgetDef, cfg: Config, fx: FitCtx = {}): string
   const t = target.type;
   if (LIFE_DATA[t]) return lifeFitHint(t, fx.fieldKeys);
   if (GARMIN_TYPES.includes(t)) return garminFitHint(t, fx.fieldKeys);
-  if (fx.hasStatus && ["kpi", "dc-databar", "dc-scorecard"].includes(t)) return "Chỉ số có ngưỡng Trạng thái";
-  if (!spec.dimension) return t === "kpi" || t === "dc-kpi-tiles" ? "Chỉ một con số" : undefined;
-  if (spec.dimension.granularity || fx.dimIsDate) return t === "line-area" || t === "dc-combo" ? "Phương diện là ngày" : undefined;
+  if (fx.hasStatus && ["kpi", "dc-databar", "dc-scorecard"].includes(t)) return vt("Chỉ số có ngưỡng Trạng thái");
+  if (!spec.dimension) return t === "kpi" || t === "dc-kpi-tiles" ? vt("Chỉ một con số") : undefined;
+  if (spec.dimension.granularity || fx.dimIsDate) return t === "line-area" || t === "dc-combo" ? vt("Phương diện là ngày") : undefined;
   const many = !!spec.breakdown || (fx.groupCount ?? 0) > MANY_GROUPS;
-  if (many) return t === "bar-rank" || t === "dc-grouped-bars" || t === "dc-pivot" ? "Nhiều nhóm" : undefined;
-  return t === "donut" || t === "bar-rank" || t === "dc-funnel" ? "Ít nhóm, xem tỉ trọng" : undefined;
+  if (many) return t === "bar-rank" || t === "dc-grouped-bars" || t === "dc-pivot" ? vt("Nhiều nhóm") : undefined;
+  return t === "donut" || t === "bar-rank" || t === "dc-funnel" ? vt("Ít nhóm, xem tỉ trọng") : undefined;
 }
 
 /** Kiểu có Bind dữ liệu không (widget không dữ liệu đứng ngoài bộ đổi). */
@@ -112,16 +113,16 @@ function groupOf(d: WidgetDef): TypeGridGroup["id"] {
 
 /** Vì sao `target` không nhận dữ liệu đang gắn ở `cfg`; undefined = nhận được. */
 export function fitReason(target: WidgetDef, cfg: Config): string | undefined {
-  if (!CONTRACT_TYPES.has(target.type)) return "Chưa chuyển sang hợp đồng biểu đồ chung";
+  if (!CONTRACT_TYPES.has(target.type)) return vt("Chưa chuyển sang hợp đồng biểu đồ chung");
   const cap = target.data;
   if (!cap) return undefined; // Bản ghi vẽ từng bản ghi — nhận mọi Bind.
   const spec: DataSpec = chartSpecOf(cfg);
-  if (spec.dimension && cap.dimensions < 1) return "Không nhận Phương diện";
-  if (spec.breakdown && !cap.supportsBreakdown) return "Không nhận Breakdown";
-  if (spec.column && !cap.supportsColumn) return "Không nhận Cột";
+  if (spec.dimension && cap.dimensions < 1) return vt("Không nhận Phương diện");
+  if (spec.breakdown && !cap.supportsBreakdown) return vt("Không nhận Breakdown");
+  if (spec.column && !cap.supportsColumn) return vt("Không nhận Cột");
   const n = Math.max(1, spec.measures.length);
   const [min, max] = cap.measures;
-  if (n < min || n > max) return min === max ? `Chỉ nhận ${min} Chỉ số` : `Cần ${min}–${max} Chỉ số`;
+  if (n < min || n > max) return min === max ? vt("Chỉ nhận {min} Chỉ số", { min }) : vt("Cần {min}–{max} Chỉ số", { min, max });
   return undefined;
 }
 
@@ -164,12 +165,12 @@ export function typeGridModel(defs: WidgetDef[], current: WidgetDef, cfg: Config
     : [];
   const pick = (g: TypeGridGroup["id"]) => bindable.filter((d) => groupOf(d) === g).map(entry);
   const groups: TypeGridGroup[] = [
-    { id: "records", title: "Bản ghi", entries: [...records, ...pick("records").filter((e) => e.type !== "collection")] },
-    { id: "charts", title: "Biểu đồ", entries: pick("charts"), subgroups: [{ id: "metrics", title: "Số liệu", entries: pick("metrics") }] },
-    { id: "special", title: "Chuyên dụng", entries: pick("special") },
+    { id: "records", title: vt("Bản ghi"), entries: [...records, ...pick("records").filter((e) => e.type !== "collection")] },
+    { id: "charts", title: vt("Biểu đồ"), entries: pick("charts"), subgroups: [{ id: "metrics", title: vt("Số liệu"), entries: pick("metrics") }] },
+    { id: "special", title: vt("Chuyên dụng"), entries: pick("special") },
   ];
   const fitEntries = groups.flatMap((g) => [...g.entries, ...(g.subgroups ?? []).flatMap((x) => x.entries)]).filter((e) => e.fit && !e.reason && e.type !== "collection");
-  return fitEntries.length ? [{ id: "fit", title: "Hợp với", entries: fitEntries.map((e) => ({ ...e, key: `fit:${e.key}` })) }, ...groups] : groups;
+  return fitEntries.length ? [{ id: "fit", title: vt("Hợp với"), entries: fitEntries.map((e) => ({ ...e, key: `fit:${e.key}` })) }, ...groups] : groups;
 }
 
 const fold = (t: string): string => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");

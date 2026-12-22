@@ -1,4 +1,5 @@
 import { h, icon, mono } from "./life-kit";
+import { vt } from "../i18n";
 
 /* Khung card Collection theo thiết kế Workspace (collTools + srcFoot + card() của
    "Pie Dashboard - Widget Gallery (Workspace).html"): tiêu đề có icon, tag
@@ -46,7 +47,7 @@ export interface CollChrome {
 export function addRecordButton(parent: HTMLElement, onClick: () => void, style = ""): HTMLElement {
   const b = h(parent, "button", `display:inline-flex;align-items:center;gap:5px;height:auto;min-width:0;font:inherit;font-size:11px;font-weight:600;padding:4px 9px;border-radius:var(--pd-radius-ctl);border:1px solid var(--pd-card-border);background:none;box-shadow:none;color:var(--pd-muted);white-space:nowrap;cursor:pointer;${style}`);
   icon(b, "plus", 12);
-  b.appendText("Thêm bản ghi");
+  b.appendText(vt("Thêm bản ghi"));
   b.onclick = onClick;
   return b;
 }
@@ -57,7 +58,7 @@ export function addRecordButton(parent: HTMLElement, onClick: () => void, style 
  */
 export function emptyRecords(body: HTMLElement, why: string, onAdd?: () => void): void {
   const box = h(body, "div", "display:flex;flex-direction:column;align-items:center;gap:9px;padding:22px 0;text-align:center");
-  h(box, "div", "font-size:12px;color:var(--pd-muted)", "Chưa có bản ghi nào");
+  h(box, "div", "font-size:12px;color:var(--pd-muted)", vt("Chưa có bản ghi nào"));
   if (onAdd) addRecordButton(box, onAdd);
   else h(box, "div", "font-size:11px;color:var(--pd-faint);max-width:280px", why);
 }
@@ -85,7 +86,7 @@ export function collChrome(el: HTMLElement, o: CollChromeOpts): CollChrome {
     let timer: number | null = null;
     const search = h(box, "input", "flex:1;min-width:0;width:auto;height:auto;padding:0;border:0;background:none;box-shadow:none;font-size:11.5px;color:var(--pd-text)", undefined, "pdw-coll-search");
     search.type = "search";
-    search.placeholder = "Tìm…";
+    search.placeholder = vt("Tìm…");
     search.oninput = () => {
       if (timer !== null) window.clearTimeout(timer);
       timer = window.setTimeout(() => o.onSearch(search.value), 180);
@@ -113,7 +114,7 @@ export function collChrome(el: HTMLElement, o: CollChromeOpts): CollChrome {
       filterBtn.empty();
       icon(filterBtn, "filter", 12);
       filterBtn.appendText(label);
-      filterBtn.setAttribute("aria-label", `Lọc: ${label}`);
+      filterBtn.setAttribute("aria-label", vt("Lọc: {label}", { label }));
       filterBtn.onclick = onClick;
     },
     setCount(n) {

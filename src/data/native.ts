@@ -8,6 +8,7 @@ import {
   TaskSource,
 } from "./source-types";
 import { buildPieTaskRecord, groupPieTaskHierarchy } from "./pie-task";
+import { vt } from "../i18n";
 
 /** File → RawRecord qua metadataCache (không parse tay). */
 export function fileToRaw(app: App, f: TFile, fm?: Record<string, unknown>): RawRecord {
@@ -34,7 +35,7 @@ function inFolder(path: string, folder?: string): boolean {
 /** Nguồn: mọi note trong thư mục. */
 export const folderAdapter: DataSourceAdapter = {
   kind: "folder",
-  label: "Thư mục",
+  label: vt("Thư mục"),
   isAvailable: () => true,
   async query(app, source) {
     const s = source as FolderSource;
@@ -48,7 +49,7 @@ export const folderAdapter: DataSourceAdapter = {
 /** Nguồn: note có property khớp (workhorse — tái hiện `subtype == "project"` native). */
 export const propertyAdapter: DataSourceAdapter = {
   kind: "property",
-  label: "Theo property",
+  label: vt("Theo property"),
   isAvailable: () => true,
   async query(app, source) {
     const s = source as PropertySource;
@@ -71,7 +72,7 @@ export const propertyAdapter: DataSourceAdapter = {
 /** Nguồn: note chứa tag. */
 export const tagAdapter: DataSourceAdapter = {
   kind: "tag",
-  label: "Theo tag",
+  label: vt("Theo tag"),
   isAvailable: () => true,
   async query(app, source) {
     const s = source as TagSource;
@@ -110,7 +111,7 @@ function laneForLine(
  *  (S20.2) — task trần không token vẫn ra {status, done} y như cũ (AC7, tương thích ngược). */
 export const taskAdapter: DataSourceAdapter = {
   kind: "task",
-  label: "Việc (task)",
+  label: vt("Việc (task)"),
   isAvailable: () => true,
   async query(app, source) {
     const s = source as TaskSource;

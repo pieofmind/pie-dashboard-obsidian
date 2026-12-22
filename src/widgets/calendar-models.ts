@@ -1,9 +1,12 @@
 // Mô hình thuần của widget Lịch (tháng / tuần / ngày / danh sách): lưới ngày, đọc giờ, gom sự kiện. Test trong Node.
 import type { CollectionItem } from "../data/source-types";
+import { vt } from "../i18n";
 
 export type CalView = "month" | "week" | "day" | "list";
-export const CAL_VIEWS: Array<[CalView, string]> = [["month", "Tháng"], ["week", "Tuần"], ["day", "Ngày"], ["list", "Danh sách"]];
-export const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const CAL_VIEWS: Array<[CalView, string]> = [["month", vt("Tháng")], ["week", vt("Tuần")], ["day", vt("Ngày")], ["list", vt("Danh sách")]];
+export const WEEKDAYS = [vt("T2", undefined, "weekday"), vt("T3", undefined, "weekday"), vt("T4", undefined, "weekday"), vt("T5", undefined, "weekday"), vt("T6", undefined, "weekday"), vt("T7", undefined, "weekday"), vt("CN", undefined, "weekday")];
+/** Tên thứ đầy đủ cho nhãn ngày (Thứ 2 … Chủ nhật), cùng chỉ số với WEEKDAYS. */
+const DAY_NAMES = [vt("Thứ 2"), vt("Thứ 3"), vt("Thứ 4"), vt("Thứ 5"), vt("Thứ 6"), vt("Thứ 7"), vt("Chủ nhật")];
 export const LIST_DAYS = 14;
 
 export interface CalEvent { date: string; title: string; start?: number; end?: number; path?: string }
@@ -66,8 +69,8 @@ export function step(view: CalView, ymd: string, dir: 1 | -1): string {
 const fmtDM = (ymd: string) => `${Number(ymd.slice(8))}/${Number(ymd.slice(5, 7))}`;
 /** Nhãn khoảng đang xem. */
 export function rangeLabel(view: CalView, ymd: string): string {
-  if (view === "month") return `Tháng ${Number(ymd.slice(5, 7))}, ${ymd.slice(0, 4)}`;
-  if (view === "day") return `${WEEKDAYS[weekdayIdx(ymd)] === "CN" ? "Chủ nhật" : "Thứ " + (weekdayIdx(ymd) + 2)}, ${fmtDM(ymd)}/${ymd.slice(0, 4)}`;
+  if (view === "month") return vt("Tháng {v0}, {v1}", { v0: Number(ymd.slice(5, 7)), v1: ymd.slice(0, 4) });
+  if (view === "day") return `${DAY_NAMES[weekdayIdx(ymd)]}, ${fmtDM(ymd)}/${ymd.slice(0, 4)}`;
   const [a, b] = view === "week" ? [weekOf(ymd)[0], weekOf(ymd)[6]] : [ymd, addDays(ymd, LIST_DAYS - 1)];
   return `${fmtDM(a)} – ${fmtDM(b)}/${b.slice(0, 4)}`;
 }

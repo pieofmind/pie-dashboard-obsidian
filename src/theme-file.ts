@@ -1,6 +1,7 @@
 // #18 — Theme của bạn = file JSON chuẩn DTCG (ADR-0011). Hàm thuần: xuất/đọc/làm sạch, không chạm vault.
 // Dữ liệu vào là KHÔNG tin cậy (file người khác đưa): chỉ nhận màu hex, tên bị lọc, không chạy gì.
 import type { RoleKey, RoleMap } from "./theme-roles";
+import { vt } from "./i18n";
 
 export type ThemeVariantMode = "light" | "dark";
 /** Một bản Mode: 16 Vai trò bắt buộc đủ; Thang t1–t5 thiếu thì Pie sinh từ Nhấn. */
@@ -95,10 +96,10 @@ const dig = (tree: unknown, path: string[]): unknown => {
 
 /** Đọc lại file Theme của bạn (định dạng khoá cố định). Thiếu vai trò bắt buộc / không có bản nào → từ chối. */
 export function fromDtcg(json: unknown): ParseResult {
-  if (!json || typeof json !== "object" || Array.isArray(json)) return { ok: false, error: "File không phải một đối tượng JSON." };
+  if (!json || typeof json !== "object" || Array.isArray(json)) return { ok: false, error: vt("File không phải một đối tượng JSON.") };
   const src = json as Record<string, unknown>;
   const name = cleanThemeName(src.name);
-  if (!name) return { ok: false, error: "Thiếu tên Theme." };
+  if (!name) return { ok: false, error: vt("Thiếu tên Theme.") };
   const variants: UserThemeData["variants"] = {};
   for (const mode of ["light", "dark"] as const) {
     const tree = src[mode];
@@ -106,10 +107,10 @@ export function fromDtcg(json: unknown): ParseResult {
     const got: Partial<Record<RoleKey, string>> = {};
     for (const k of ROLES) { const h = normHex(dig(tree, DTCG_PATH[k])); if (h) got[k] = h; }
     const miss = REQUIRED_ROLES.filter((k) => !got[k]);
-    if (miss.length) return { ok: false, error: `Bản ${mode === "light" ? "sáng" : "tối"} thiếu màu hợp lệ: ${miss.join(", ")}.` };
+    if (miss.length) return { ok: false, error: vt("Bản {v0} thiếu màu hợp lệ: {v1}.", { v0: mode === "light" ? vt("sáng") : vt("tối"), v1: miss.join(", ") }) };
     variants[mode] = fillVariant(got);
   }
-  if (!variants.light && !variants.dark) return { ok: false, error: "Không có bản sáng hay tối nào." };
+  if (!variants.light && !variants.dark) return { ok: false, error: vt("Không có bản sáng hay tối nào.") };
   return { ok: true, theme: { name, variants } };
 }
 

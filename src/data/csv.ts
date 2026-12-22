@@ -1,6 +1,7 @@
 import { TFile } from "obsidian";
 import { parseCsv, tabularToRaw } from "./tabular";
 import { CsvSource, DataSourceAdapter } from "./source-types";
+import { vt } from "../i18n";
 
 /**
  * CN1 — nguồn: đọc 1 file .csv trong vault → RawRecord[] (family "fact" tự suy qua
@@ -10,12 +11,12 @@ import { CsvSource, DataSourceAdapter } from "./source-types";
  */
 export const csvAdapter: DataSourceAdapter = {
   kind: "csv",
-  label: "File CSV",
+  label: vt("File CSV"),
   isAvailable: () => true, // file .csv đọc được bất kể API, giống basesAdapter
   async query(app, source) {
     const s = source as CsvSource;
     const file = app.vault.getAbstractFileByPath(s.file);
-    if (!(file instanceof TFile)) throw new Error("Không thấy file .csv: " + s.file);
+    if (!(file instanceof TFile)) throw new Error(vt("Không thấy file .csv: ") + s.file);
     const text = await app.vault.cachedRead(file);
     return tabularToRaw(parseCsv(text));
   },

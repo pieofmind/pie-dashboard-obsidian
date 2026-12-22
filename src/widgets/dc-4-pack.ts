@@ -3,6 +3,7 @@ import { svgEl, svgIn } from "./dc-kit";
 import { seriesColor } from "./chart-models";
 import * as M from "./dc-4-models";
 import { barLabelY, fitLabel, fmtNum, dodgeLineLabel, outlineStyle, valueLabelFits, type ComboShow } from "./combo-series";
+import { vt, weekdayShort } from "../i18n";
 
 /* ============================================================
    Data & Charts — thẻ 25–32: wWaterfall/wArea/wCombo/wHeatCal/
@@ -41,9 +42,9 @@ export function paintWaterfall(body: HTMLElement, m: M.WaterfallModel, pos: stri
     h(cell, "span", "font-size:9px;color:var(--pd-faint);text-align:center;line-height:1.2", s.label);
   });
   const lg = legendRow(body, "margin-top:12px");
-  legendItem(lg, "Thu", pos);
+  legendItem(lg, vt("Thu"), pos);
   legendItem(lg, "Chi", neg);
-  legendItem(lg, "Số dư", "var(--pd-accent)");
+  legendItem(lg, vt("Số dư"), "var(--pd-accent)");
 }
 /* ---------- 26. Stacked area ---------- */
 export function paintArea(body: HTMLElement, g: M.GroupSeries): void {
@@ -113,7 +114,7 @@ export function paintHeatCal(body: HTMLElement, m: M.HeatCalModel): void {
   const svg = body.createSvg("svg", { attr: { viewBox: `-24 -16 ${W + 30} ${H + 24}` } });
   svg.addClass("pd-u-svg-fluid", "pd-u-block");
   m.months.forEach((mo) => svgEl(svg, "text", { x: mo.col * (cell + gap), y: -6, "font-size": 9, fill: "var(--pd-faint)", "font-family": "var(--font-mono)" }, mo.text));
-  ["", "T2", "", "T4", "", "T6", ""].forEach((l, i) => {
+  ["", weekdayShort(0), "", weekdayShort(2), "", weekdayShort(4), ""].forEach((l, i) => {
     if (l) svgEl(svg, "text", { x: -6, y: i * (cell + gap) + cell - 2, "text-anchor": "end", "font-size": 8.5, fill: "var(--pd-faint)", "font-family": "var(--font-mono)" }, l);
   });
   m.cells.forEach((col, w) =>
@@ -122,9 +123,9 @@ export function paintHeatCal(body: HTMLElement, m: M.HeatCalModel): void {
     })
   );
   const lg = h(body, "div", "display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--pd-muted);margin-top:12px;justify-content:flex-end");
-  lg.appendText("Ít ");
+  lg.appendText(vt("Ít "));
   [0.1, 0.35, 0.6, 0.85, 1].forEach((v) => h(lg, "i", `width:11px;height:11px;border-radius:calc(3 * var(--pd-ru));background:${heatScale(v)}`));
-  lg.appendText(" Nhiều");
+  lg.appendText(vt(" Nhiều"));
 }
 /* ---------- 29. Heat matrix giờ × ngày ---------- */
 const matrixScale = (v: number) => (v < 0.25 ? "var(--pd-t5)" : v < 0.5 ? "var(--pd-t4)" : v < 0.72 ? "var(--pd-t3)" : v < 0.88 ? "var(--pd-t2)" : "var(--pd-t1)");
@@ -137,7 +138,7 @@ export function paintMatrix(body: HTMLElement, m: number[][]): void {
     m[ri].forEach((v) => h(grid, "div", `aspect-ratio:1.6;border-radius:calc(4 * var(--pd-ru));background:${matrixScale(v)};opacity:${(0.35 + v * 0.65).toFixed(2)}`));
   });
   const lg = h(body, "div", "display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--pd-muted);margin-top:14px;justify-content:flex-end");
-  lg.appendText("Thấp ");
+  lg.appendText(vt("Thấp "));
   ["var(--pd-t5)", "var(--pd-t3)", "var(--pd-t2)", "var(--pd-t1)"].forEach((col) => h(lg, "i", `width:12px;height:12px;border-radius:calc(3 * var(--pd-ru));background:${col}`));
   lg.appendText(" Cao");
 }

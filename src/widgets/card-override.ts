@@ -1,10 +1,11 @@
 import type { WidgetField } from "../registry";
+import { vt } from "../i18n";
 
 /** Ô kiểu chung cho mọi widget (tab "Kiểu"). Bỏ trống = theo dashboard. */
 export const CARD_STYLE_FIELDS: WidgetField[] = [
-  { key: "cardTransparent", label: "Nền trong suốt", type: "toggle", group: "style" },
-  { key: "cardNoFrame", label: "Ẩn khung (viền + bóng)", type: "toggle", group: "style" },
-  { key: "cardAccent", label: "Màu nhấn riêng (hex, trống = theo dashboard)", type: "text", placeholder: "vd mã hex 6 ký tự", group: "style" },
+  { key: "cardTransparent", label: vt("Nền trong suốt"), type: "toggle", group: "style" },
+  { key: "cardNoFrame", label: vt("Ẩn khung (viền + bóng)"), type: "toggle", group: "style" },
+  { key: "cardAccent", label: vt("Màu nhấn riêng (hex, trống = theo dashboard)"), type: "text", placeholder: vt("vd mã hex 6 ký tự"), group: "style" },
 ];
 
 const on = (v: unknown) => v === true || v === "true";
@@ -13,7 +14,7 @@ const on = (v: unknown) => v === true || v === "true";
 export function sourceFilterField(fields: WidgetField[] | undefined): WidgetField[] {
   const f = fields ?? [];
   return f.some((x) => x.key === "collectionId") && !f.some((x) => x.key === "filtersJson")
-    ? [{ key: "filtersJson", label: "Bộ lọc riêng", type: "filters" }]
+    ? [{ key: "filtersJson", label: vt("Bộ lọc riêng"), type: "filters" }]
     : [];
 }
 

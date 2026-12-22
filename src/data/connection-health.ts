@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 /**
  * Lịch sử đồng bộ của kết nối remote → trạng thái + đường biểu đồ nhỏ trên thẻ kết nối. THUẦN, bất biến.
  * Mỗi lần tải một nguồn của kết nối ghi một mục { t: thời điểm, n: số bản ghi, ms: thời gian, ok }; giữ 20 lần mới nhất.
@@ -77,8 +78,8 @@ export function sparkPath(values: number[]): { line: string; area: string } | nu
 /** "vừa xong / 2 phút trước / 3 giờ trước / 2 ngày trước". Đồng hồ lệch (tương lai) coi là vừa xong. */
 export function agoVi(now: number, t: number): string {
   const s = Math.max(0, Math.floor((now - t) / 1000));
-  if (s < 60) return "vừa xong";
-  if (s < 3600) return `${Math.floor(s / 60)} phút trước`;
-  if (s < 86400) return `${Math.floor(s / 3600)} giờ trước`;
-  return `${Math.floor(s / 86400)} ngày trước`;
+  if (s < 60) return vt("vừa xong");
+  if (s < 3600) return vt("{v0} phút trước", { v0: Math.floor(s / 60) });
+  if (s < 86400) return vt("{v0} giờ trước", { v0: Math.floor(s / 3600) });
+  return vt("{v0} ngày trước", { v0: Math.floor(s / 86400) });
 }

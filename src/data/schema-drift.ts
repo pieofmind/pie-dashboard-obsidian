@@ -24,6 +24,7 @@
 // sánh + soạn câu + hỗ trợ chống lặp — không đọc/ghi gì cả.
 import type { PartialEntitySchema, PartialFieldSpec } from "./entity-schema";
 import type { PropType } from "./field-types";
+import { vt } from "../i18n";
 
 /**
  * AC1 — ba loại lệch phát hiện được khi so `saved` với `published`: field từng có trong `saved`
@@ -148,20 +149,20 @@ export function describeDrift(d: SchemaDrift): string {
   if (d.origin === "warehouse") {
     switch (d.kind) {
       case "removed":
-        return `[Kho đổi] Field "${d.fieldKey}" đã biến mất khỏi kho (so với lần đọc trước) — mọi phép tính dùng field này có thể sai hoặc rỗng.`;
+        return vt("[Kho đổi] Field \"{fieldKey}\" đã biến mất khỏi kho (so với lần đọc trước) — mọi phép tính dùng field này có thể sai hoặc rỗng.", { fieldKey: d.fieldKey });
       case "type-changed":
-        return `[Kho đổi] Field "${d.fieldKey}" đã đổi kiểu từ "${d.fromType}" sang "${d.toType}" trên kho — kiểm tra lại các phép tính dùng field này (vd Tổng có thể âm thầm ra 0).`;
+        return vt("[Kho đổi] Field \"{fieldKey}\" đã đổi kiểu từ \"{fromType}\" sang \"{toType}\" trên kho — kiểm tra lại các phép tính dùng field này (vd Tổng có thể âm thầm ra 0).", { fieldKey: d.fieldKey, fromType: d.fromType, toType: d.toType });
       case "added":
-        return `[Kho đổi] Field "${d.fieldKey}" mới xuất hiện trên kho — có thể thêm vào schema nếu cần dùng.`;
+        return vt("[Kho đổi] Field \"{fieldKey}\" mới xuất hiện trên kho — có thể thêm vào schema nếu cần dùng.", { fieldKey: d.fieldKey });
     }
   }
   switch (d.kind) {
     case "removed":
-      return `[Ghi đè] Field "${d.fieldKey}" bạn đã khai nhưng đã biến mất khỏi kho.`;
+      return vt("[Ghi đè] Field \"{fieldKey}\" bạn đã khai nhưng đã biến mất khỏi kho.", { fieldKey: d.fieldKey });
     case "type-changed":
-      return `[Ghi đè] Field "${d.fieldKey}" — bạn đã ghi đè kiểu "${d.fromType}", nhưng kho hiện công bố kiểu "${d.toType}". Đây là ghi đè cố ý, không phải lỗi hỏng — kiểm tra lại xem còn hợp lý không.`;
+      return vt("[Ghi đè] Field \"{fieldKey}\" — bạn đã ghi đè kiểu \"{fromType}\", nhưng kho hiện công bố kiểu \"{toType}\". Đây là ghi đè cố ý, không phải lỗi hỏng — kiểm tra lại xem còn hợp lý không.", { fieldKey: d.fieldKey, fromType: d.fromType, toType: d.toType });
     case "added":
-      return `[Ghi đè] Field "${d.fieldKey}" mới xuất hiện trên kho, schema hiện chưa khai.`;
+      return vt("[Ghi đè] Field \"{fieldKey}\" mới xuất hiện trên kho, schema hiện chưa khai.", { fieldKey: d.fieldKey });
   }
 }
 

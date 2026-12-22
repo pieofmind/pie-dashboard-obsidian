@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // S18.1 (AD-12 R16) — Parser + evaluator cho biểu thức trường tính toán (`CalculatedField.expr`).
 // Biểu thức là DỮ LIỆU, không phải mã: CẤM eval/new Function. Ba tầng tách bạch — tokenizer →
 // parser (AST) → evaluator — vì biểu thức đến từ template người dùng dán vào (AD-5: template là
@@ -76,10 +77,10 @@ const FUNCS = new Map<string, [number, number]>([
 const KEYWORDS = new Set(["AND", "OR", "NOT", "TRUE", "FALSE", "CASE", "WHEN", "THEN", "ELSE", "END"]);
 /** Đơn vị DATE_DIFF — nhận cả tiếng Anh lẫn tiếng Việt. */
 export const DATE_UNITS = new Map<string, "day" | "week" | "month" | "year">([
-  ["day", "day"], ["days", "day"], ["ngày", "day"],
-  ["week", "week"], ["weeks", "week"], ["tuần", "week"],
-  ["month", "month"], ["months", "month"], ["tháng", "month"],
-  ["year", "year"], ["years", "year"], ["năm", "year"],
+  ["day", "day"], ["days", "day"], ["ngày", "day"], // i18n-ignore: từ khoá đơn vị trong công thức
+  ["week", "week"], ["weeks", "week"], ["tuần", "week"], // i18n-ignore: từ khoá đơn vị trong công thức
+  ["month", "month"], ["months", "month"], ["tháng", "month"], // i18n-ignore: từ khoá đơn vị trong công thức
+  ["year", "year"], ["years", "year"], ["năm", "year"], // i18n-ignore: từ khoá đơn vị trong công thức
 ]);
 
 /* ==================================================================================
@@ -132,7 +133,7 @@ function tokenize(source: string): Token[] {
     }
     if (c === '"' || c === "'") {
       const end = source.indexOf(c, i + 1);
-      if (end < 0) throw new ExprSyntaxError(`Thiếu dấu nháy ${c} đóng chuỗi bắt đầu tại vị trí ${i + 1}.`);
+      if (end < 0) throw new ExprSyntaxError(vt("Thiếu dấu nháy {c} đóng chuỗi bắt đầu tại vị trí {v1}.", { c, v1: i + 1 }));
       tokens.push({ type: "str", value: source.slice(i + 1, end), pos: i });
       i = end + 1;
       continue;
@@ -142,17 +143,17 @@ function tokenize(source: string): Token[] {
       let j = i + 1;
       while (j < n && source[j] !== "[" && source[j] !== "]") j++;
       if (j >= n || source[j] !== "]") {
-        throw new ExprSyntaxError(`Thiếu dấu "]" đóng tham chiếu trường bắt đầu tại vị trí ${start + 1}.`);
+        throw new ExprSyntaxError(vt("Thiếu dấu \"]\" đóng tham chiếu trường bắt đầu tại vị trí {v0}.", { v0: start + 1 }));
       }
       const key = source.slice(start + 1, j);
       if (key.startsWith("@")) {
-        if (key.trim().length === 1) throw new ExprSyntaxError(`Tham chiếu Parameter rỗng "[@]" tại vị trí ${start + 1} — cần ghi tên Parameter sau @.`);
+        if (key.trim().length === 1) throw new ExprSyntaxError(vt("Tham chiếu Parameter rỗng \"[@]\" tại vị trí {v0} — cần ghi tên Parameter sau @.", { v0: start + 1 }));
         tokens.push({ type: "param", value: key.slice(1).trim(), pos: start });
         i = j + 1;
         continue;
       }
       if (key.length === 0) {
-        throw new ExprSyntaxError(`Tham chiếu trường rỗng "[]" tại vị trí ${start + 1} — cần ghi tên field bên trong.`);
+        throw new ExprSyntaxError(vt("Tham chiếu trường rỗng \"[]\" tại vị trí {v0} — cần ghi tên field bên trong.", { v0: start + 1 }));
       }
       tokens.push({ type: "field", value: key, pos: start });
       i = j + 1;
@@ -169,7 +170,7 @@ function tokenize(source: string): Token[] {
       const text = source.slice(start, j);
       const value = Number(text);
       if (!Number.isFinite(value)) {
-        throw new ExprSyntaxError(`Hằng số "${text}" vượt phạm vi số hợp lệ (tại vị trí ${start + 1}).`);
+        throw new ExprSyntaxError(vt("Hằng số \"{text}\" vượt phạm vi số hợp lệ (tại vị trí {v1}).", { text, v1: start + 1 }));
       }
       tokens.push({ type: "num", value: text, pos: start });
       i = j;
@@ -181,13 +182,13 @@ function tokenize(source: string): Token[] {
       const word = source.slice(i, j);
       const name = word.toUpperCase();
       if (!FUNCS.has(name) && !KEYWORDS.has(name)) {
-        throw new ExprSyntaxError(`"${word}" tại vị trí ${i + 1} không hợp lệ — không phải hàm hay từ khoá đã biết. Tham chiếu field cần bọc ngoặc vuông: [${word}].`);
+        throw new ExprSyntaxError(vt("\"{word}\" tại vị trí {v1} không hợp lệ — không phải hàm hay từ khoá đã biết. Tham chiếu field cần bọc ngoặc vuông: [{v2}].", { word, v1: i + 1, v2: word }));
       }
       tokens.push({ type: "ident", value: name, pos: i });
       i = j;
       continue;
     }
-    throw new ExprSyntaxError(`Ký tự không hợp lệ "${c}" tại vị trí ${i + 1}. Chỉ chấp nhận số, "chữ", + - * /, so sánh = <> < <= > >=, ngoặc (), dấu phẩy, hàm và tham chiếu field [Tên field].`);
+    throw new ExprSyntaxError(vt("Ký tự không hợp lệ \"{c}\" tại vị trí {v1}. Chỉ chấp nhận số, \"chữ\", + - * /, so sánh = <> < <= > >=, ngoặc (), dấu phẩy, hàm và tham chiếu field [Tên field].", { c, v1: i + 1 }));
   }
   tokens.push({ type: "eof", value: "", pos: n });
   return tokens;
@@ -231,7 +232,7 @@ class Parser {
 
   private checkDepth(depth: number): void {
     if (depth > MAX_DEPTH) {
-      throw new ExprSyntaxError(`Biểu thức lồng nhau quá sâu (vượt trần ${MAX_DEPTH} tầng ngoặc/dấu/hàm).`);
+      throw new ExprSyntaxError(vt("Biểu thức lồng nhau quá sâu (vượt trần {MAX_DEPTH} tầng ngoặc/dấu/hàm).", { MAX_DEPTH }));
     }
   }
 
@@ -332,7 +333,7 @@ class Parser {
       this.advance();
       const inner = this.parseExpression(depth + 1);
       if (this.peek().type !== ")") {
-        throw new ExprSyntaxError(`Thiếu dấu ")" đóng ngoặc (mở tại vị trí ${t.pos + 1}).`);
+        throw new ExprSyntaxError(vt("Thiếu dấu \")\" đóng ngoặc (mở tại vị trí {v0}).", { v0: t.pos + 1 }));
       }
       this.advance();
       return inner;
@@ -344,9 +345,9 @@ class Parser {
       }
       if (t.value === "CASE") return this.parseCase(depth + 1);
       if (FUNCS.has(t.value)) return this.parseCall(depth + 1);
-      throw new ExprSyntaxError(`Từ khoá ${t.value} không đúng chỗ tại vị trí ${t.pos + 1}.`);
+      throw new ExprSyntaxError(vt("Từ khoá {value} không đúng chỗ tại vị trí {v1}.", { value: t.value, v1: t.pos + 1 }));
     }
-    throw new ExprSyntaxError(`Cú pháp không hợp lệ tại vị trí ${t.pos + 1} — cần số, "chữ", tham chiếu field [Tên field], hàm, hoặc dấu "(".`);
+    throw new ExprSyntaxError(vt("Cú pháp không hợp lệ tại vị trí {v0} — cần số, \"chữ\", tham chiếu field [Tên field], hàm, hoặc dấu \"(\".", { v0: t.pos + 1 }));
   }
 
   /** FUNC '(' (expression (',' expression)*)? ')' — kiểm số tham số ngay lúc phân tích. */
@@ -354,7 +355,7 @@ class Parser {
     this.checkDepth(depth);
     const name = this.advance();
     if (this.peek().type !== "(") {
-      throw new ExprSyntaxError(`Hàm ${name.value} cần dấu "(" ngay sau tên (vị trí ${name.pos + 1}).`);
+      throw new ExprSyntaxError(vt("Hàm {value} cần dấu \"(\" ngay sau tên (vị trí {v1}).", { value: name.value, v1: name.pos + 1 }));
     }
     this.advance();
     const args: ExprNode[] = [];
@@ -366,19 +367,19 @@ class Parser {
       }
     }
     if (this.peek().type !== ")") {
-      throw new ExprSyntaxError(`Thiếu dấu ")" đóng hàm ${name.value} (mở tại vị trí ${name.pos + 1}).`);
+      throw new ExprSyntaxError(vt("Thiếu dấu \")\" đóng hàm {value} (mở tại vị trí {v1}).", { value: name.value, v1: name.pos + 1 }));
     }
     this.advance();
     const [min, max] = FUNCS.get(name.value)!;
     if (args.length < min || args.length > max) {
-      const need = max === Infinity ? `ít nhất ${min}` : `${min}`;
-      throw new ExprSyntaxError(`Hàm ${name.value} cần ${need} tham số, đang có ${args.length}.`);
+      const need = max === Infinity ? vt("ít nhất {min}", { min }) : `${min}`;
+      throw new ExprSyntaxError(vt("Hàm {value} cần {need} tham số, đang có {length}.", { value: name.value, need, length: args.length }));
     }
     if (name.value === "DATE_DIFF") {
       const unit = args[2];
       if (unit.kind !== "str" || !DATE_UNITS.has(unit.value.trim().toLowerCase())) {
-        const got = unit.kind === "str" ? `"${unit.value}"` : "không phải chữ cố định";
-        throw new ExprSyntaxError(`Đơn vị của DATE_DIFF ${got} không hợp lệ — dùng "day", "week", "month" hoặc "year".`);
+        const got = unit.kind === "str" ? `"${unit.value}"` : vt("không phải chữ cố định");
+        throw new ExprSyntaxError(vt("Đơn vị của DATE_DIFF {got} không hợp lệ — dùng \"day\", \"week\", \"month\" hoặc \"year\".", { got }));
       }
     }
     return { kind: "call", fn: name.value, args };
@@ -388,12 +389,12 @@ class Parser {
   private parseCase(depth: number): ExprNode {
     this.checkDepth(depth);
     const start = this.advance();
-    if (!this.isWord("WHEN")) throw new ExprSyntaxError(`CASE (vị trí ${start.pos + 1}) cần ít nhất một WHEN … THEN ….`);
+    if (!this.isWord("WHEN")) throw new ExprSyntaxError(vt("CASE (vị trí {v0}) cần ít nhất một WHEN … THEN ….", { v0: start.pos + 1 }));
     const whens: Array<{ when: ExprNode; then: ExprNode }> = [];
     while (this.isWord("WHEN")) {
       this.advance();
       const when = this.parseExpression(depth);
-      if (!this.isWord("THEN")) throw new ExprSyntaxError(`Thiếu THEN sau WHEN tại vị trí ${this.peek().pos + 1}.`);
+      if (!this.isWord("THEN")) throw new ExprSyntaxError(vt("Thiếu THEN sau WHEN tại vị trí {v0}.", { v0: this.peek().pos + 1 }));
       this.advance();
       whens.push({ when, then: this.parseExpression(depth) });
     }
@@ -402,7 +403,7 @@ class Parser {
       this.advance();
       otherwise = this.parseExpression(depth);
     }
-    if (!this.isWord("END")) throw new ExprSyntaxError(`Thiếu END đóng CASE (mở tại vị trí ${start.pos + 1}).`);
+    if (!this.isWord("END")) throw new ExprSyntaxError(vt("Thiếu END đóng CASE (mở tại vị trí {v0}).", { v0: start.pos + 1 }));
     this.advance();
     return otherwise ? { kind: "case", whens, else: otherwise } : { kind: "case", whens };
   }
@@ -416,13 +417,13 @@ class Parser {
  */
 export function parseExpr(source: unknown): ParseResult {
   if (typeof source !== "string") {
-    return { ok: false, error: "Biểu thức phải là chuỗi ký tự." };
+    return { ok: false, error: vt("Biểu thức phải là chuỗi ký tự.") };
   }
   if (source.trim().length === 0) {
-    return { ok: false, error: "Biểu thức rỗng — chưa nhập công thức." };
+    return { ok: false, error: vt("Biểu thức rỗng — chưa nhập công thức.") };
   }
   if (source.length > MAX_EXPR_LENGTH) {
-    return { ok: false, error: `Biểu thức quá dài (${source.length} ký tự, tối đa ${MAX_EXPR_LENGTH}).` };
+    return { ok: false, error: vt("Biểu thức quá dài ({length} ký tự, tối đa {MAX_EXPR_LENGTH}).", { length: source.length, MAX_EXPR_LENGTH }) };
   }
   try {
     const tokens = tokenize(source);
@@ -430,12 +431,12 @@ export function parseExpr(source: unknown): ParseResult {
     const ast = parser.parseExpression(0);
     const trailing = parser.current();
     if (trailing.type !== "eof") {
-      throw new ExprSyntaxError(`Dư thừa nội dung tại vị trí ${trailing.pos + 1} sau khi biểu thức đã kết thúc.`);
+      throw new ExprSyntaxError(vt("Dư thừa nội dung tại vị trí {v0} sau khi biểu thức đã kết thúc.", { v0: trailing.pos + 1 }));
     }
     return { ok: true, ast };
   } catch (e) {
     if (e instanceof ExprSyntaxError) return { ok: false, error: e.message };
     // Phòng thủ: lỗi lạ không lường trước cũng không được ném thô ra UI (AC6).
-    return { ok: false, error: "Không phân tích được biểu thức." };
+    return { ok: false, error: vt("Không phân tích được biểu thức.") };
   }
 }

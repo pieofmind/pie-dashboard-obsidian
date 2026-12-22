@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // #21 — Trạng thái 4 mức (vượt · tốt · cảnh báo · xấu) trên Measure của Entity (ADR-0003, ADR-0011). Hàm thuần.
 // Ngưỡng nằm trên Measure nên mọi widget dùng Measure đó tô CÙNG một mức; widget được ghi đè.
 export type StatusLevel = "over" | "ok" | "warn" | "bad";
@@ -5,7 +6,7 @@ export type StatusLevel = "over" | "ok" | "warn" | "bad";
  *  dir "down": càng thấp càng tốt — value ≤ over → vượt, ≤ ok → tốt, ≤ warn → cảnh báo, còn lại xấu. `over` tuỳ chọn. */
 export interface StatusScale { dir: "up" | "down"; over?: number; ok: number; warn: number }
 
-export const STATUS_LABEL: Record<StatusLevel, string> = { over: "Vượt", ok: "Tốt", warn: "Cảnh báo", bad: "Xấu" };
+export const STATUS_LABEL: Record<StatusLevel, string> = { over: vt("Vượt"), ok: vt("Tốt"), warn: vt("Cảnh báo"), bad: vt("Xấu") };
 
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 

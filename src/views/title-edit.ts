@@ -4,9 +4,10 @@
 // Chế độ Sửa: luôn hiện dòng tiêu đề (trống thì có chữ gợi ý) để gõ tại chỗ, bấm icon để đổi.
 import { setIcon } from "obsidian";
 import { renderIconPickerControl } from "../modals/icon-picker";
+import { vt } from "../i18n";
 
 interface TitleParts { text: HTMLElement; icon: HTMLElement | null; head: HTMLElement; own: boolean }
-const PLACEHOLDER = "Thêm tiêu đề";
+const PLACEHOLDER = vt("Thêm tiêu đề");
 
 function ownTitle(body: HTMLElement): TitleParts | null {
   const text = body.querySelector<HTMLElement>(".pdw-lp-t > span:not(.pdw-lp-ic), .pdw-sec-title");
@@ -76,7 +77,7 @@ function enableEdit(p: TitleParts, title: string | undefined, iconName: string, 
   text.addEventListener("input", syncEmpty);
   text.setAttribute("contenteditable", "plaintext-only");
   text.setAttribute("spellcheck", "false");
-  text.setAttribute("aria-label", "Sửa tiêu đề (để trống = ẩn)");
+  text.setAttribute("aria-label", vt("Sửa tiêu đề (để trống = ẩn)"));
   for (const ev of ["mousedown", "pointerdown", "touchstart"]) text.addEventListener(ev, stop);
   const original = text.textContent ?? "";
   text.addEventListener("keydown", (e) => {
@@ -89,7 +90,7 @@ function enableEdit(p: TitleParts, title: string | undefined, iconName: string, 
   });
   if (!icon) return;
   icon.addClass("pd-icon-edit");
-  icon.setAttribute("aria-label", "Đổi icon");
+  icon.setAttribute("aria-label", vt("Đổi icon"));
   for (const ev of ["mousedown", "pointerdown", "touchstart"]) icon.addEventListener(ev, stop);
   renderIconPickerControl({ host: icon, trigger: icon, value: iconName, onChange: (name) => save({ icon: name }) });
 }

@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // Hàm thuần cho widget màn hình nhà: đánh dấu, nhóm loại file, đoạn trích tìm nội dung, mẫu note hằng ngày.
 
 export interface BookmarkItem { type?: string; path?: string; title?: string; url?: string; query?: string; subpath?: string; items?: BookmarkItem[] }
@@ -90,11 +91,11 @@ export function relWhen(at: number, now: number): string {
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diff = Math.round((day(n) - day(a)) / 86400000);
   if (diff <= 0) return `${a.getHours()}:${String(a.getMinutes()).padStart(2, "0")}`;
-  if (diff === 1) return "hôm qua";
-  if (diff < 7) return `${diff} ngày trước`;
-  if (diff < 30) return `${Math.floor(diff / 7)} tuần trước`;
+  if (diff === 1) return vt("hôm qua");
+  if (diff < 7) return vt("{diff} ngày trước", { diff });
+  if (diff < 30) return vt("{v0} tuần trước", { v0: Math.floor(diff / 7) });
   const m = Math.max(1, Math.round(diff / 30));
-  return m === 1 ? "tháng trước" : `${m} tháng trước`;
+  return m === 1 ? vt("tháng trước") : vt("{m} tháng trước", { m });
 }
 
 const TASK_TEXT = /^\s*(?:[-*+]|\d+[.)])\s+\[(.)\]\s?(.*)$/;

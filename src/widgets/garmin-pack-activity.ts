@@ -6,6 +6,7 @@ import { garminCap, garminConfig, garminItems } from "../data/garmin-data-spec";
 import { SAMPLE_CALORIES_SPLIT, SAMPLE_STEPS_FLOW, SAMPLE_STRESS } from "./garmin-pack-types";
 import type { CaloriesSplitModel, StepsFlowModel, StressModel, FitnessAgeModel } from "./garmin-pack-types";
 import { NO_STRESS_SERIES, noSeries, propBar, caloriesSplitModel, stepsFlowModel, stressModel } from "./garmin-pack-models";
+import { vt } from "../i18n";
 
 /* ---------- 5. Calo bị đốt cháy (Calorie Split) ---------- */
 function paintCalories(body: HTMLElement, m: CaloriesSplitModel): void {
@@ -15,7 +16,7 @@ function paintCalories(body: HTMLElement, m: CaloriesSplitModel): void {
   h(totBox, "span", "font-size:13px;font-weight:500;color:var(--pd-muted);margin-left:4px", "kcal");
 
   const pctTone = m.goalPct >= 100 ? "var(--pd-ok)" : "var(--pd-warn)";
-  chip(hero, `${m.goalPct}% Mục tiêu`, pctTone, "font-size:11px;font-weight:700");
+  chip(hero, vt("{goalPct}% Mục tiêu", { goalPct: m.goalPct }), pctTone, "font-size:11px;font-weight:700");
 
   // Thanh phân đoạn kép
   const track = h(body, "div", "height:12px;border-radius:99px;display:flex;overflow:hidden;background:var(--pd-card-2);margin:8px 0 14px;border:1px solid var(--pd-hair)");
@@ -28,21 +29,21 @@ function paintCalories(body: HTMLElement, m: CaloriesSplitModel): void {
   const c1 = h(grid, "div", "background:var(--pd-card-2);border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm);padding:9px 12px;display:flex;flex-direction:column;gap:3px");
   const h1 = h(c1, "div", "display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pd-muted)");
   h(h1, "span", "width:8px;height:8px;border-radius:50%;background:var(--pd-accent)");
-  h1.appendText("Hoạt động (Active)");
+  h1.appendText(vt("Hoạt động (Active)"));
   const v1 = h(c1, "div", "font-size:17px;font-weight:800;color:var(--pd-text)");
   mono(v1).appendText(String(m.active));
   h(v1, "small", "font-size:11px;font-weight:400;color:var(--pd-muted);margin-left:4px", "kcal");
-  h(c1, "div", "font-size:10.5px;color:var(--pd-faint)", "Cardio, chạy & bước chân");
+  h(c1, "div", "font-size:10.5px;color:var(--pd-faint)", vt("Cardio, chạy & bước chân"));
 
   // Card Resting
   const c2 = h(grid, "div", "background:var(--pd-card-2);border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm);padding:9px 12px;display:flex;flex-direction:column;gap:3px");
   const h2 = h(c2, "div", "display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pd-muted)");
   h(h2, "span", "width:8px;height:8px;border-radius:50%;background:var(--pd-t4)");
-  h2.appendText("Nghỉ ngơi (Resting)");
+  h2.appendText(vt("Nghỉ ngơi (Resting)"));
   const v2 = h(c2, "div", "font-size:17px;font-weight:800;color:var(--pd-text)");
   mono(v2).appendText(formatEn(m.resting));
   h(v2, "small", "font-size:11px;font-weight:400;color:var(--pd-muted);margin-left:4px", "kcal");
-  h(c2, "div", "font-size:10.5px;color:var(--pd-faint)", "Trao đổi chất cơ bản BMR");
+  h(c2, "div", "font-size:10.5px;color:var(--pd-faint)", vt("Trao đổi chất cơ bản BMR"));
 }
 
 /* ---------- 6. Bước chân & Tích lũy trong ngày ---------- */
@@ -53,7 +54,7 @@ function paintStepsFlow(body: HTMLElement, m: StepsFlowModel): void {
   mono(h(valBox, "span", "font-size:12px;color:var(--pd-muted)", `/ ${formatEn(m.goal)}`));
 
   const mult = m.goal > 0 ? Math.round((m.total / m.goal) * 10) / 10 : 1;
-  h(hero, "span", "font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:color-mix(in srgb, var(--pd-accent) 15%, transparent);color:var(--pd-accent)", `${m.distKm} km · ${mult}x Mục tiêu`);
+  h(hero, "span", "font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:color-mix(in srgb, var(--pd-accent) 15%, transparent);color:var(--pd-accent)", vt("{distKm} km · {mult}x Mục tiêu", { distKm: m.distKm, mult }));
 
   // Biểu đồ SVG đường tích lũy
   const wrap = h(body, "div", "position:relative;width:100%;height:120px;margin-top:4px");
@@ -75,7 +76,7 @@ function paintStepsFlow(body: HTMLElement, m: StepsFlowModel): void {
   const goalTxt = svg.createSvg("text", {
     attr: { x: "415", y: "70", fill: "var(--pd-faint)", "font-size": "9.5", "text-anchor": "end", "font-family": "var(--font-mono)" },
   });
-  goalTxt.textContent = `Mục tiêu: ${formatEn(m.goal)}`;
+  goalTxt.textContent = vt("Mục tiêu: {v0}", { v0: formatEn(m.goal) });
 
   // Đường cong bước lũy kế
   svg.createSvg("path", {
@@ -108,11 +109,11 @@ function paintStepsFlow(body: HTMLElement, m: StepsFlowModel): void {
 
   const sumBox = h(streakRow, "div", "font-size:11px;color:var(--pd-muted);text-align:right");
   const cLine = h(sumBox, "div");
-  cLine.appendText("Chuỗi: ");
-  mono(h(cLine, "b", "color:var(--pd-ok)", `${m.currentStreak} ngày`));
+  cLine.appendText(vt("Chuỗi: "));
+  mono(h(cLine, "b", "color:var(--pd-ok)", vt("{currentStreak} ngày", { currentStreak: m.currentStreak })));
   const rLine = h(sumBox, "div", "font-size:10px;color:var(--pd-faint)");
-  rLine.appendText("Kỷ lục: ");
-  mono(h(rLine, "b", "color:var(--pd-text)", `${m.recordStreak} ngày`));
+  rLine.appendText(vt("Kỷ lục: "));
+  mono(h(rLine, "b", "color:var(--pd-text)", vt("{recordStreak} ngày", { recordStreak: m.recordStreak })));
 }
 
 /* ---------- 7. All-Day Stress 24h ---------- */
@@ -126,7 +127,7 @@ function paintStress(body: HTMLElement, m: StressModel): void {
   // SVG Cột stress 24h
   if (m.bars === null) {
     const tones = ["var(--pd-t4)", "var(--pd-t3)", "var(--pd-t2)", "var(--pd-t1)"];
-    const drawn = propBar(body, "Tổng cả ngày — Garmin không cung cấp diễn biến theo giờ", (m.zoneMin ?? [0, 0, 0, 0]).map((min, i) => ({ tone: tones[i], min })));
+    const drawn = propBar(body, vt("Tổng cả ngày — Garmin không cung cấp diễn biến theo giờ"), (m.zoneMin ?? [0, 0, 0, 0]).map((min, i) => ({ tone: tones[i], min })));
     if (!drawn) noSeries(body, 110, NO_STRESS_SERIES);
   }
   else paintStressChart(body);
@@ -177,9 +178,9 @@ function paintStressZones(body: HTMLElement, m: StressModel): void {
   // Phân bổ thời lượng
   const bdown = h(body, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--pd-hair);text-align:center");
   const zones = [
-    { name: "Nghỉ", val: m.restTime, tone: "var(--pd-t4)" },
-    { name: "Thấp", val: m.lowTime, tone: "var(--pd-t3)" },
-    { name: "Vừa", val: m.medTime, tone: "var(--pd-t2)" },
+    { name: vt("Nghỉ"), val: m.restTime, tone: "var(--pd-t4)" },
+    { name: vt("Thấp"), val: m.lowTime, tone: "var(--pd-t3)" },
+    { name: vt("Vừa"), val: m.medTime, tone: "var(--pd-t2)" },
     { name: "Cao", val: m.highTime, tone: "var(--pd-t1)" },
   ];
   zones.forEach((z) => {
@@ -197,10 +198,10 @@ export function paintFitnessAge(body: HTMLElement, m: FitnessAgeModel): void {
   const ageBox = h(hero, "div", "display:flex;align-items:baseline;gap:8px");
   mono(h(ageBox, "span", "font-size:32px;font-weight:800;line-height:1;color:var(--pd-text)", String(m.fitnessAge)));
   const rAge = h(ageBox, "span", "font-size:12px;color:var(--pd-muted)");
-  rAge.appendText("Tuổi của bạn: ");
+  rAge.appendText(vt("Tuổi của bạn: "));
   mono(h(rAge, "b", "color:var(--pd-text)", String(m.actualAge)));
 
-  chip(hero, `Mục tiêu: ${m.targetAge}`, "var(--pd-ok)", "font-size:11px;font-weight:700");
+  chip(hero, vt("Mục tiêu: {targetAge}", { targetAge: m.targetAge }), "var(--pd-ok)", "font-size:11px;font-weight:700");
 
   // Thanh trượt tuổi
   const track = h(body, "div", "position:relative;height:8px;background:var(--pd-card-2);border-radius:99px;margin:10px 0 14px");
@@ -209,9 +210,9 @@ export function paintFitnessAge(body: HTMLElement, m: FitnessAgeModel): void {
 
   const drivers = h(body, "div", "display:flex;flex-direction:column;gap:6px");
   const rows = [
-    { name: "Tỷ lệ mỡ cơ thể", val: `${m.bodyFat}%`, sub: "Cần giảm < 20%", subTone: "var(--pd-warn)" },
-    { name: "Số phút cường độ", val: `${m.intensityMin} / 150p`, sub: "Xuất sắc", subTone: "var(--pd-ok)" },
-    { name: "Chỉ số BMI", val: String(m.bmi), sub: "Mục tiêu: 24.0", subTone: "var(--pd-muted)" },
+    { name: vt("Tỷ lệ mỡ cơ thể"), val: `${m.bodyFat}%`, sub: vt("Cần giảm < 20%"), subTone: "var(--pd-warn)" },
+    { name: vt("Số phút cường độ"), val: `${m.intensityMin} / 150p`, sub: vt("Xuất sắc"), subTone: "var(--pd-ok)" },
+    { name: vt("Chỉ số BMI"), val: String(m.bmi), sub: vt("Mục tiêu: 24.0"), subTone: "var(--pd-muted)" },
   ];
   rows.forEach((r) => {
     const row = h(drivers, "div", "display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--pd-card-2);border-radius:6px;font-size:11.5px");
@@ -224,25 +225,25 @@ export function paintFitnessAge(body: HTMLElement, m: FitnessAgeModel): void {
 
 export const garminCaloriesWidget: WidgetDef = {
   type: "garmin-calories",
-  title: "Calo bị đốt cháy (Calorie Split)",
+  title: vt("Calo bị đốt cháy (Calorie Split)"),
   icon: "flame",
-  desc: "Phân tách Calo Hoạt động và Calo Nghỉ ngơi kèm thanh phân đoạn kép",
+  desc: vt("Phân tách Calo Hoạt động và Calo Nghỉ ngơi kèm thanh phân đoạn kép"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-calories"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Calo bị đốt cháy (Calorie Split)"),
+      title: str(c.title, vt("Calo bị đốt cháy (Calorie Split)")),
       icon: "flame",
       type: "CALORIE DUAL",
-      sub: "Phân bổ Calo Hoạt động và Calo Nghỉ ngơi BMR",
+      sub: vt("Phân bổ Calo Hoạt động và Calo Nghỉ ngơi BMR"),
       cls: "pdw-lp-garmin-cal",
     });
 
@@ -259,25 +260,25 @@ export const garminCaloriesWidget: WidgetDef = {
 
 export const garminStepsFlowWidget: WidgetDef = {
   type: "garmin-steps-flow",
-  title: "Bước chân & Tích lũy trong ngày",
+  title: vt("Bước chân & Tích lũy trong ngày"),
   icon: "footprints",
-  desc: "Đường tích lũy bước trong ngày cắt qua vạch mục tiêu kèm chuỗi streak 7 ngày",
+  desc: vt("Đường tích lũy bước trong ngày cắt qua vạch mục tiêu kèm chuỗi streak 7 ngày"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-steps-flow"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Bước chân & Tích lũy trong ngày"),
+      title: str(c.title, vt("Bước chân & Tích lũy trong ngày")),
       icon: "footprints",
       type: "INTRADAY FLOW",
-      sub: "Tiến trình bước tích lũy theo giờ kèm chuỗi hoàn thành 7 ngày",
+      sub: vt("Tiến trình bước tích lũy theo giờ kèm chuỗi hoàn thành 7 ngày"),
       cls: "pdw-lp-garmin-steps-flow",
     });
 
@@ -294,25 +295,25 @@ export const garminStepsFlowWidget: WidgetDef = {
 
 export const garminStressWidget: WidgetDef = {
   type: "garmin-stress",
-  title: "Mức độ căng thẳng cả ngày (All-Day Stress)",
+  title: vt("Mức độ căng thẳng cả ngày (All-Day Stress)"),
   icon: "smile",
-  desc: "Biểu đồ cột Stress 24h phân tầng 4 mức kèm phân bổ thời lượng",
+  desc: vt("Biểu đồ cột Stress 24h phân tầng 4 mức kèm phân bổ thời lượng"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-stress"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Mức độ căng thẳng cả ngày (All-Day Stress)"),
+      title: str(c.title, vt("Mức độ căng thẳng cả ngày (All-Day Stress)")),
       icon: "smile",
       type: "24H STRESS",
-      sub: "Điểm số căng thẳng và biểu đồ cột phân bố 24 giờ",
+      sub: vt("Điểm số căng thẳng và biểu đồ cột phân bố 24 giờ"),
       cls: "pdw-lp-garmin-stress",
     });
 

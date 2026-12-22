@@ -4,6 +4,7 @@ import { h, mono } from "./life-kit";
 import { arcPath, polar } from "./chart-primitives";
 import { svgEl, svgIn } from "./dc-kit";
 import * as M from "./dc-2-models";
+import { vt } from "../i18n";
 
 /* ============================================================
    Data & Charts — nhóm 2 (thẻ 9–16): wProgList/wLeaderboard/
@@ -57,8 +58,8 @@ export function paintGroup(body: HTMLElement, m: M.GroupBarsModel): void {
     axisText(s, cx, H - 8, cat);
   });
   const lg = h(body, "div", "display:flex;gap:16px;font-size:11px;color:var(--pd-muted);margin-top:4px");
-  legendDot(lg, "var(--pd-accent)", "Năm nay");
-  legendDot(lg, "var(--pd-t3)", "Năm trước");
+  legendDot(lg, "var(--pd-accent)", vt("Năm nay"));
+  legendDot(lg, "var(--pd-t3)", vt("Năm trước"));
 }
 
 /* ---------- 12. Xu hướng theo thời gian (line + area) ---------- */
@@ -95,7 +96,7 @@ export function paintHist(body: HTMLElement, m: M.HistModel, zoom?: (r: Zoom) =>
     attachDragSelect(body, (f0, f1) => zoomFromDragNum(lo, hi, axisFrac(f0, W, pL, pR), axisFrac(f1, W, pL, pR)), zoom, { measure: () => s });
   }
   const foot = h(body, "div", "font-size:11px;color:var(--pd-muted);margin-top:2px");
-  foot.appendText("Trung vị nằm ở khoảng ");
+  foot.appendText(vt("Trung vị nằm ở khoảng "));
   // Prototype ghi "6–8" dù cột tô là khoảng thứ 4 (6–8) — lấy nhãn của đúng cột tô.
   h(foot, "b", "color:var(--pd-accent)", m.bins[m.median]);
 }
@@ -110,7 +111,7 @@ export function paintScatter(body: HTMLElement, m: M.ScatterModel, zoom?: (r: Zo
   m.pts.forEach(([x, y, r]) => svgEl(s, "circle", { cx: (pL + x * gx).toFixed(1), cy: (H - pB - y * gy).toFixed(1), r: (3 + r * 7).toFixed(1), fill: "var(--pd-accent)", opacity: ".55", stroke: "var(--pd-accent)", "stroke-width": 1 }));
   const ax = { "font-size": 8.5, fill: "var(--pd-faint)", "font-family": "var(--font-mono)" };
   svgEl(s, "text", { x: pL - 6, y: pT + 6, "text-anchor": "end", ...ax }, "cao");
-  svgEl(s, "text", { x: pL - 6, y: H - pB, "text-anchor": "end", ...ax }, "thấp");
+  svgEl(s, "text", { x: pL - 6, y: H - pB, "text-anchor": "end", ...ax }, vt("thấp"));
   svgEl(s, "text", { x: W - pR, y: H - 8, "text-anchor": "end", ...ax }, m.xLabel);
   // #56 — điểm x∈[0,1] nằm trong dải 0.08..0.94 của vùng vẽ (scatterOf): đổi phần bề ngang → giá trị Trục X.
   const xr = m.x;
@@ -118,7 +119,7 @@ export function paintScatter(body: HTMLElement, m: M.ScatterModel, zoom?: (r: Zo
     const u = (f: number) => (axisFrac(f, W, pL, pR) - 0.08) / 0.86;
     attachDragSelect(body, (f0, f1) => zoomFromDragNum(xr.lo, xr.hi, u(f0), u(f1)), zoom, { measure: () => s });
   }
-  h(body, "div", "font-size:11px;color:var(--pd-muted);margin-top:2px", "Kích thước bong bóng = quy mô");
+  h(body, "div", "font-size:11px;color:var(--pd-muted);margin-top:2px", vt("Kích thước bong bóng = quy mô"));
 }
 
 /* ---------- 16. Chỉ số sức khỏe tổng (radial gauge) ---------- */
@@ -141,15 +142,15 @@ export function paintGauge(body: HTMLElement, m: M.GaugeModel): void {
   const [nx, ny] = polar(cx, cy, r, -90 + pct * 180);
   svgEl(s, "circle", { cx: nx.toFixed(1), cy: ny.toFixed(1), r: 7, fill: "var(--pd-main-bg)", stroke: "var(--pd-accent)", "stroke-width": 3 });
   svgEl(s, "text", { x: cx, y: cy - 14, "text-anchor": "middle", "font-size": 42, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--pd-text)", "letter-spacing": -1 }, m.text ?? String(Math.round(m.value * 10) / 10));
-  svgEl(s, "text", { x: cx, y: cy + 8, "text-anchor": "middle", "font-size": 12, fill: "var(--pd-muted)" }, `trên ${m.max} điểm`);
+  svgEl(s, "text", { x: cx, y: cy + 8, "text-anchor": "middle", "font-size": 12, fill: "var(--pd-muted)" }, vt("trên {max} điểm", { max: m.max }));
   // Nhãn thang nằm giữa hai đầu cung (cx ∓ r), không neo start (neo start: "0" lệch vào trong, số thang lố mép phải).
   const endLabel = { y: cy + sw / 2 + 16, "text-anchor": "middle", "font-size": 10, fill: "var(--pd-faint)", "font-family": "var(--font-mono)" };
   svgEl(s, "text", { x: cx - r, ...endLabel }, "0");
   svgEl(s, "text", { x: cx + r, ...endLabel }, String(m.max));
   const lg = h(body, "div", "display:flex;justify-content:center;gap:14px;font-size:10.5px;color:var(--pd-muted);margin-top:2px");
-  legendSwatch(lg, "var(--pd-bad)", "Thấp");
-  legendSwatch(lg, "var(--pd-warn)", "Trung bình");
-  legendSwatch(lg, "var(--pd-ok)", "Tốt");
+  legendSwatch(lg, "var(--pd-bad)", vt("Thấp"));
+  legendSwatch(lg, "var(--pd-warn)", vt("Trung bình"));
+  legendSwatch(lg, "var(--pd-ok)", vt("Tốt"));
 }
 
 

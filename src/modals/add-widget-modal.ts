@@ -4,6 +4,7 @@ import { PdModal } from "../pd-modal";
 import { WidgetRegistry } from "../registry";
 import { CollectionDef, SavedViewDef } from "../types";
 import { SavedViewPickerModal } from "./saved-view-picker-modal";
+import { vt } from "../i18n";
 
 /** Modal chọn loại widget để thêm. */
 export class AddWidgetModal extends PdModal {
@@ -22,7 +23,7 @@ export class AddWidgetModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-add-modal");
-    contentEl.createEl("h3", { text: "Thêm widget" });
+    contentEl.createEl("h3", { text: vt("Thêm widget") });
     const grid = contentEl.createDiv({ cls: "pd-add-grid" });
 
     if (this.savedViews.length && this.onPickSavedView) {
@@ -30,8 +31,8 @@ export class AddWidgetModal extends PdModal {
       const ic = card.createDiv({ cls: "pd-add-ic" });
       setIcon(ic, "panel-top-open");
       const t = card.createDiv({ cls: "pd-add-t" });
-      t.createDiv({ cls: "pd-add-title", text: "Collection từ Saved View" });
-      t.createDiv({ cls: "pd-add-desc", text: "Dùng lại entity + view đã lưu" });
+      t.createDiv({ cls: "pd-add-title", text: vt("Collection từ Saved View") });
+      t.createDiv({ cls: "pd-add-desc", text: vt("Dùng lại entity + view đã lưu") });
       card.onclick = () => {
         this.close();
         new SavedViewPickerModal(this.app, this.savedViews, this.collections, this.onPickSavedView!).open();
@@ -43,8 +44,8 @@ export class AddWidgetModal extends PdModal {
       const ic = card.createDiv({ cls: "pd-add-ic" });
       setIcon(ic, "badge-plus");
       const t = card.createDiv({ cls: "pd-add-t" });
-      t.createDiv({ cls: "pd-add-title", text: "KPI từ Saved View" });
-      t.createDiv({ cls: "pd-add-desc", text: "Tạo KPI count từ entity + view đã lưu" });
+      t.createDiv({ cls: "pd-add-title", text: vt("KPI từ Saved View") });
+      t.createDiv({ cls: "pd-add-desc", text: vt("Tạo KPI count từ entity + view đã lưu") });
       card.onclick = () => {
         this.close();
         new SavedViewPickerModal(this.app, this.savedViews, this.collections, this.onPickSavedViewKpi!, "KPI").open();
@@ -57,7 +58,7 @@ export class AddWidgetModal extends PdModal {
       setIcon(ic, def.icon);
       const t = card.createDiv({ cls: "pd-add-t" });
       t.createDiv({ cls: "pd-add-title", text: def.title });
-      t.createDiv({ cls: "pd-add-desc", text: def.desc || "Cấu hình JSON" });
+      t.createDiv({ cls: "pd-add-desc", text: def.desc || vt("Cấu hình JSON") });
       card.onclick = () => {
         this.onPick(def.type);
         this.close();

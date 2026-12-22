@@ -7,6 +7,7 @@ import { toLocalYmd } from "../data/local-date";
 import { calcPress } from "./calc-eval";
 import { h, icon, lifeCard, mono, num, str } from "./life-kit";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /* ============================================================
    Life tools pack — 4 widget tiện ích (Personal Life)
@@ -19,38 +20,38 @@ const INSET = "var(--pd-card-2)";
 /** U1. Bộ đếm nhanh — số đếm lưu trong config widget, tuỳ chọn tự về 0 mỗi ngày. */
 export const counterWidget: WidgetDef = {
   type: "life-counter",
-  title: "Bộ đếm nhanh",
+  title: vt("Bộ đếm nhanh"),
   icon: "plus",
-  desc: "Nút +/− đếm bất cứ thứ gì hằng ngày",
+  desc: vt("Nút +/− đếm bất cứ thứ gì hằng ngày"),
   defaultSize: { w: 4, h: 3 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
-    { key: "label", label: "Đếm gì", type: "text", placeholder: "Ly nước hôm nay" },
-    { key: "hint", label: "Dòng nhắc dưới", type: "text", placeholder: "Mục tiêu 8 ly · giữ đủ nước nhé!" },
-    { key: "count", label: "Giá trị hiện tại", type: "number" },
-    { key: "resetDaily", label: "Tự về 0 mỗi ngày", type: "toggle" },
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
+    { key: "label", label: vt("Đếm gì"), type: "text", placeholder: vt("Ly nước hôm nay") },
+    { key: "hint", label: vt("Dòng nhắc dưới"), type: "text", placeholder: vt("Mục tiêu 8 ly · giữ đủ nước nhé!") },
+    { key: "count", label: vt("Giá trị hiện tại"), type: "number" },
+    { key: "resetDaily", label: vt("Tự về 0 mỗi ngày"), type: "toggle" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
     const today = toLocalYmd(new Date());
     const stale = (c.resetDaily === true || c.resetDaily === "true") && c.countDate && c.countDate !== today;
     let count = stale ? 0 : Math.max(0, Math.floor(num(c.count, c.count === undefined ? 6 : 0)));
-    const body = lifeCard(el, { title: str(c.title, "Bộ đếm nhanh"), icon: "plus", type: "Bộ đếm", sub: "Nút +/− đếm bất cứ thứ gì hằng ngày", cls: "pdw-lp-counter" });
+    const body = lifeCard(el, { title: str(c.title, vt("Bộ đếm nhanh")), icon: "plus", type: vt("Bộ đếm"), sub: vt("Nút +/− đếm bất cứ thứ gì hằng ngày"), cls: "pdw-lp-counter" });
     const wrap = h(body, "div", "display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0");
-    h(wrap, "div", "font-size:12px;color:var(--pd-muted)", str(c.label, "Ly nước hôm nay"));
+    h(wrap, "div", "font-size:12px;color:var(--pd-muted)", str(c.label, vt("Ly nước hôm nay")));
     const row = h(wrap, "div", "display:flex;align-items:center;gap:20px");
     const minus = h(row, "button", `width:44px;height:44px;border-radius:99px;border:1px solid var(--pd-card-border);background:${INSET};color:var(--pd-text);font-size:22px;cursor:pointer;display:grid;place-items:center`, "−");
     const value = mono(h(row, "div", "font-size:44px;font-weight:800;min-width:64px;text-align:center", String(count)));
     const plus = h(row, "button", "width:44px;height:44px;border-radius:99px;border:none;background:var(--pd-accent);color:#fff;font-size:22px;cursor:pointer;display:grid;place-items:center", "+");
-    h(wrap, "div", "font-size:11px;color:var(--pd-faint)", str(c.hint, "Mục tiêu 8 ly · giữ đủ nước nhé!"));
+    h(wrap, "div", "font-size:11px;color:var(--pd-faint)", str(c.hint, vt("Mục tiêu 8 ly · giữ đủ nước nhé!")));
     const bump = (d: number) => {
       count = Math.max(0, count + d);
       value.setText(String(count));
       ctx.updateConfig?.({ count, countDate: today });
     };
-    minus.setAttribute("aria-label", "Giảm");
-    plus.setAttribute("aria-label", "Tăng");
+    minus.setAttribute("aria-label", vt("Giảm"));
+    plus.setAttribute("aria-label", vt("Tăng"));
     minus.onclick = () => bump(-1);
     plus.onclick = () => bump(1);
   },
@@ -59,14 +60,14 @@ export const counterWidget: WidgetDef = {
 /** U2. Máy tính bỏ túi — tính thật, không eval (calc-eval.ts). */
 export const calculatorWidget: WidgetDef = {
   type: "life-calculator",
-  title: "Máy tính",
+  title: vt("Máy tính"),
   icon: "calculator",
-  desc: "Máy tính bỏ túi hoạt động thật",
+  desc: vt("Máy tính bỏ túi hoạt động thật"),
   defaultSize: { w: 4, h: 5 },
   category: "personal",
   hugContent: true,
   render(el) {
-    const body = lifeCard(el, { title: "Máy tính", icon: "calculator", type: "Máy tính", sub: "Máy tính bỏ túi hoạt động thật", cls: "pdw-lp-calc" });
+    const body = lifeCard(el, { title: vt("Máy tính"), icon: "calculator", type: vt("Máy tính"), sub: vt("Máy tính bỏ túi hoạt động thật"), cls: "pdw-lp-calc" });
     let display = "0";
     const screen = mono(h(body, "div", `text-align:right;font-size:28px;font-weight:800;padding:10px 12px;background:${INSET};border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm);margin-bottom:10px;overflow:hidden;white-space:nowrap`, "0"));
     const grid = h(body, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:7px");
@@ -88,31 +89,31 @@ export const calculatorWidget: WidgetDef = {
 /** U3. Bản đồ nhúng Google Maps theo địa điểm (gửi địa điểm tới Google). */
 export const mapEmbedWidget: WidgetDef = {
   type: "life-map",
-  title: "Bản đồ",
+  title: vt("Bản đồ"),
   icon: "map",
-  desc: "Bản đồ nhúng định vị nhanh địa điểm (Google Maps — địa điểm được gửi tới Google)",
+  desc: vt("Bản đồ nhúng định vị nhanh địa điểm (Google Maps — địa điểm được gửi tới Google)"),
   defaultSize: { w: 4, h: 4 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
-    { key: "query", label: "Địa điểm", type: "text", placeholder: "Hoan Kiem Lake Hanoi" },
-    { key: "zoom", label: "Độ phóng (1-20)", type: "number" },
-    { key: "caption", label: "Chú thích", type: "text", placeholder: "Hồ Hoàn Kiếm, Hà Nội" },
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
+    { key: "query", label: vt("Địa điểm"), type: "text", placeholder: "Hoan Kiem Lake Hanoi" },
+    { key: "zoom", label: vt("Độ phóng (1-20)"), type: "number" },
+    { key: "caption", label: vt("Chú thích"), type: "text", placeholder: vt("Hồ Hoàn Kiếm, Hà Nội") },
   ],
   render(el, inst) {
     const c = inst.config;
-    const body = lifeCard(el, { title: str(c.title, "Bản đồ"), icon: "map", type: "Google Maps", sub: "Bản đồ nhúng định vị nhanh địa điểm", cls: "pdw-lp-map" });
+    const body = lifeCard(el, { title: str(c.title, vt("Bản đồ")), icon: "map", type: "Google Maps", sub: vt("Bản đồ nhúng định vị nhanh địa điểm"), cls: "pdw-lp-map" });
     const query = str(c.query, "Hoan Kiem Lake Hanoi");
     const zoom = Math.min(20, Math.max(1, Math.round(num(c.zoom, 13))));
     const mapUrl = guardUrl(`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`);
-    if (!mapUrl) return void h(body, "div", "font-size:12px;color:var(--pd-muted);padding:8px").setText("Chế độ riêng tư đang bật — không tải bản đồ.");
+    if (!mapUrl) return void h(body, "div", "font-size:12px;color:var(--pd-muted);padding:8px").setText(vt("Chế độ riêng tư đang bật — không tải bản đồ."));
     const frame = h(body, "iframe", "width:100%;height:190px;border:0;border-radius:var(--pd-radius-sm);filter:var(--pd-img-filter)");
     frame.setAttribute("src", mapUrl);
     frame.setAttribute("loading", "lazy");
     frame.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     const cap = h(body, "div", "display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pd-muted);margin-top:10px");
     icon(cap, "map");
-    cap.appendText(str(c.caption, c.query ? query : "Hồ Hoàn Kiếm, Hà Nội"));
+    cap.appendText(str(c.caption, c.query ? query : vt("Hồ Hoàn Kiếm, Hà Nội")));
   },
 };
 
@@ -145,24 +146,24 @@ const SOCIAL_HUES = ["teal", "green", "blue", "amber", "slate", "pink"];
 /** F3. Bảng cảm hứng — lưới masonry 3 cột từ ảnh vault/URL; thiếu ảnh → nền gradient. */
 export const socialFeedWidget: WidgetDef = {
   type: "life-social",
-  title: "Bảng cảm hứng",
+  title: vt("Bảng cảm hứng"),
   icon: "image",
-  desc: "Lưới ảnh vision board (ảnh vault hoặc URL)",
+  desc: vt("Lưới ảnh vision board (ảnh vault hoặc URL)"),
   defaultSize: { w: 4, h: 5 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
     {
       key: "images",
-      label: "Ảnh",
+      label: vt("Ảnh"),
       type: "media-items",
-      itemFields: [{ key: "src", label: "Ảnh", type: "vault-image" }],
+      itemFields: [{ key: "src", label: vt("Ảnh"), type: "vault-image" }],
     },
-    { key: "caption", label: "Chú thích", type: "text", placeholder: "Bảng cảm hứng từ Pinterest / Instagram" },
+    { key: "caption", label: vt("Chú thích"), type: "text", placeholder: vt("Bảng cảm hứng từ Pinterest / Instagram") },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
-    const body = lifeCard(el, { title: str(c.title, "Bảng cảm hứng"), icon: "image", type: "Mạng xã hội", sub: "Lưới ảnh vision board từ mạng xã hội", cls: "pdw-lp-social" });
+    const body = lifeCard(el, { title: str(c.title, vt("Bảng cảm hứng")), icon: "image", type: vt("Mạng xã hội"), sub: vt("Lưới ảnh vision board từ mạng xã hội"), cls: "pdw-lp-social" });
     const images = parseImages(c.images);
     const cells = images.length ? images : Array.from({ length: 6 }, () => "");
     const cols = h(body, "div", "columns:3;column-gap:8px");
@@ -184,7 +185,7 @@ export const socialFeedWidget: WidgetDef = {
     });
     const cap = h(body, "div", "display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pd-muted);margin-top:6px");
     icon(cap, "image");
-    cap.appendText(str(c.caption, "Bảng cảm hứng từ Pinterest / Instagram"));
+    cap.appendText(str(c.caption, vt("Bảng cảm hứng từ Pinterest / Instagram")));
   },
 };
 

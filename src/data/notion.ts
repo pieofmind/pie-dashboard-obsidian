@@ -3,6 +3,7 @@ import type { PartialEntitySchema } from "./entity-schema";
 import { DataSourceAdapter, NotionSource, RawRecord } from "./source-types";
 import { httpJson, HttpStatusError, pickTitle } from "./remote-http";
 import { at } from "./json-read";
+import { vt } from "../i18n";
 
 /** Field chưa hoà — trùng shape phần tử `PartialEntitySchema.fields` (mirror airtable.ts/supabase.ts). */
 type PublishedField = NonNullable<PartialEntitySchema["fields"]>[number];
@@ -181,7 +182,7 @@ export function makeNotionAdapter(resolve: ConnResolver): DataSourceAdapter {
       const r = resolve(s.connectionId);
       const config = (r?.config ?? {}) as NotionConfig;
       if (!r?.secret || !s.databaseId) {
-        throw new Error("Notion: connection chưa cấu hình/thiếu token");
+        throw new Error(vt("Notion: connection chưa cấu hình/thiếu token"));
       }
       const headers = authHeaders(r.secret, effectiveVersion(config));
       const wanted = s.limit && s.limit > 0 ? s.limit : MAX_ROWS;
@@ -201,7 +202,7 @@ export function makeNotionAdapter(resolve: ConnResolver): DataSourceAdapter {
           });
         } catch (e) {
           if (e instanceof HttpStatusError) {
-            throw new Error(`Notion ${e.status}: lỗi khi tải bản ghi (kiểm tra databaseId/token/quyền)`);
+            throw new Error(vt("Notion {status}: lỗi khi tải bản ghi (kiểm tra databaseId/token/quyền)", { status: e.status }));
           }
           throw e;
         }
@@ -242,7 +243,7 @@ export function makeNotionAdapter(resolve: ConnResolver): DataSourceAdapter {
         // Gọi được nhưng server từ chối (token/version sai/thiếu quyền) → NÉM để UI hiện lỗi, KHÔNG
         // nuốt thành null (null nghĩa là "không có schema", khác "bị từ chối").
         if (e instanceof HttpStatusError) {
-          throw new Error(`Notion ${e.status}: không đọc được schema database (kiểm tra token/Notion-Version/quyền)`);
+          throw new Error(vt("Notion {status}: không đọc được schema database (kiểm tra token/Notion-Version/quyền)", { status: e.status }));
         }
         throw e;
       }
@@ -299,7 +300,7 @@ export const notionConnectionType: ConnectionType = {
   icon: "file-text",
   configFields: [
     { key: "notionVersion", label: "Notion-Version", type: "text", default: DEFAULT_VERSION },
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 300 },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 300 },
   ],
   secretFields: [{ key: "token", label: "Integration Token", type: "password" }],
   resourceFields: [{ key: "databaseId", label: "Database ID", type: "text" }],

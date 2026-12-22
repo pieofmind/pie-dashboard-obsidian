@@ -1,8 +1,9 @@
 import { App, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
-import { type PackBundle, type PackInstallPlan, defaultFolders, folderProblem, planPackInstall } from "../data/pack-install";
+import { type PackBundle, type PackInstallPlan, defaultFolders, localizePack, folderProblem, planPackInstall } from "../data/pack-install";
 import { packPreview } from "../data/pack-preview";
 import { GRID_COLUMNS } from "../types";
+import { lang, vt } from "../i18n";
 
 /**
  * ADR-0010 — bộ cài Gói trong plugin, cho người không dùng agent. Modal chỉ thu: Gói nào + thư mục
@@ -25,20 +26,20 @@ export class InstallPackModal extends PdModal {
   ) {
     super(app);
     // Gói Free lên trước, rồi theo tên.
-    this.packs = [...packs].sort((a, b) => (a.manifest.tier === b.manifest.tier ? a.manifest.name.localeCompare(b.manifest.name, "vi") : a.manifest.tier === "free" ? -1 : 1));
+    this.packs = packs.map((p) => localizePack(p, lang())).sort((a, b) => (a.manifest.tier === b.manifest.tier ? a.manifest.name.localeCompare(b.manifest.name, "vi") : a.manifest.tier === "free" ? -1 : 1));
     this.pack = this.packs[0];
   }
 
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
-    contentEl.createEl("h3", { text: this.firstRun ? "Chào anh/chị — dựng dashboard đầu tiên" : "Cài Gói dashboard" });
+    contentEl.createEl("h3", { text: this.firstRun ? vt("Chào anh/chị — dựng dashboard đầu tiên") : vt("Cài Gói dashboard") });
     if (this.firstRun) return this.renderPurpose();
     contentEl.createDiv({
       cls: "pd-hint",
-      text: "Gói tạo một dashboard, các thư mục dữ liệu và note Hướng dẫn cập nhật. Không có số mẫu: dashboard chạy trên note của anh/chị.",
+      text: vt("Gói tạo một dashboard, các thư mục dữ liệu và note Hướng dẫn cập nhật. Không có số mẫu: dashboard chạy trên note của anh/chị."),
     });
-    new Setting(contentEl).setName("Gói").addDropdown((d) => {
+    new Setting(contentEl).setName(vt("Gói")).addDropdown((d) => {
       this.packs.forEach((p, i) => { d.addOption(String(i), p.manifest.tier === "pro" ? `${p.manifest.name} · Pro` : p.manifest.name); });
       d.onChange((v) => this.choose(this.packs[Number(v)]));
     });
@@ -49,7 +50,7 @@ export class InstallPackModal extends PdModal {
   /** Bước 1 lần đầu: anh/chị mở dashboard để làm gì? Mỗi Gói là một câu trả lời. */
   private renderPurpose(): void {
     const { contentEl } = this;
-    contentEl.createDiv({ cls: "pd-hint", text: "Anh/chị mở dashboard này để làm gì? Chọn cái gần nhất, cài xong vẫn sửa được." });
+    contentEl.createDiv({ cls: "pd-hint", text: vt("Anh/chị mở dashboard này để làm gì? Chọn cái gần nhất, cài xong vẫn sửa được.") });
     const grid = contentEl.createDiv({ cls: "pd-wiz-cards" });
     for (const p of this.packs) {
       const card = grid.createDiv({ cls: "pd-wiz-card" });
@@ -63,7 +64,7 @@ export class InstallPackModal extends PdModal {
         this.choose(p);
       };
     }
-    new Setting(contentEl).addButton((b) => b.setButtonText("Để sau").onClick(() => this.close()));
+    new Setting(contentEl).addButton((b) => b.setButtonText(vt("Để sau")).onClick(() => this.close()));
   }
 
   /** Bản thu nhỏ + lý do từng widget, để biết sắp cài cái gì trước khi bấm. */
@@ -101,7 +102,7 @@ export class InstallPackModal extends PdModal {
     this.renderPreview(el);
     const errors = el.createDiv({ cls: "pd-hint pd-error" });
     for (const [k, f] of Object.entries(this.pack.manifest.folders)) {
-      new Setting(el).setName(f.label).setDesc("Thư mục chứa dữ liệu").addText((t) => {
+      new Setting(el).setName(f.label).setDesc(vt("Thư mục chứa dữ liệu")).addText((t) => {
         t.setValue(this.folders[k]).onChange((v) => {
           this.folders[k] = v;
           this.check(errors, button);
@@ -112,9 +113,9 @@ export class InstallPackModal extends PdModal {
     new Setting(el)
       .addButton((b) => {
         button = b.buttonEl;
-        b.setButtonText("Cài").setCta().onClick(() => this.submit());
+        b.setButtonText(vt("Cài")).setCta().onClick(() => this.submit());
       })
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
     this.check(errors, button);
   }
 
@@ -126,7 +127,7 @@ export class InstallPackModal extends PdModal {
     }
     const plan = planPackInstall(this.pack, this.folders, this.dashFolder);
     if (this.app.vault.getAbstractFileByPath(plan.dashboardPath)) {
-      return `Đã có dashboard "${plan.dashboardPath}". Bộ cài không ghi đè — đổi tên hoặc chuyển file đó đi rồi cài lại.`;
+      return vt("Đã có dashboard \"{dashboardPath}\". Bộ cài không ghi đè — đổi tên hoặc chuyển file đó đi rồi cài lại.", { dashboardPath: plan.dashboardPath });
     }
     return null;
   }

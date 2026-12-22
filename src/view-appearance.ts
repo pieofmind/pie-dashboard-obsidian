@@ -15,6 +15,7 @@ import type { DashboardView } from "./view";
 import { closeAllPopovers, positionPopoverNearAnchor } from "./view-switcher";
 import { openAppearance, openSaveTemplate } from "./view-data-menu";
 import { applyDashboardTheme, obsidianIsDark, renderBackground, resolveVaultImage } from "./view-chrome";
+import { vt } from "./i18n";
 
 /** Popover Giao diện (S1.5): theme preset + accent + card style + mật độ + bo góc. Neo cạnh nút rail. */
 export function openAppearanceMenu(dv: DashboardView, e: MouseEvent): void {
@@ -42,19 +43,19 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   pop.empty();
   const active = dv.store.getActive();
   if (!active) {
-    pop.createDiv({ cls: "pd-pop-empty", text: "Không có dashboard đang mở" });
+    pop.createDiv({ cls: "pd-pop-empty", text: vt("Không có dashboard đang mở") });
     return;
   }
   const theme = active.theme || getThemePreset(undefined);
 
-  pop.createDiv({ cls: "pd-pop-head", text: "Giao diện" });
+  pop.createDiv({ cls: "pd-pop-head", text: vt("Giao diện") });
   const body = pop.createDiv({ cls: "pd-ap-body" });
 
   // THEME (ADR-0011) — chọn Theme + Chế độ ngay đầu popover.
   renderThemeGroup(dv, body, active, theme, pop);
   // Màu tuỳ chỉnh kiểu cũ (nhấn + nền) còn dùng được cho dashboard đang ở "Tuỳ chỉnh", tới khi có bảng sửa Vai trò.
   if (theme.id === "custom") {
-    const colorGrp = apGroup(dv, body, "Màu tuỳ chỉnh");
+    const colorGrp = apGroup(dv, body, vt("Màu tuỳ chỉnh"));
     const row = colorGrp.createDiv({ cls: "pd-ap-row pd-ap-colors" });
     const picker = (label: string, value: string, key: "accent" | "surface") => {
       const lbl = row.createEl("label", { cls: "pd-ap-color" });
@@ -65,49 +66,49 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
       input.value = /^#[0-9a-f]{6}$/i.test(value) ? value : "#808080";
       input.onchange = () => void applyThemePatch(dv, active.id, { ...theme, [key]: input.value }, pop);
     };
-    picker("Màu nhấn", theme.accent, "accent");
-    picker("Màu nền", theme.surface, "surface");
+    picker(vt("Màu nhấn"), theme.accent, "accent");
+    picker(vt("Màu nền"), theme.surface, "surface");
   }
 
   // FONT — tiêu đề và nội dung tách riêng; chọn sẵn hoặc gõ tên font đã cài trên máy.
-  const fontSec = apGroup(dv, body, "Chữ");
+  const fontSec = apGroup(dv, body, vt("Chữ"));
   const legacyBody = theme.font === "serif" ? "serif" : theme.font === "mono" ? "mono" : "obsidian";
-  renderFontRow(dv, fontSec, "Tiêu đề", theme.headFont || "obsidian", (v) => void applyThemePatch(dv, active.id, { ...theme, headFont: v }, pop));
+  renderFontRow(dv, fontSec, vt("Tiêu đề"), theme.headFont || "obsidian", (v) => void applyThemePatch(dv, active.id, { ...theme, headFont: v }, pop));
   renderThemeSeg(dv, 
     fontSec,
-    "Kiểu chữ tiêu đề",
+    vt("Kiểu chữ tiêu đề"),
     [
-      ["", "Mặc định"],
+      ["", vt("Mặc định")],
       ["normal", "Aa"],
       ["upper", "AA"],
     ],
     theme.headCase ?? "",
     (v) => void applyThemePatch(dv, active.id, { ...theme, headCase: (v || undefined) as DashboardThemeConfig["headCase"] }, pop),
   );
-  renderFontRow(dv, fontSec, "Nội dung", theme.bodyFont || legacyBody, (v) => void applyThemePatch(dv, active.id, { ...theme, bodyFont: v }, pop));
+  renderFontRow(dv, fontSec, vt("Nội dung"), theme.bodyFont || legacyBody, (v) => void applyThemePatch(dv, active.id, { ...theme, bodyFont: v }, pop));
 
-  const cardGrp = apGroup(dv, body, "Thẻ");
+  const cardGrp = apGroup(dv, body, vt("Thẻ"));
 
   // KIỂU CARD / MẬT ĐỘ / BO GÓC — enum sẵn có trong DashboardThemeConfig.
   renderThemeSeg(dv, 
     cardGrp,
-    "Kiểu thẻ",
+    vt("Kiểu thẻ"),
     [
       ["solid", "Solid"],
-      ["outlined", "Viền"],
-      ["glass", "Kính"],
-      ["flat", "Phẳng"],
+      ["outlined", vt("Viền")],
+      ["glass", vt("Kính")],
+      ["flat", vt("Phẳng")],
     ],
     theme.cardStyle,
     (v) => void applyThemePatch(dv, active.id, { ...theme, cardStyle: v as DashboardThemeConfig["cardStyle"] }, pop)
   );
   renderThemeSeg(dv, 
     cardGrp,
-    "Mật độ",
+    vt("Mật độ"),
     [
-      ["compact", "Gọn"],
-      ["cozy", "Vừa"],
-      ["spacious", "Thoáng"],
+      ["compact", vt("Gọn")],
+      ["cozy", vt("Vừa")],
+      ["spacious", vt("Thoáng")],
     ],
     theme.density,
     (v) => void applyThemePatch(dv, active.id, { ...theme, density: v as DashboardThemeConfig["density"] }, pop)
@@ -116,11 +117,11 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   // không phải số — dùng segmented 3 nấc thay slider liên tục để tránh thêm field schema mới.
   renderThemeSeg(dv, 
     cardGrp,
-    "Bo góc",
+    vt("Bo góc"),
     [
-      ["sharp", "Sắc"],
-      ["soft", "Mềm"],
-      ["round", "Tròn"],
+      ["sharp", vt("Sắc")],
+      ["soft", vt("Mềm")],
+      ["round", vt("Tròn")],
     ],
     theme.radius,
     (v) => void applyThemePatch(dv, active.id, { ...theme, radius: v as DashboardThemeConfig["radius"] }, pop)
@@ -130,10 +131,10 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   const pageGrp = apGroup(dv, body, "Trang");
   renderThemeSeg(dv, 
     pageGrp,
-    "Bố cục",
+    vt("Bố cục"),
     [
-      ["data", "Dữ liệu"],
-      ["search", "Tìm kiếm"],
+      ["data", vt("Dữ liệu")],
+      ["search", vt("Tìm kiếm")],
     ],
     active.layout === "search" ? "search" : "data",
     async (v) => {
@@ -148,8 +149,8 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
     pageGrp,
     "Sidebar",
     [
-      ["show", "Hiện"],
-      ["hide", "Ẩn"],
+      ["show", vt("Hiện")],
+      ["hide", vt("Ẩn")],
     ],
     sidebarHidden(active) ? "hide" : "show",
     async (v) => {
@@ -163,10 +164,10 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   const maxW = contentMaxWidth(theme.contentWidth);
   renderThemeSeg(dv, 
     pageGrp,
-    "Độ rộng",
+    vt("Độ rộng"),
     [
-      ["full", "Toàn màn"],
-      ["max", "Giới hạn"],
+      ["full", vt("Toàn màn")],
+      ["max", vt("Giới hạn")],
     ],
     maxW ? "max" : "full",
     (v) => void applyThemePatch(dv, active.id, { ...theme, contentWidth: v === "max" ? CONTENT_WIDTH.dflt : undefined }, pop)
@@ -174,10 +175,10 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   if (maxW) {
     const line = pageGrp.createDiv({ cls: "pd-ap-row pd-ap-width" });
     const head = line.createDiv({ cls: "pd-bgc-head" });
-    head.createSpan({ text: "Rộng tối đa" });
+    head.createSpan({ text: vt("Rộng tối đa") });
     const out = head.createSpan({ cls: "pd-bgc-val", text: `${maxW}px` });
     const { min, max, step } = CONTENT_WIDTH;
-    const input = line.createEl("input", { cls: "pd-bgc-range", type: "range", attr: { min, max, step, "aria-label": "Rộng tối đa" } });
+    const input = line.createEl("input", { cls: "pd-bgc-range", type: "range", attr: { min, max, step, "aria-label": vt("Rộng tối đa") } });
     input.value = String(maxW);
     const paint = () => { input.style.setProperty("--p", `${((Number(input.value) - min) / (max - min)) * 100}%`); out.setText(`${input.value}px`); };
     paint();
@@ -196,7 +197,7 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   // S14.6 — trình sửa menu sidebar (trước chỉ sửa được bằng cách vá data.json tay).
   const navItem = foot.createDiv({ cls: "pd-pop-footitem" });
   setIcon(navItem.createSpan(), "list-tree");
-  navItem.createSpan({ text: "Sửa menu sidebar…" });
+  navItem.createSpan({ text: vt("Sửa menu sidebar…") });
   navItem.onclick = () => {
     closeAppearance(dv);
     new SidebarNavModal(
@@ -211,14 +212,14 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
   };
   const advItem = foot.createDiv({ cls: "pd-pop-footitem" });
   setIcon(advItem.createSpan(), "sliders-horizontal");
-  advItem.createSpan({ text: "Cover & quyền truy cập…" });
+  advItem.createSpan({ text: vt("Cover & quyền truy cập…") });
   advItem.onclick = () => {
     closeAppearance(dv);
     openAppearance(dv);
   };
   const saveItem = foot.createDiv({ cls: "pd-pop-footitem" });
   setIcon(saveItem.createSpan(), "save");
-  saveItem.createSpan({ text: "Lưu làm template…" });
+  saveItem.createSpan({ text: vt("Lưu làm template…") });
   saveItem.onclick = () => {
     closeAppearance(dv);
     openSaveTemplate(dv);
@@ -228,16 +229,16 @@ export function renderAppearanceContent(dv: DashboardView, pop: HTMLElement): vo
 /** #59 — So sánh mặc định cho mọi widget của dashboard (widget ghi đè trong cài đặt widget). */
 export function renderCompareDefault(dv: DashboardView, body: HTMLElement, active: DashboardDef): void {
   const cur = dv.tempCompare ?? active.compare ?? { mode: "off" as const, period: "month" as const };
-  const grp = apGroup(dv, body, "So sánh");
+  const grp = apGroup(dv, body, vt("So sánh"));
   const save = async (compare: CompareSetting) => {
     await dv.store.updateDashboardMeta(active.id, { compare });
     dv.tempCompare = undefined;
     closeAppearance(dv);
     dv.renderAll();
   };
-  renderThemeSeg(dv, grp, "So sánh", COMPARE_MODES.map((m) => [m, COMPARE_MODE_LABEL[m]] as [string, string]), cur.mode, (v) => void save({ ...cur, mode: v as CompareMode }));
+  renderThemeSeg(dv, grp, vt("So sánh"), COMPARE_MODES.map((m) => [m, COMPARE_MODE_LABEL[m]] as [string, string]), cur.mode, (v) => void save({ ...cur, mode: v as CompareMode }));
   if (cur.mode !== "off")
-    renderThemeSeg(dv, grp, "Kỳ", COMPARE_PERIODS.map((p) => [p, COMPARE_PERIOD_LABEL[p]] as [string, string]), cur.period, (v) => void save({ ...cur, period: v as ComparePeriod }));
+    renderThemeSeg(dv, grp, vt("Kỳ"), COMPARE_PERIODS.map((p) => [p, COMPARE_PERIOD_LABEL[p]] as [string, string]), cur.period, (v) => void save({ ...cur, period: v as ComparePeriod }));
 }
 
 /** #45 — ô Phân loại của nhãn trên dashboard đang xem (ghi im lặng khi nhãn mới). */
@@ -249,9 +250,9 @@ export function labelSlot(dv: DashboardView, label: string): string | undefined 
 /** #45 — mục "Màu theo nhãn" của popover Giao diện (chỉ xem): nhãn đang dùng + ô Phân loại; hết ô ghi "Khác". */
 export function renderLabelColors(dv: DashboardView, body: HTMLElement, active: DashboardDef): void {
   const rows = labelColorRows(active.labelColors);
-  const grp = apGroup(dv, body, "Màu theo nhãn");
+  const grp = apGroup(dv, body, vt("Màu theo nhãn"));
   if (!rows.length) {
-    grp.createDiv({ cls: "pd-ap-hint pd-ap-lc-empty", text: "Chưa có nhãn nào được tô màu" });
+    grp.createDiv({ cls: "pd-ap-hint pd-ap-lc-empty", text: vt("Chưa có nhãn nào được tô màu") });
     return;
   }
   for (const r of rows) {
@@ -271,17 +272,17 @@ export function renderThemeGroup(dv: DashboardView, body: HTMLElement, active: D
   const dots = cur.createSpan({ cls: "pd-ap-themedots" });
   if (r) [r.roles.bg, r.roles.accent, r.roles.t3, r.roles.ok, r.roles.bad].forEach((c) => (dots.createSpan().style.background = c));
   cur.createSpan({ cls: "pd-ap-themename", text: findTheme(shown.id)?.label ?? (shown.label || shown.id) });
-  cur.createSpan({ cls: "pd-ap-hint pd-ap-thememode", text: !r ? "màu tuỳ chỉnh" : r.mode === "dark" ? "tối" : "sáng" });
-  grp.createDiv({ cls: "pd-ap-sublbl", text: "Có sẵn" });
+  cur.createSpan({ cls: "pd-ap-hint pd-ap-thememode", text: !r ? vt("màu tuỳ chỉnh") : r.mode === "dark" ? vt("tối") : vt("sáng") });
+  grp.createDiv({ cls: "pd-ap-sublbl", text: vt("Có sẵn") });
   const tiles = grp.createDiv({ cls: "pd-ap-themes" });
   const want = r?.mode ?? (obsidianIsDark(dv) ? "dark" : "light");
   const pending = userThemes?.draftFor(active.id);
   if (pending) {
     const d = grp.createDiv({ cls: "pd-ap-draft" });
-    d.createSpan({ text: `Đang xem bản nháp chưa lưu: ${pending.data.name}` });
-    const again = d.createEl("button", { cls: "pd-ap-draftbtn", text: "Sửa tiếp / Lưu" });
+    d.createSpan({ text: vt("Đang xem bản nháp chưa lưu: {name}", { name: pending.data.name }) });
+    const again = d.createEl("button", { cls: "pd-ap-draftbtn", text: vt("Sửa tiếp / Lưu") });
     again.onclick = () => { closeAppearance(dv); openThemeManager(dv, active.id, true); };
-    const drop = d.createEl("button", { cls: "pd-ap-draftbtn", text: "Bỏ" });
+    const drop = d.createEl("button", { cls: "pd-ap-draftbtn", text: vt("Bỏ") });
     drop.onclick = () => { userThemes.setDraft(null); applyDashboardTheme(dv, dv.contentEl, dv.store.getActive()); renderAppearanceContent(dv, pop); };
   }
   [...BUILTIN_THEMES, ...getUserThemes().filter((t) => t.id !== DRAFT_ID)].forEach((def) => {
@@ -298,21 +299,21 @@ export function renderThemeGroup(dv: DashboardView, body: HTMLElement, active: D
   if (r) {
     renderThemeSeg(dv, 
       grp,
-      "Chế độ",
-      [["light", "Sáng"], ["dark", "Tối"], ["auto", "Theo Obsidian"]],
+      vt("Chế độ"),
+      [["light", vt("Sáng")], ["dark", vt("Tối")], ["auto", vt("Theo Obsidian")]],
       r.locked || shown.mode === "light" || shown.mode === "dark" ? r.mode : "auto",
       (v) => void applyThemePatch(dv, active.id, { ...theme, mode: v as DashboardThemeConfig["mode"] }, pop),
       r.locked
     );
-    if (r.locked) grp.createDiv({ cls: "pd-ap-hint", text: `${findTheme(shown.id)?.label} chỉ có Mode ${r.mode === "dark" ? "tối" : "sáng"} — Chế độ khoá theo Theme.` });
+    if (r.locked) grp.createDiv({ cls: "pd-ap-hint", text: vt("{label} chỉ có Mode {v1} — Chế độ khoá theo Theme.", { label: findTheme(shown.id)?.label ?? "", v1: r.mode === "dark" ? vt("tối") : vt("sáng") }) });
   }
   const acts = grp.createDiv({ cls: "pd-ap-themeacts" });
-  const custom = acts.createEl("button", { cls: "pd-ap-custom", text: "Tuỳ chỉnh màu" });
+  const custom = acts.createEl("button", { cls: "pd-ap-custom", text: vt("Tuỳ chỉnh màu") });
   custom.onclick = () => {
     closeAppearance(dv);
     openThemeManager(dv, active.id, true);
   };
-  const manage = acts.createEl("button", { cls: "pd-ap-manage mod-cta", text: "Quản lý Theme…" });
+  const manage = acts.createEl("button", { cls: "pd-ap-manage mod-cta", text: vt("Quản lý Theme…") });
   manage.onclick = () => {
     closeAppearance(dv);
     openThemeManager(dv, active.id);
@@ -325,7 +326,7 @@ export function openThemeManager(dv: DashboardView, initialId: string, editNow =
   new ThemeManagerModal(dv.app, {
     targets: () => [
       ...dv.store.getAll().map((d) => ({ key: d.id, label: d.name })),
-      { key: DEFAULT_TARGET, label: "Dashboard mới (mặc định)" },
+      { key: DEFAULT_TARGET, label: vt("Dashboard mới (mặc định)") },
     ],
     initialTarget: initialId,
     editNow,
@@ -375,9 +376,9 @@ export function renderFontRow(dv: DashboardView, parent: HTMLElement, label: str
   const known = FONT_CHOICES.some(([v]) => v === value);
   const sel = row.createEl("select", { cls: "dropdown" });
   FONT_CHOICES.forEach(([v, l]) => sel.createEl("option", { value: v, text: l }));
-  sel.createEl("option", { value: "__other", text: "Font khác…" });
+  sel.createEl("option", { value: "__other", text: vt("Font khác…") });
   sel.value = known ? value : "__other";
-  const input = parent.createEl("input", { type: "text", cls: "pd-ap-fontname", attr: { placeholder: "Tên font đã cài, vd Be Vietnam Pro" } });
+  const input = parent.createEl("input", { type: "text", cls: "pd-ap-fontname", attr: { placeholder: vt("Tên font đã cài, vd Be Vietnam Pro") } });
   input.value = known ? "" : value;
   input.toggle(!known);
   sel.onchange = () => {
@@ -389,7 +390,7 @@ export function renderFontRow(dv: DashboardView, parent: HTMLElement, label: str
   input.onchange = () => {
     const name = safeFontName(input.value);
     if (name) onSave(name);
-    else new Notice("Tên font chỉ gồm chữ, số, khoảng trắng hoặc gạch nối");
+    else new Notice(vt("Tên font chỉ gồm chữ, số, khoảng trắng hoặc gạch nối"));
   };
 }
 

@@ -13,6 +13,7 @@ import type { DataSourceDef } from "./source-types";
 import { canonicalStringify, entityIdOf } from "./entity-identity";
 import { remoteTypeOf } from "./connection-types";
 import { asArr, at, isObj, type JsonObj } from "./json-read";
+import { vt } from "../i18n";
 
 type Config = Record<string, unknown>;
 
@@ -190,7 +191,7 @@ function planViews(views: unknown[], uses: Map<string, string[]>, anchored: Set<
         rename.set(`${vid}\u0000${e}`, id);
         return { ...v, id, collectionId: e };
       });
-    if (clones.length) console.warn(`[PieDashboard] View "${vid}" dùng chung bởi nhiều nguồn khác nhau — tách bản sao:`, clones.map((c) => c.id));
+    if (clones.length) console.warn(vt("[PieDashboard] View \"{vid}\" dùng chung bởi nhiều nguồn khác nhau — tách bản sao:", { vid }), clones.map((c) => c.id));
     return [{ ...v, collectionId: keeper }, ...clones];
   });
   return { views: out, rename };

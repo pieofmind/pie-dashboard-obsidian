@@ -1,6 +1,7 @@
 // MS — modal đổi tên dashboard.
 import { App, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
+import { vt } from "../i18n";
 
 /**
  * S14.22 — đổi tên dashboard. Một ô nhập, Enter để lưu.
@@ -18,8 +19,8 @@ export class RenameDashboardModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
-    contentEl.createEl("h3", { text: "Đổi tên dashboard" });
-    new Setting(contentEl).setName("Tên").addText((t) => {
+    contentEl.createEl("h3", { text: vt("Đổi tên dashboard") });
+    new Setting(contentEl).setName(vt("Tên")).addText((t) => {
       t.setValue(this.name).onChange((v) => (this.name = v));
       t.inputEl.addEventListener("keydown", (e) => {
         if (e.key === "Enter") this.submit();
@@ -27,8 +28,8 @@ export class RenameDashboardModal extends PdModal {
       window.setTimeout(() => t.inputEl.select(), 0);
     });
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Lưu").setCta().onClick(() => this.submit()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Lưu")).setCta().onClick(() => this.submit()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private submit(): void {

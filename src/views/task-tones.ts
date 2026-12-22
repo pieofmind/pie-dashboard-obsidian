@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // Màu việc theo đúng logic plugin Pie Tasks (STATES / TONE / OWNER_TONE / hashInt trong pie-tasks/main.js),
 // để Kanban và danh sách việc trên dashboard cùng màu với bảng Pie Tasks. Hàm thuần, test trong Node.
 
@@ -7,8 +8,8 @@ export type TaskState = "pending" | "doing" | "review" | "completed" | "notdone"
 const STATES: TaskState[] = ["pending", "doing", "review", "completed", "notdone", "fail", "pause", "cancel", "expected", "closed", "over", "open"];
 export const STATE_COLOR = Object.fromEntries(STATES.map((k) => [k, `var(--pt-st-${k})`])) as Record<TaskState, string>;
 export const STATE_LABEL: Record<TaskState, string> = {
-  pending: "Đang chờ", doing: "Đang thực hiện", review: "Đang đánh giá", completed: "Hoàn thành", notdone: "Chưa hoàn thành",
-  fail: "Không hoàn thành", pause: "Tạm dừng", cancel: "Hủy", expected: "Dự kiến", closed: "Đã đóng", over: "Quá hạn", open: "Chưa xử lý",
+  pending: vt("Đang chờ"), doing: vt("Đang thực hiện"), review: vt("Đang đánh giá"), completed: vt("Hoàn thành"), notdone: vt("Chưa hoàn thành"),
+  fail: vt("Không hoàn thành"), pause: vt("Tạm dừng"), cancel: vt("Hủy"), expected: vt("Dự kiến"), closed: vt("Đã đóng"), over: vt("Quá hạn"), open: vt("Chưa xử lý"),
 };
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();

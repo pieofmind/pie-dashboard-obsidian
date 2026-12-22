@@ -60,7 +60,7 @@ export function migrateDcDonutConfig(cfg: Config): Config {
     ...without(cfg, LEGACY_SPEC_KEYS),
     dataSpec: { dimension: { prop: str(cfg.groupProp, "category") }, measures: [measureOf(str(cfg.valueProp, ""))], sort: DESC, limit: { n: posInt(cfg.top, 5), others: true } },
     shape: style === "classic" ? "donut" : style,
-    caption: typeof cfg.caption === "string" ? cfg.caption : "tổng",
+    caption: typeof cfg.caption === "string" ? cfg.caption : "tổng", // i18n-ignore: migration ghi vào data.json, giữ nguyên mọi ngôn ngữ
   };
 }
 
@@ -196,7 +196,7 @@ export function migrateDataBarConfig(cfg: Config): Config {
 
 /** dc-table → Bảng (collection, Kiểu hiển thị table): cột + tên cột, cột trạng thái thành chip, 8 dòng mặc định. */
 export function migrateDcTableConfig(cfg: Config): Config {
-  const cols = (typeof cfg.columns === "string" && cfg.columns.trim() ? cfg.columns : "status:Trạng thái")
+  const cols = (typeof cfg.columns === "string" && cfg.columns.trim() ? cfg.columns : "status:Trạng thái") // i18n-ignore: migration ghi vào data.json, giữ nguyên mọi ngôn ngữ
     .split(",")
     .map((part) => {
       const [prop, ...rest] = part.split(":");
@@ -209,7 +209,7 @@ export function migrateDcTableConfig(cfg: Config): Config {
     ...without(cfg, ["columns", "titleHead"]),
     view: "table",
     visibleProps: cols.map((c) => c.prop).join(","),
-    propLabels: [...cols.map((c) => `${c.prop}:${c.label}`), `title:${str(cfg.titleHead, "Tên")}`].join(", "),
+    propLabels: [...cols.map((c) => `${c.prop}:${c.label}`), `title:${str(cfg.titleHead, "Tên")}`].join(", "), // i18n-ignore: migration ghi vào data.json, giữ nguyên mọi ngôn ngữ
     ...(Object.keys(types).length ? { propTypes: types } : {}),
     limit: posInt(cfg.limit, 8),
   };

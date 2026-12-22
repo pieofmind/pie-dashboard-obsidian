@@ -1,6 +1,7 @@
 // S15.5 (AD-3) — Lỗi tải dữ liệu phải NỔ (typed), KHÔNG được nuốt lặng lẽ rồi thay bằng số mẫu.
 import { formatEn } from "./format-number";
 import { ROLLUP_ROWS_MAX } from "./large-data";
+import { vt } from "../i18n";
 
 /**
  * Nguồn (source.kind) không có adapter nào đăng ký đọc được — khác lỗi mạng/parse thông thường
@@ -22,7 +23,7 @@ export class AdapterUnavailableError extends Error {
  */
 export class MissingCollectionError extends Error {
   constructor(collectionId: string) {
-    super(`Entity "${collectionId}" không tồn tại — mở lại wizard chọn nguồn để tạo lại.`);
+    super(vt("Entity \"{collectionId}\" không tồn tại — mở lại wizard chọn nguồn để tạo lại.", { collectionId }));
     this.name = "MissingCollectionError";
     Object.setPrototypeOf(this, MissingCollectionError.prototype);
   }
@@ -35,7 +36,7 @@ export class MissingCollectionError extends Error {
 export class UnresolvedPlaceholderError extends Error {
   constructor(readonly placeholders: string[]) {
     super(
-      `Nguồn còn chỗ chưa điền: ${placeholders.join(", ")} — sửa tay: chọn lại nguồn cho widget, hoặc thay bằng đường dẫn thật trong file dashboard.`
+      vt("Nguồn còn chỗ chưa điền: {v0} — sửa tay: chọn lại nguồn cho widget, hoặc thay bằng đường dẫn thật trong file dashboard.", { v0: placeholders.join(", ") })
     );
     this.name = "UnresolvedPlaceholderError";
     Object.setPrototypeOf(this, UnresolvedPlaceholderError.prototype);
@@ -48,7 +49,7 @@ export class UnresolvedPlaceholderError extends Error {
  */
 export class RemoteFetchError extends Error {
   constructor(readonly host: string, readonly cause: unknown, readonly retry: () => void) {
-    super(`${host} không phản hồi. Chưa có số đã lưu cho Entity này.`);
+    super(vt("{host} không phản hồi. Chưa có số đã lưu cho Entity này.", { host }));
     this.name = "RemoteFetchError";
     Object.setPrototypeOf(this, RemoteFetchError.prototype);
   }
@@ -63,7 +64,7 @@ export type RollupNeed = "median" | "count-distinct" | "last" | "expr" | "rows";
  */
 export class RollupUnsupportedError extends Error {
   constructor(readonly need: RollupNeed) {
-    super("Entity này đang dùng bảng tổng hợp. Trung vị, đếm không trùng và xem từng dòng không tính được từ đó.");
+    super(vt("Entity này đang dùng bảng tổng hợp. Trung vị, đếm không trùng và xem từng dòng không tính được từ đó."));
     this.name = "RollupUnsupportedError";
     Object.setPrototypeOf(this, RollupUnsupportedError.prototype);
   }
@@ -81,7 +82,7 @@ export interface RollupProgress {
  */
 export class RollupBuildingError extends Error {
   constructor(readonly progress: () => RollupProgress, readonly onProgress: (cb: () => void) => () => void) {
-    super("Đang chuẩn bị dữ liệu…");
+    super(vt("Đang chuẩn bị dữ liệu…"));
     this.name = "RollupBuildingError";
     Object.setPrototypeOf(this, RollupBuildingError.prototype);
   }
@@ -93,7 +94,7 @@ export class RollupBuildingError extends Error {
  */
 export class EntityTooLargeError extends Error {
   constructor(readonly rows: number, readonly entityName?: string) {
-    super(`${entityName || "Entity này"} có ${formatEn(rows)} dòng (trên ${formatEn(ROLLUP_ROWS_MAX)}). Plugin không kéo dữ liệu thô về máy.`);
+    super(vt("{v0} có {v1} dòng (trên {v2}). Plugin không kéo dữ liệu thô về máy.", { v0: entityName || vt("Entity này"), v1: formatEn(rows), v2: formatEn(ROLLUP_ROWS_MAX) }));
     this.name = "EntityTooLargeError";
     Object.setPrototypeOf(this, EntityTooLargeError.prototype);
   }

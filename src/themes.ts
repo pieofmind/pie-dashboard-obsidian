@@ -6,9 +6,9 @@ export type ThemeMode = "light" | "dark" | "auto";
 
 /** 3 lựa chọn chế độ cho popover Giao diện. */
 export const THEME_MODES: Array<{ id: ThemeMode; label: string }> = [
-  { id: "light", label: "Sáng" },
-  { id: "dark", label: "Tối" },
-  { id: "auto", label: "Theo theme" },
+  { id: "light", label: vt("Sáng") },
+  { id: "dark", label: vt("Tối") },
+  { id: "auto", label: vt("Theo theme") },
 ];
 
 /**
@@ -85,7 +85,7 @@ export const THEME_PRESETS = {
   // Màu tuỳ chỉnh — giá trị khởi đầu khi bấm "Tuỳ chỉnh" (nâu tối kiểu dark academia).
   "custom": {
     id: "custom",
-    label: "Tuỳ chỉnh",
+    label: vt("Tuỳ chỉnh"),
     mode: "auto",
     accent: "#c08a5b",
     surface: "#1b1712",
@@ -137,7 +137,7 @@ export function customMode(hex: string): "light" | "dark" {
 }
 
 export const FONT_CHOICES: Array<[string, string]> = [
-  ["obsidian", "Theo Obsidian"],
+  ["obsidian", vt("Theo Obsidian")],
   ["serif", "Serif"],
   ["sans", "Sans"],
   ["mono", "Mono"],
@@ -147,12 +147,13 @@ export const FONT_CHOICES: Array<[string, string]> = [
   ["nunito", "Nunito"],
   ["lora", "Lora"],
   ["playfair", "Playfair Display"],
-  ["dancing", "Viết tay — Dancing Script"],
-  ["pangolin", "Viết tay — Pangolin"],
+  ["dancing", vt("Viết tay — Dancing Script")],
+  ["pangolin", vt("Viết tay — Pangolin")],
 ];
 
 /** Tên font an toàn để ghép vào CSS (chữ/số/khoảng trắng/gạch nối, ≤ 60 ký tự). */
 import { safeFontName } from "./data/font-name";
+import { vt } from "./i18n";
 export { safeFontName };
 
 /** Giá trị font → font-family CSS; "" = không ghi đè (theo Obsidian / theo `font` cũ). */

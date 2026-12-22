@@ -2,6 +2,7 @@ import { Setting } from "obsidian";
 import { DashboardStore } from "../store";
 import { ApiJsonError, apiJsonHeaders, fetchApiJson, isHttpUrl, type ApiJsonConfig } from "../data/apijson";
 import { getToken, setToken, type SecretHost } from "./api-json-secret";
+import { vt } from "../i18n";
 
 /**
  * #79 — form Thêm/Sửa kết nối API JSON ở Settings › Kết nối (màn 20 prototype). Token đọc/ghi chỉ qua
@@ -32,15 +33,15 @@ export function renderApiJsonForm(container: HTMLElement, f: ApiJsonFormState, c
   wrap.createEl("h4", { text: "API JSON" });
 
   new Setting(wrap)
-    .setName("Tên kết nối")
-    .setDesc("Tên hiện trong ô Kết nối khi tạo Entity.")
+    .setName(vt("Tên kết nối"))
+    .setDesc(vt("Tên hiện trong ô Kết nối khi tạo Entity."))
     .addText((t) => t.setValue(f.label).onChange((v) => (f.label = v)));
 
   let saveBtn: HTMLButtonElement | undefined;
   let urlIn: HTMLInputElement | undefined;
   new Setting(wrap)
-    .setName("URL gốc")
-    .setDesc("Chỉ http(s). Đường dẫn từng bảng khai ở bước tạo Entity.")
+    .setName(vt("URL gốc"))
+    .setDesc(vt("Chỉ http(s). Đường dẫn từng bảng khai ở bước tạo Entity."))
     .addText((t) => {
       urlIn = t.inputEl;
       t.setValue(String(cfg.baseUrl ?? "")).setPlaceholder("https://api.example.vn").onChange((v) => {
@@ -55,13 +56,13 @@ export function renderApiJsonForm(container: HTMLElement, f: ApiJsonFormState, c
     const bad = v !== "" && !isHttpUrl(v);
     urlIn?.toggleClass("pd-aj-bad", bad);
     urlSlot.empty();
-    if (bad) urlSlot.createDiv({ cls: "pd-sw-hint is-err pd-aj-url-err", text: "URL phải bắt đầu bằng http:// hoặc https://" });
+    if (bad) urlSlot.createDiv({ cls: "pd-sw-hint is-err pd-aj-url-err", text: vt("URL phải bắt đầu bằng http:// hoặc https://") });
     if (saveBtn) saveBtn.disabled = !isHttpUrl(v);
   };
 
   new Setting(wrap)
-    .setName("Tên header")
-    .setDesc("Header mang token khi gọi API.")
+    .setName(vt("Tên header"))
+    .setDesc(vt("Header mang token khi gọi API."))
     .addText((t) => {
       t.inputEl.addClass("pd-aj-mono");
       t.setValue(String(cfg.headerName ?? "")).setPlaceholder("X-Internal-Token").onChange((v) => (f.config.headerName = v));
@@ -69,26 +70,26 @@ export function renderApiJsonForm(container: HTMLElement, f: ApiJsonFormState, c
 
   const tokenRow = new Setting(wrap).setName("Token");
   tokenRow.setDesc("");
-  tokenRow.descEl.appendText("Lưu trong ");
-  tokenRow.descEl.createEl("b", { text: "kho bí mật" });
-  tokenRow.descEl.appendText(" của plugin (như các kết nối khác). Nên dùng token chỉ-đọc.");
+  tokenRow.descEl.appendText(vt("Lưu trong "));
+  tokenRow.descEl.createEl("b", { text: vt("kho bí mật") });
+  tokenRow.descEl.appendText(vt(" của plugin (như các kết nối khác). Nên dùng token chỉ-đọc."));
   tokenRow.addText((t) => {
     t.inputEl.type = "password";
     t.inputEl.setAttribute("type", "password");
     t.setValue("").onChange((v) => (f.secret.token = v));
-    if (hasToken) t.setPlaceholder("Đã lưu — để trống để giữ");
+    if (hasToken) t.setPlaceholder(vt("Đã lưu — để trống để giữ"));
   });
 
-  const testRow = new Setting(wrap).setName("Thử kết nối").setDesc("Gọi URL gốc với token để kiểm.");
+  const testRow = new Setting(wrap).setName(vt("Thử kết nối")).setDesc(vt("Gọi URL gốc với token để kiểm."));
   testRow.addButton((b) =>
-    b.setButtonText("Thử").onClick(() => void runTest(ctx, f, testRow.descEl))
+    b.setButtonText(vt("Thử")).onClick(() => void runTest(ctx, f, testRow.descEl))
   );
 
   const actions = new Setting(wrap);
-  actions.addButton((b) => b.setButtonText("Huỷ").onClick(() => ctx.cancel()));
+  actions.addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => ctx.cancel()));
   actions.addButton((b) => {
     saveBtn = b.buttonEl;
-    b.setButtonText("Lưu kết nối").setCta().onClick(() => void save(ctx, f));
+    b.setButtonText(vt("Lưu kết nối")).setCta().onClick(() => void save(ctx, f));
   });
   syncUrl();
 }
@@ -105,7 +106,7 @@ async function runTest(ctx: ApiJsonFormCtx, f: ApiJsonFormState, out: HTMLElemen
   out.empty();
   try {
     const r = await fetchApiJson(url, apiJsonHeaders(`${(f.config.headerName ?? "") as string}`, tokenFor(ctx, f)));
-    out.createSpan({ cls: "pd-aj-ok", text: `Gọi thử URL gốc · ${r.status} · ${r.ms} ms` });
+    out.createSpan({ cls: "pd-aj-ok", text: vt("Gọi thử URL gốc · {status} · {ms} ms", { status: r.status, ms: r.ms }) });
   } catch (e) {
     const msg = e instanceof ApiJsonError ? `${e.title}. ${e.detail}` : e instanceof Error ? e.message : String(e);
     out.createSpan({ cls: "pd-aj-err", text: msg });

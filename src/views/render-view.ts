@@ -6,6 +6,7 @@ import { renderGallery } from "./gallery-view";
 import { renderCalendar } from "./calendar-view";
 import { renderBoard } from "./board-view";
 import { renderTimeline } from "./timeline-view";
+import { vt } from "../i18n";
 
 /** Dispatch view type → renderer. */
 export function renderView(
@@ -16,7 +17,7 @@ export function renderView(
 ): void {
   el.empty();
   if (!items.length) {
-    el.createDiv({ cls: "pdw-empty", text: "Không có mục nào khớp nguồn" });
+    el.createDiv({ cls: "pdw-empty", text: vt("Không có mục nào khớp nguồn") });
     return;
   }
   switch (view.view) {

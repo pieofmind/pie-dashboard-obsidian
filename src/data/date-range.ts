@@ -2,6 +2,7 @@
 // Hàm THUẦN (không DOM, không Obsidian): DataSpec.dateRange → cửa sổ thời gian
 // cụ thể {from, to, buckets} để chart biết vẽ bao nhiêu mốc và lọc từ đâu.
 import type { DateRange, DatePeriod } from "./source-types";
+import { vt } from "../i18n";
 
 export interface ResolvedDateRange {
   /** `null` = KHÔNG lọc (mọi thời điểm). */
@@ -58,29 +59,33 @@ export function monthGrid(year: number, month1to12: number): Array<Date | null> 
   return cells;
 }
 
-const UNIT_LABEL: Record<DateGranularityLocal, string> = { day: "ngày", week: "tuần", month: "tháng" };
+const UNIT_LABEL: Record<DateGranularityLocal, string> = { day: vt("ngày", undefined, "unit"), week: vt("tuần", undefined, "unit"), month: vt("tháng", undefined, "unit") };
 type DateGranularityLocal = "day" | "week" | "month";
 
 /** Chữ hiện trên nút chọn phạm vi. */
 const PERIOD_LABEL: Record<DatePeriod, string> = {
-  day: "Ngày", week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm",
+  day: vt("Ngày"), week: vt("Tuần"), month: vt("Tháng"), quarter: vt("Quý"), year: vt("Năm"),
+};
+
+/** Tuần/tháng/quý này và trước: nguyên câu để bản dịch đặt đúng trật tự từ. */
+const NAMED_PERIOD: Record<"week" | "month" | "quarter", [string, string]> = {
+  week: [vt("Tuần này"), vt("Tuần trước")], month: [vt("Tháng này"), vt("Tháng trước")], quarter: [vt("Quý này"), vt("Quý trước")],
 };
 
 export function rangeLabel(range: DateRange | undefined): string {
-  if (!range || "all" in range) return "Tất cả";
+  if (!range || "all" in range) return vt("Tất cả");
   if ("period" in range) {
     const off = range.offset ?? 0;
-    if (range.period === "day") return off === 0 ? "Hôm nay" : off === -1 ? "Hôm qua" : `${-off} ngày trước`;
-    const when = off === 0 ? "này" : off === -1 ? "trước" : `${-off} kỳ trước`;
+    if (range.period === "day") return off === 0 ? vt("Hôm nay") : off === -1 ? vt("Hôm qua") : vt("{v0} ngày trước", { v0: -off });
     // Năm dùng "nay/ngoái" cho tự nhiên tiếng Việt.
     return range.period === "year"
-      ? off === 0 ? "Năm nay" : off === -1 ? "Năm ngoái" : `${-off} năm trước`
-      : `${PERIOD_LABEL[range.period]} ${when}`;
+      ? off === 0 ? vt("Năm nay") : off === -1 ? vt("Năm ngoái") : vt("{v0} năm trước", { v0: -off })
+      : off === 0 || off === -1 ? NAMED_PERIOD[range.period][-off] : vt("{p} {v0} kỳ trước", { p: PERIOD_LABEL[range.period], v0: -off });
   }
-  if ("last" in range) return `${range.last} ${UNIT_LABEL[range.unit]} gần nhất`;
+  if ("last" in range) return vt("{last} {v1} gần nhất", { last: range.last, v1: UNIT_LABEL[range.unit] });
   const f = parseDayStamp(range.from);
   const t = parseDayStamp(range.to);
-  if (!f || !t) return "Tất cả";
+  if (!f || !t) return vt("Tất cả");
   const [a, b] = f <= t ? [f, t] : [t, f];
   const vn = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
   return vn(a) === vn(b) ? vn(a) : `${vn(a)} – ${vn(b)}`;
@@ -185,20 +190,20 @@ function preset(group: string, range: DateRange): DatePresetDef {
 
 /** Preset cho menu chọn phạm vi ngày (đối chiếu Looker Studio). */
 export const DATE_PRESETS: DatePresetDef[] = [
-  preset("Cơ bản", { all: true }),
-  preset("Cơ bản", { period: "day", offset: 0 }),
-  preset("Cơ bản", { period: "day", offset: -1 }),
-  preset("Gần đây", { last: 7, unit: "day" }),
-  preset("Gần đây", { last: 14, unit: "day" }),
-  preset("Gần đây", { last: 28, unit: "day" }),
-  preset("Gần đây", { last: 30, unit: "day" }),
-  preset("Gần đây", { last: 90, unit: "day" }),
-  preset("Kỳ này", { period: "week", offset: 0 }),
-  preset("Kỳ này", { period: "month", offset: 0 }),
-  preset("Kỳ này", { period: "quarter", offset: 0 }),
-  preset("Kỳ này", { period: "year", offset: 0 }),
-  preset("Kỳ trước", { period: "week", offset: -1 }),
-  preset("Kỳ trước", { period: "month", offset: -1 }),
-  preset("Kỳ trước", { period: "quarter", offset: -1 }),
-  preset("Kỳ trước", { period: "year", offset: -1 }),
+  preset(vt("Cơ bản"), { all: true }),
+  preset(vt("Cơ bản"), { period: "day", offset: 0 }),
+  preset(vt("Cơ bản"), { period: "day", offset: -1 }),
+  preset(vt("Gần đây"), { last: 7, unit: "day" }),
+  preset(vt("Gần đây"), { last: 14, unit: "day" }),
+  preset(vt("Gần đây"), { last: 28, unit: "day" }),
+  preset(vt("Gần đây"), { last: 30, unit: "day" }),
+  preset(vt("Gần đây"), { last: 90, unit: "day" }),
+  preset(vt("Kỳ này"), { period: "week", offset: 0 }),
+  preset(vt("Kỳ này"), { period: "month", offset: 0 }),
+  preset(vt("Kỳ này"), { period: "quarter", offset: 0 }),
+  preset(vt("Kỳ này"), { period: "year", offset: 0 }),
+  preset(vt("Kỳ trước"), { period: "week", offset: -1 }),
+  preset(vt("Kỳ trước"), { period: "month", offset: -1 }),
+  preset(vt("Kỳ trước"), { period: "quarter", offset: -1 }),
+  preset(vt("Kỳ trước"), { period: "year", offset: -1 }),
 ];

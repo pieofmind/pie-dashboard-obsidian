@@ -6,10 +6,11 @@ import { FOUND, PURPOSES, pickWidgets, placeWidgets, type Placed } from "../data
 import { needsSource } from "../widgets/widget-groups";
 import { pluginState } from "../widgets/plugin-status";
 import type { WidgetDef } from "../registry";
+import { vt } from "../i18n";
 
 export type WizardResult = { name: string; widgets: Placed[]; pattern?: string; layout: "data" | "search" };
 
-const STEPS = ["Mục đích", "Giao diện", "Xem trước"];
+const STEPS = [vt("Mục đích"), vt("Giao diện"), vt("Xem trước")];
 
 export class SetupWizardModal extends PdModal {
   private step = 0;
@@ -50,7 +51,7 @@ export class SetupWizardModal extends PdModal {
   private render(): void {
     const c = this.contentEl;
     c.empty();
-    c.createDiv({ cls: "pd-wz-title", text: "Dựng dashboard mới" });
+    c.createDiv({ cls: "pd-wz-title", text: vt("Dựng dashboard mới") });
     const steps = c.createDiv({ cls: "pd-wz-steps" });
     STEPS.forEach((n, i) => {
       const s = steps.createDiv({ cls: "pd-wz-st" + (i === this.step ? " is-on" : i < this.step ? " is-done" : "") });
@@ -65,8 +66,8 @@ export class SetupWizardModal extends PdModal {
   }
 
   private renderPurpose(body: HTMLElement): void {
-    body.createEl("h3", { text: "Bạn mở dashboard này để làm gì?" });
-    body.createEl("p", { cls: "pd-wz-q", text: "Chọn bao nhiêu tuỳ ý. Pie gom widget từ các mục đã chọn, bước 3 bỏ bớt được." });
+    body.createEl("h3", { text: vt("Bạn mở dashboard này để làm gì?") });
+    body.createEl("p", { cls: "pd-wz-q", text: vt("Chọn bao nhiêu tuỳ ý. Pie gom widget từ các mục đã chọn, bước 3 bỏ bớt được.") });
     const cards = body.createDiv({ cls: "pd-wz-cards" });
     for (const p of PURPOSES) {
       const card = cards.createEl("button", { cls: "pd-wz-card" + (this.purposes.has(p.id) ? " is-on" : "") });
@@ -78,29 +79,29 @@ export class SetupWizardModal extends PdModal {
       card.onclick = () => { this.toggle(this.purposes, p.id); this.render(); };
     }
     if (this.foundHere.length) {
-      body.createDiv({ cls: "pd-wz-lab", text: "Có sẵn trong vault của bạn" });
-      body.createEl("p", { cls: "pd-wz-q", text: "Bật mục nào thì thêm một widget đọc dữ liệu đó. Pie không cài hay sửa gì ở plugin kia." });
+      body.createDiv({ cls: "pd-wz-lab", text: vt("Có sẵn trong vault của bạn") });
+      body.createEl("p", { cls: "pd-wz-q", text: vt("Bật mục nào thì thêm một widget đọc dữ liệu đó. Pie không cài hay sửa gì ở plugin kia.") });
       const grp = body.createDiv({ cls: "pd-wz-grp" });
       for (const f of this.foundHere) {
         const row = grp.createEl("button", { cls: "pd-wz-row" });
         const tx = row.createSpan({ cls: "pd-wz-tx" });
         const b = tx.createEl("b", { text: f.name });
-        if (f.recommended) b.createSpan({ cls: "pd-wz-tag", text: "Nên bật" });
+        if (f.recommended) b.createSpan({ cls: "pd-wz-tag", text: vt("Nên bật") });
         tx.createSpan({ cls: "pd-wz-d", text: f.desc });
         row.createSpan({ cls: "pd-wz-sw" + (this.found.has(f.plugin) ? " is-on" : "") });
         row.onclick = () => { this.toggle(this.found, f.plugin); this.render(); };
       }
     }
     const n = this.picked().length;
-    body.createDiv({ cls: "pd-wz-count", text: n ? `Đã chọn ${n} widget.` : "Chưa chọn gì: sẽ tạo dashboard trống." });
+    body.createDiv({ cls: "pd-wz-count", text: n ? vt("Đã chọn {n} widget.", { n }) : vt("Chưa chọn gì: sẽ tạo dashboard trống.") });
   }
 
   private renderLook(body: HTMLElement): void {
-    body.createEl("h3", { text: "Trông như thế nào?" });
-    body.createEl("p", { cls: "pd-wz-q", text: "Chỉ áp cho dashboard mới này. Màu và kiểu thẻ lấy từ cài đặt chung." });
-    body.createDiv({ cls: "pd-wz-lab", text: "Nền" });
+    body.createEl("h3", { text: vt("Trông như thế nào?") });
+    body.createEl("p", { cls: "pd-wz-q", text: vt("Chỉ áp cho dashboard mới này. Màu và kiểu thẻ lấy từ cài đặt chung.") });
+    body.createDiv({ cls: "pd-wz-lab", text: vt("Nền") });
     const tiles = body.createDiv({ cls: "pd-wz-tiles" });
-    const none = tiles.createEl("button", { cls: "pd-wz-tile" + (!this.pattern ? " is-on" : ""), attr: { "aria-label": "Không nền" } });
+    const none = tiles.createEl("button", { cls: "pd-wz-tile" + (!this.pattern ? " is-on" : ""), attr: { "aria-label": vt("Không nền") } });
     setIcon(none, "ban");
     none.onclick = () => { this.pattern = undefined; this.render(); };
     for (const [k, name] of BG_PATTERNS) {
@@ -110,7 +111,7 @@ export class SetupWizardModal extends PdModal {
       t.createSpan({ text: name });
       t.onclick = () => { this.pattern = k; this.render(); };
     }
-    body.createDiv({ cls: "pd-wz-lab", text: "Bố cục" });
+    body.createDiv({ cls: "pd-wz-lab", text: vt("Bố cục") });
     const lay = body.createDiv({ cls: "pd-wz-lay" });
     const opt = (v: "data" | "search", title: string, desc: string, bars: number[][]) => {
       const card = lay.createEl("button", { cls: "pd-wz-card" + (this.layout === v ? " is-on" : "") });
@@ -125,24 +126,24 @@ export class SetupWizardModal extends PdModal {
       card.createSpan({ cls: "pd-wz-d", text: desc });
       card.onclick = () => { this.layout = v; this.render(); };
     };
-    opt("data", "Tập trung số liệu", "Tiêu đề nhỏ, widget lấp đầy trang", [[1, 1, 1], [2, 1]]);
-    opt("search", "Tập trung tìm kiếm", "Tên lớn, thanh tìm ở giữa, widget bên dưới", [[1], [1, 1]]);
+    opt("data", vt("Tập trung số liệu"), vt("Tiêu đề nhỏ, widget lấp đầy trang"), [[1, 1, 1], [2, 1]]);
+    opt("search", vt("Tập trung tìm kiếm"), vt("Tên lớn, thanh tìm ở giữa, widget bên dưới"), [[1], [1, 1]]);
   }
 
   private renderPreview(body: HTMLElement): void {
-    if (!this.name) this.name = PURPOSES.find((p) => this.purposes.has(p.id))?.name ?? "Dashboard mới";
-    body.createEl("h3", { text: "Xem trước" });
-    body.createEl("p", { cls: "pd-wz-q", text: "Bỏ tick widget không cần. Widget cần nguồn sẽ trống tới khi bạn nối dữ liệu." });
+    if (!this.name) this.name = PURPOSES.find((p) => this.purposes.has(p.id))?.name ?? vt("Dashboard mới");
+    body.createEl("h3", { text: vt("Xem trước") });
+    body.createEl("p", { cls: "pd-wz-q", text: vt("Bỏ tick widget không cần. Widget cần nguồn sẽ trống tới khi bạn nối dữ liệu.") });
     const pv = body.createDiv({ cls: "pd-wz-pv" });
     const left = pv.createDiv();
-    left.createDiv({ cls: "pd-wz-lab", text: "Tên" });
-    const input = left.createEl("input", { cls: "pd-wz-name", type: "text", attr: { "aria-label": "Tên dashboard" } });
+    left.createDiv({ cls: "pd-wz-lab", text: vt("Tên") });
+    const input = left.createEl("input", { cls: "pd-wz-name", type: "text", attr: { "aria-label": vt("Tên dashboard") } });
     input.value = this.name;
     input.oninput = () => { this.name = input.value; };
     const all = this.picked();
     left.createDiv({ cls: "pd-wz-lab", text: `Widget (${this.kept().length}/${all.length})` });
     const list = left.createDiv({ cls: "pd-wz-grp pd-wz-list" });
-    if (!all.length) list.createDiv({ cls: "pd-wz-d pd-wz-empty", text: "Dashboard trống, thêm widget sau." });
+    if (!all.length) list.createDiv({ cls: "pd-wz-d pd-wz-empty", text: vt("Dashboard trống, thêm widget sau.") });
     for (const t of all) {
       const d = this.def(t);
       const row = list.createEl("button", { cls: "pd-wz-row" });
@@ -150,7 +151,7 @@ export class SetupWizardModal extends PdModal {
       if (!this.off.has(t)) setIcon(cb, "check");
       const tx = row.createSpan({ cls: "pd-wz-tx" });
       tx.createEl("b", { text: d?.title ?? t });
-      if (d && needsSource(d)) tx.createSpan({ cls: "pd-wz-d", text: "Cần nguồn dữ liệu" });
+      if (d && needsSource(d)) tx.createSpan({ cls: "pd-wz-d", text: vt("Cần nguồn dữ liệu") });
       row.onclick = () => { this.toggle(this.off, t); this.render(); };
     }
     const board = pv.createDiv({ cls: "pd-wz-board" });
@@ -170,17 +171,17 @@ export class SetupWizardModal extends PdModal {
 
   private renderFoot(c: HTMLElement): void {
     const foot = c.createDiv({ cls: "pd-wz-foot" });
-    foot.createSpan({ cls: "pd-wz-note", text: `Bước ${this.step + 1} / ${STEPS.length}` });
+    foot.createSpan({ cls: "pd-wz-note", text: vt("Bước {v0} / {length}", { v0: this.step + 1, length: STEPS.length }) });
     if (this.step > 0) {
-      const back = foot.createEl("button", { cls: "pd-wz-btn is-ghost", text: "Quay lại" });
+      const back = foot.createEl("button", { cls: "pd-wz-btn is-ghost", text: vt("Quay lại") });
       back.onclick = () => { this.step--; this.render(); };
     }
     const last = this.step === STEPS.length - 1;
-    const next = foot.createEl("button", { cls: "pd-wz-btn is-pri", text: last ? "Tạo dashboard" : "Tiếp" });
+    const next = foot.createEl("button", { cls: "pd-wz-btn is-pri", text: last ? vt("Tạo dashboard") : vt("Tiếp") });
     next.onclick = async () => {
       if (!last) { this.step++; this.render(); return; }
       next.disabled = true;
-      await this.onCreate({ name: this.name.trim() || "Dashboard mới", widgets: this.place(), pattern: this.pattern, layout: this.layout });
+      await this.onCreate({ name: this.name.trim() || vt("Dashboard mới"), widgets: this.place(), pattern: this.pattern, layout: this.layout });
       this.close();
     };
   }

@@ -6,6 +6,7 @@ import { readProp } from "./derived-props";
 import type { CollectionItem, MeasureAgg } from "./source-types";
 import { RollupUnsupportedError } from "./errors";
 import { partKey, rollupWeight } from "./rollup";
+import { vt } from "../i18n";
 
 /** #80 — dòng gộp: phần gộp của `prop` (n = số giá trị số). Cột không có phần gộp (Chỉ số trên từng dòng…) → lỗi rõ. */
 function rollupPart(it: CollectionItem, prop: string | undefined): { sum: number; n: number; min: number; max: number } {
@@ -17,10 +18,10 @@ function rollupPart(it: CollectionItem, prop: string | undefined): { sum: number
 /** Nhãn nhóm chuẩn: "" → "__all__", status → item.status, thiếu/rỗng → "Khác". */
 export function groupLabel(item: CollectionItem, prop: string): string {
   if (!prop) return "__all__";
-  if (prop === "status") return item.status || "Khác";
+  if (prop === "status") return item.status || vt("Khác");
   // "title" = tên note, CÙNG cách lọc hiểu "title" (valOf ở query.ts) → bấm cột lọc đúng các note đó (#37).
   const v = prop === "title" ? item.title : item.properties[prop];
-  return v === undefined || v === null || `${v as string}`.trim() === "" ? "Khác" : `${v as string}`;
+  return v === undefined || v === null || `${v as string}`.trim() === "" ? vt("Khác") : `${v as string}`;
 }
 
 /**

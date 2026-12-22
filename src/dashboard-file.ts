@@ -55,8 +55,10 @@ export function serializeDashboardFile(bundle: Omit<DashboardFileBundle, "versio
   );
   return (
     `---\n${DASHBOARD_FILE_KEY}: parsed\n---\n\n` +
-    `%% Dashboard do plugin Pie Dashboard quản lý — mở bằng lệnh "Mở file này dạng dashboard". ` +
-    `Khối JSON dưới đây là nguồn sự thật của dashboard. %%\n\n` +
+    // i18n-ignore: nội dung file phải giống nhau mọi máy, đổi theo ngôn ngữ thì vault đồng bộ giữa 2 máy khác ngôn ngữ bị ghi qua lại
+    "%% Dashboard do plugin Pie Dashboard quản lý — mở bằng lệnh \"Mở file này dạng dashboard\". " +
+    // i18n-ignore: như trên
+    "Khối JSON dưới đây là nguồn sự thật của dashboard. %%\n\n" +
     "```json\n" +
     json +
     "\n```\n"

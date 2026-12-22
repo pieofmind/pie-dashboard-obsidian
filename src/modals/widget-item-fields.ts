@@ -11,6 +11,7 @@ import { dateItemsModel, dateOps } from "../widgets/date-items";
 import { renderIconPickerControl } from "./icon-picker";
 import { renderLinkItemRow } from "./link-item-row";
 import { ImageSuggestModal } from "./image-suggest-modal";
+import { vt } from "../i18n";
 export { renderRefLinesField } from "./ref-lines-field";
 export { renderCondRulesField } from "./cond-rules-field";
 
@@ -47,7 +48,7 @@ export function renderLinkItemsField(container: HTMLElement, f: WidgetField, ctx
   const paint = () => {
     host.empty();
     const items = read();
-    if (!items.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa có mục nào." });
+    if (!items.length) host.createDiv({ cls: "pd-config-hint", text: vt("Chưa có mục nào.") });
     items.forEach((it, i) =>
       renderLinkItemRow({
         host,
@@ -79,7 +80,7 @@ export function renderLinkItemsField(container: HTMLElement, f: WidgetField, ctx
     );
     const add = host.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
     setIcon(add.createSpan(), "plus");
-    add.createSpan({ text: "Thêm mục" });
+    add.createSpan({ text: vt("Thêm mục") });
     add.onclick = () => {
       cfg[f.key] = [...read(), { label: "", note: "" }];
       paint();
@@ -110,7 +111,7 @@ export function renderMediaItemsField(container: HTMLElement, f: WidgetField, ct
   const paint = () => {
     host.empty();
     const rows = read();
-    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa có mục nào." });
+    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: vt("Chưa có mục nào.") });
     rows.forEach((row, i) => {
       const rowEl = host.createDiv({ cls: "pd-mi-row" });
       itemFields.forEach((itf) => {
@@ -128,12 +129,12 @@ export function renderMediaItemsField(container: HTMLElement, f: WidgetField, ct
           });
         } else if (itf.type === "vault-image") {
           const wrap = cell.createDiv({ cls: "pd-mi-imgwrap" });
-          const inp = wrap.createEl("input", { cls: "pd-mi-in", attr: { type: "text", placeholder: "tên-ảnh.png hoặc https://…" } });
+          const inp = wrap.createEl("input", { cls: "pd-mi-in", attr: { type: "text", placeholder: vt("tên-ảnh.png hoặc https://…") } });
           inp.value = strVal;
           inp.addEventListener("input", () => {
             write(mediaOps.update(read(), i, { [itf.key]: inp.value }));
           });
-          const pick = wrap.createDiv({ cls: "pd-mi-imgbtn", attr: { "aria-label": "Chọn ảnh trong vault", role: "button" } });
+          const pick = wrap.createDiv({ cls: "pd-mi-imgbtn", attr: { "aria-label": vt("Chọn ảnh trong vault"), role: "button" } });
           setIcon(pick, "image");
           pick.onclick = () =>
             new ImageSuggestModal(app, (path) => {
@@ -164,22 +165,22 @@ export function renderMediaItemsField(container: HTMLElement, f: WidgetField, ct
         setIcon(b, icon);
         b.onclick = fn;
       };
-      btn("chevron-up", "Lên", () => {
+      btn("chevron-up", vt("Lên"), () => {
         write(mediaOps.move(read(), i, -1));
         paint();
       }, i === 0 ? "is-off" : "");
-      btn("chevron-down", "Xuống", () => {
+      btn("chevron-down", vt("Xuống"), () => {
         write(mediaOps.move(read(), i, 1));
         paint();
       }, i === rows.length - 1 ? "is-off" : "");
-      btn("x", "Xoá mục", () => {
+      btn("x", vt("Xoá mục"), () => {
         write(mediaOps.remove(read(), i));
         paint();
       }, "is-danger");
     });
     const add = host.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
     setIcon(add.createSpan(), "plus");
-    add.createSpan({ text: "Thêm mục" });
+    add.createSpan({ text: vt("Thêm mục") });
     add.onclick = () => {
       write(mediaOps.add(read(), {}));
       paint();
@@ -211,7 +212,7 @@ export function renderPercentItemsField(container: HTMLElement, f: WidgetField, 
   const paint = () => {
     host.empty();
     const rows = read();
-    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa có mục nào." });
+    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: vt("Chưa có mục nào.") });
     rows.forEach((row, i) => {
       const rowEl = host.createDiv({ cls: "pd-pi-row" });
       itemFields.forEach((itf) => {
@@ -256,22 +257,22 @@ export function renderPercentItemsField(container: HTMLElement, f: WidgetField, 
         setIcon(b, icon);
         b.onclick = fn;
       };
-      btn("chevron-up", "Lên", () => {
+      btn("chevron-up", vt("Lên"), () => {
         write(percentOps.move(read(), i, -1));
         paint();
       }, i === 0 ? "is-off" : "");
-      btn("chevron-down", "Xuống", () => {
+      btn("chevron-down", vt("Xuống"), () => {
         write(percentOps.move(read(), i, 1));
         paint();
       }, i === rows.length - 1 ? "is-off" : "");
-      btn("x", "Xoá mục", () => {
+      btn("x", vt("Xoá mục"), () => {
         write(percentOps.remove(read(), i));
         paint();
       }, "is-danger");
     });
     const add = host.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
     setIcon(add.createSpan(), "plus");
-    add.createSpan({ text: "Thêm mục" });
+    add.createSpan({ text: vt("Thêm mục") });
     add.onclick = () => {
       write(percentOps.add(read(), { label: "", percent: 0 }));
       paint();
@@ -308,7 +309,7 @@ export function renderPairItemsField(container: HTMLElement, f: WidgetField, ctx
   const paint = () => {
     host.empty();
     const rows = read();
-    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa có trục nào." });
+    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: vt("Chưa có trục nào.") });
     rows.forEach((row, i) => {
       const rowEl = host.createDiv({ cls: "pd-pa-row" });
       itemFields.forEach((itf) => {
@@ -336,22 +337,22 @@ export function renderPairItemsField(container: HTMLElement, f: WidgetField, ctx
         setIcon(b, icon);
         b.onclick = fn;
       };
-      btn("chevron-up", "Lên", () => {
+      btn("chevron-up", vt("Lên"), () => {
         write(pairOps.move(read(), i, -1));
         paint();
       }, i === 0 ? "is-off" : "");
-      btn("chevron-down", "Xuống", () => {
+      btn("chevron-down", vt("Xuống"), () => {
         write(pairOps.move(read(), i, 1));
         paint();
       }, i === rows.length - 1 ? "is-off" : "");
-      btn("x", "Xoá trục", () => {
+      btn("x", vt("Xoá trục"), () => {
         write(pairOps.remove(read(), i));
         paint();
       }, "is-danger");
     });
     const add = host.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
     setIcon(add.createSpan(), "plus");
-    add.createSpan({ text: "Thêm trục" });
+    add.createSpan({ text: vt("Thêm trục") });
     add.onclick = () => {
       write(pairOps.add(read(), { axis: "", value: 0 }));
       paint();
@@ -385,7 +386,7 @@ export function renderDateItemsField(container: HTMLElement, f: WidgetField, ctx
   const paint = () => {
     host.empty();
     const rows = read();
-    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa có mục nào." });
+    if (!rows.length) host.createDiv({ cls: "pd-config-hint", text: vt("Chưa có mục nào.") });
     rows.forEach((row, i) => {
       const rowEl = host.createDiv({ cls: "pd-di-row" });
       itemFields.forEach((itf) => {
@@ -404,9 +405,9 @@ export function renderDateItemsField(container: HTMLElement, f: WidgetField, ctx
             // Chuỗi ngày không chuẩn hoá được (không phải YYYY-MM-DD/DD/MM/YYYY) — input lịch
             // sẽ hiện trống và xoá mất giá trị nếu dùng ở đây, nên rơi về input văn bản thường.
             const wrap = cell.createDiv({ cls: "pd-di-datewrap" });
-            const inp = wrap.createEl("input", { cls: "pd-di-in", attr: { type: "text", placeholder: 'vd: "thứ 5 tuần sau"' } });
+            const inp = wrap.createEl("input", { cls: "pd-di-in", attr: { type: "text", placeholder: vt("vd: \"thứ 5 tuần sau\"") } });
             inp.value = strVal;
-            wrap.createSpan({ cls: "pd-di-datehint", text: "Không đúng dạng ngày — giữ nguyên chuỗi" });
+            wrap.createSpan({ cls: "pd-di-datehint", text: vt("Không đúng dạng ngày — giữ nguyên chuỗi") });
             inp.addEventListener("input", () => {
               write(dateOps.update(read(), i, { [itf.key]: inp.value }));
             });
@@ -425,22 +426,22 @@ export function renderDateItemsField(container: HTMLElement, f: WidgetField, ctx
         setIcon(b, icon);
         b.onclick = fn;
       };
-      btn("chevron-up", "Lên", () => {
+      btn("chevron-up", vt("Lên"), () => {
         write(dateOps.move(read(), i, -1));
         paint();
       }, i === 0 ? "is-off" : "");
-      btn("chevron-down", "Xuống", () => {
+      btn("chevron-down", vt("Xuống"), () => {
         write(dateOps.move(read(), i, 1));
         paint();
       }, i === rows.length - 1 ? "is-off" : "");
-      btn("x", "Xoá mục", () => {
+      btn("x", vt("Xoá mục"), () => {
         write(dateOps.remove(read(), i));
         paint();
       }, "is-danger");
     });
     const add = host.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
     setIcon(add.createSpan(), "plus");
-    add.createSpan({ text: "Thêm mục" });
+    add.createSpan({ text: vt("Thêm mục") });
     add.onclick = () => {
       write(dateOps.add(read(), { text: "", date: undefined }));
       paint();

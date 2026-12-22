@@ -11,12 +11,13 @@ import type { ParamValues } from "./expr";
 import { dashboardParams, PARAM_MAX_NAME, PARAM_MAX_TEXT, validateParamValue } from "./parameters";
 import type { CollectionDef, DashboardDef } from "../types";
 import { effectiveFields, hasDeclaredFields } from "./effective-schema";
+import { vt } from "../i18n";
 
 /** Action đăng ký với registerObsidianProtocolHandler — `obsidian://pie-dashboard`. */
 export const STATE_LINK_ACTION = "pie-dashboard";
 
 /** Thông báo khi link trỏ tới Dashboard không còn. */
-export const LINK_MISSING_DASHBOARD = "Không mở được link: Dashboard trong link không còn (đã xoá hoặc link cũ).";
+export const LINK_MISSING_DASHBOARD = vt("Không mở được link: Dashboard trong link không còn (đã xoá hoặc link cũ).");
 
 const MAX_STATE_CHARS = 8000;
 const MAX_ENTRIES = 50;
@@ -105,7 +106,7 @@ function readParams(raw: unknown): { params?: ParamValues; dropped: number } {
 /** Đọc tham số Obsidian đưa cho handler (đã giải mã URL). Thiếu/sai `d` → lỗi; `s` hỏng → mở Dashboard không bộ lọc. */
 export function parseStateLink(params: Record<string, unknown>): ParsedLink {
   const dashboardId = text(params.d, MAX_ID);
-  if (!dashboardId) return { ok: false, error: "Link trạng thái không hợp lệ: thiếu hoặc sai Dashboard." };
+  if (!dashboardId) return { ok: false, error: vt("Link trạng thái không hợp lệ: thiếu hoặc sai Dashboard.") };
   const empty = (broken: boolean): ParsedLink => ({ ok: true, state: { dashboardId, entries: [] }, broken, dropped: 0 });
   if (params.s === undefined || params.s === "") return empty(false);
   if (typeof params.s !== "string" || params.s.length > MAX_STATE_CHARS || !/^[A-Za-z0-9_-]+$/.test(params.s)) return empty(true);
@@ -167,7 +168,7 @@ export function resolveLinkState(
     ...(state.compare ? { compare: state.compare } : {}),
     ...(params.length ? { params: Object.fromEntries(params) } : {}),
     dropped,
-    ...(dropped ? { message: `Đã bỏ ${dropped} bộ lọc / Parameter trong link vì Widget, Field hoặc Parameter không còn (hoặc giá trị không hợp lệ) trên Dashboard "${dash.name}".` } : {}),
+    ...(dropped ? { message: vt("Đã bỏ {dropped} bộ lọc / Parameter trong link vì Widget, Field hoặc Parameter không còn (hoặc giá trị không hợp lệ) trên Dashboard \"{name}\".", { dropped, name: dash.name }) } : {}),
   };
 }
 

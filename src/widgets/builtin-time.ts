@@ -10,6 +10,7 @@ import { periodBars, periodRows, timetable } from "./workspace-render";
 import { loadBound } from "./bound-rows";
 import { timetableRowsFromItems } from "../data/manual-data-migration";
 import { isUrl, resolveVaultImage } from "./builtin-media";
+import { vt } from "../i18n";
 
 const CLOCK_PERIOD_LABELS: Record<string, string> = { year: "Year", month: "Month", week: "Week", day: "Day" };
 
@@ -33,7 +34,7 @@ function clockPolar(cx: number, cy: number, r: number, deg: number): [number, nu
   return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
 }
 
-const VI_WEEKDAYS = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const VI_WEEKDAYS = [vt("Chủ nhật"), vt("Thứ Hai"), vt("Thứ Ba"), vt("Thứ Tư"), vt("Thứ Năm"), vt("Thứ Sáu"), vt("Thứ Bảy")];
 
 /** Hộp đồng hồ của Student Life OS (.sb-clock-box): KHÔNG có tiêu đề card — chỉ mặt kim, giờ số, ngày, thanh kỳ. */
 function sloClockBody(el: HTMLElement): HTMLElement {
@@ -43,16 +44,16 @@ function sloClockBody(el: HTMLElement): HTMLElement {
 
 export const clockWidget: WidgetDef = {
   type: "clock",
-  title: "Đồng hồ",
+  title: vt("Đồng hồ"),
   icon: "clock",
-  desc: "Đồng hồ — digital hoặc mặt analog + ngày thật",
+  desc: vt("Đồng hồ — digital hoặc mặt analog + ngày thật"),
   defaultSize: { w: 3, h: 2 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
-    { key: "label", label: "Nhãn (thay ngày, chế độ digital)", type: "text" },
-    { key: "analog", label: "Mặt kim (analog)", type: "select", options: ["false", "true"] },
-    { key: "progressRows", label: "Thanh tiến độ kỳ (year,month,week)", type: "text", placeholder: "year,month,week" },
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
+    { key: "label", label: vt("Nhãn (thay ngày, chế độ digital)"), type: "text" },
+    { key: "analog", label: vt("Mặt kim (analog)"), type: "select", options: ["false", "true"] },
+    { key: "progressRows", label: vt("Thanh tiến độ kỳ (year,month,week)"), type: "text", placeholder: "year,month,week" },
   ],
   render(el, inst) {
     const c = inst.config;
@@ -64,10 +65,10 @@ export const clockWidget: WidgetDef = {
     const body = sloFace
       ? sloClockBody(el)
       : rail
-      ? lifeCard(el, { title: str(c.title, "Đồng hồ"), icon: "clock", type: "Đồng hồ", sub: "", cls: "pdw-lp-clock" })
+      ? lifeCard(el, { title: str(c.title, vt("Đồng hồ")), icon: "clock", type: vt("Đồng hồ"), sub: "", cls: "pdw-lp-clock" })
       : analog
-      ? lifeCard(el, { title: "Đồng hồ kim", icon: "clock", type: "Đồng hồ kim", sub: "Mặt kim quay theo thời gian thực", cls: "pdw-lp-clock" })
-      : lifeCard(el, { title: "Đồng hồ", icon: "clock", type: "Đồng hồ số", sub: "Giờ hệ thống cập nhật theo giây", cls: "pdw-lp-clock" });
+      ? lifeCard(el, { title: vt("Đồng hồ kim"), icon: "clock", type: vt("Đồng hồ kim"), sub: vt("Mặt kim quay theo thời gian thực"), cls: "pdw-lp-clock" })
+      : lifeCard(el, { title: vt("Đồng hồ"), icon: "clock", type: vt("Đồng hồ số"), sub: vt("Giờ hệ thống cập nhật theo giây"), cls: "pdw-lp-clock" });
     let hands: { h: SVGElement; m: SVGElement; s: SVGElement } | null = null;
     let digT: Text | null = null;
     let digS: HTMLElement | null = null;
@@ -148,7 +149,7 @@ export const clockWidget: WidgetDef = {
         digT!.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + (faceHands ? ":" + pad(d.getSeconds()) : "");
         digS?.setText(":" + pad(d.getSeconds()));
         // Ngày THẬT hôm nay, live theo tick — nhãn cấu hình thay dòng ngày nếu có.
-        digD!.setText((c.label as string) || (rail ? `${VI_WEEKDAYS[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : `${VI_WEEKDAYS[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth() + 1} ${d.getFullYear()}`));
+        digD!.setText((c.label as string) || (rail ? `${VI_WEEKDAYS[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : vt("{v0}, {v1} tháng {v2} {v3}", { v0: VI_WEEKDAYS[d.getDay()], v1: d.getDate(), v2: d.getMonth() + 1, v3: d.getFullYear() })));
       }
       progRows.forEach(({ key, fill, pct: lbl }) => {
         const pct = Math.min(100, Math.max(0, clockPeriodFraction(key, d) * 100));
@@ -165,20 +166,20 @@ export const clockWidget: WidgetDef = {
 /** Đồng hồ tập trung (Pomodoro) — vòng đếm ngược chạy thật (wPomodoro của gallery Personal Life). */
 export const pomodoroWidget: WidgetDef = {
   type: "pomodoro",
-  title: "Tập trung (Pomodoro)",
+  title: vt("Tập trung (Pomodoro)"),
   icon: "timer",
-  desc: "Đồng hồ tập trung",
+  desc: vt("Đồng hồ tập trung"),
   defaultSize: { w: 3, h: 3 },
   category: "personal",
   // Có ảnh → kiểu Student Life OS, card tự lo padding (flush). Ảnh trên: co theo nội dung; ảnh phủ kín: lấp đầy ô.
   hugContent: (c) => photoMode(c) !== "full",
   shell: (c) => (photoMode(c) === "none" ? "standard" : "flush"),
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
-    { key: "time", label: "Phút làm việc (Pomodoro)", type: "text", placeholder: "25:00" },
-    { key: "bg", label: "Ảnh (vault hoặc URL) — bật kiểu có ảnh + 3 chế độ", type: "vault-image" },
-    { key: "photoStyle", label: "Kiểu ảnh", type: "select", options: ["top", "full"], optionLabels: { top: "Ảnh ở trên", full: "Ảnh phủ kín thẻ" } },
-    { key: "shortMin", label: "Phút nghỉ ngắn (kiểu có ảnh)", type: "number", placeholder: "5" },
-    { key: "longMin", label: "Phút nghỉ dài (kiểu có ảnh)", type: "number", placeholder: "15" },
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
+    { key: "time", label: vt("Phút làm việc (Pomodoro)"), type: "text", placeholder: "25:00" },
+    { key: "bg", label: vt("Ảnh (vault hoặc URL) — bật kiểu có ảnh + 3 chế độ"), type: "vault-image" },
+    { key: "photoStyle", label: vt("Kiểu ảnh"), type: "select", options: ["top", "full"], optionLabels: { top: vt("Ảnh ở trên"), full: vt("Ảnh phủ kín thẻ") } },
+    { key: "shortMin", label: vt("Phút nghỉ ngắn (kiểu có ảnh)"), type: "number", placeholder: "5" },
+    { key: "longMin", label: vt("Phút nghỉ dài (kiểu có ảnh)"), type: "number", placeholder: "15" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -194,7 +195,7 @@ export const pomodoroWidget: WidgetDef = {
     let remaining = total;
     let running = false;
     let timer: number | null = null;
-    const body = lifeCard(el, { title: str(c.title, "Pomodoro"), icon: "timer", type: "Hẹn giờ tập trung", sub: `Đồng hồ ${Math.round(total / 60)} phút — bấm để chạy thật`, cls: "pdw-lp-pomo" });
+    const body = lifeCard(el, { title: str(c.title, "Pomodoro"), icon: "timer", type: vt("Hẹn giờ tập trung"), sub: vt("Đồng hồ {v0} phút — bấm để chạy thật", { v0: Math.round(total / 60) }), cls: "pdw-lp-pomo" });
     const wrap = lh(body, "div", "display:flex;flex-direction:column;align-items:center;gap:16px");
     const C = 2 * Math.PI * 66;
     const svg = wrap.createSvg("svg", { attr: { viewBox: "0 0 160 160" } });
@@ -202,10 +203,10 @@ export const pomodoroWidget: WidgetDef = {
     svg.createSvg("circle", { attr: { cx: 80, cy: 80, r: 66, fill: "none", stroke: "var(--pd-hair)", "stroke-width": 10 } });
     const arc = svg.createSvg("circle", { attr: { cx: 80, cy: 80, r: 66, fill: "none", stroke: "var(--pd-accent)", "stroke-width": 10, "stroke-linecap": "round", transform: "rotate(-90 80 80)", "stroke-dasharray": C.toFixed(1), "stroke-dashoffset": 0 } });
     const t = svg.createSvg("text", { attr: { x: 80, y: 86, "text-anchor": "middle", "font-size": 34, "font-weight": 800, "font-family": "var(--font-mono)", fill: "var(--pd-text)" } });
-    svg.createSvg("text", { attr: { x: 80, y: 106, "text-anchor": "middle", "font-size": 10, fill: "var(--pd-muted)" } }).setText("tập trung");
+    svg.createSvg("text", { attr: { x: 80, y: 106, "text-anchor": "middle", "font-size": 10, fill: "var(--pd-muted)" } }).setText(vt("tập trung"));
     const row = lh(wrap, "div", "display:flex;gap:9px");
-    const startBtn = lh(row, "button", "font:inherit;font-size:12.5px;font-weight:600;padding:9px 18px;border-radius:var(--pd-radius-sm);border:none;background:var(--pd-accent);color:#fff;cursor:pointer;height:auto", "Bắt đầu");
-    const resetBtn = lh(row, "button", "font:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:var(--pd-radius-sm);border:1px solid var(--pd-card-border);background:transparent;color:var(--pd-muted);cursor:pointer;height:auto;box-shadow:none", "Đặt lại");
+    const startBtn = lh(row, "button", "font:inherit;font-size:12.5px;font-weight:600;padding:9px 18px;border-radius:var(--pd-radius-sm);border:none;background:var(--pd-accent);color:#fff;cursor:pointer;height:auto", vt("Bắt đầu"));
+    const resetBtn = lh(row, "button", "font:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:var(--pd-radius-sm);border:1px solid var(--pd-card-border);background:transparent;color:var(--pd-muted);cursor:pointer;height:auto;box-shadow:none", vt("Đặt lại"));
 
     const stopTimer = () => {
       if (timer !== null) {
@@ -223,7 +224,7 @@ export const pomodoroWidget: WidgetDef = {
         remaining = 0;
         running = false;
         stopTimer();
-        startBtn.setText("Bắt đầu");
+        startBtn.setText(vt("Bắt đầu"));
       }
       paint();
     };
@@ -231,13 +232,13 @@ export const pomodoroWidget: WidgetDef = {
       if (running) {
         running = false;
         stopTimer();
-        startBtn.setText("Tiếp tục");
+        startBtn.setText(vt("Tiếp tục"));
       } else {
         if (remaining <= 0) remaining = total; // hết giờ → bấm lần nữa = bắt đầu lại
         running = true;
         stopTimer();
         timer = window.setInterval(tick, 1000);
-        startBtn.setText("Tạm dừng");
+        startBtn.setText(vt("Tạm dừng"));
       }
       paint();
     };
@@ -245,7 +246,7 @@ export const pomodoroWidget: WidgetDef = {
       stopTimer();
       running = false;
       remaining = total;
-      startBtn.setText("Bắt đầu");
+      startBtn.setText(vt("Bắt đầu"));
       paint();
     };
     paint();
@@ -263,21 +264,21 @@ export const timetableWidget: WidgetDef = {
   type: "timetable",
   // #48 — vẽ từng bản ghi của Entity đã Bind: nhóm Bản ghi của bộ đổi (như life-bills).
   switchGroup: "records",
-  title: "Lịch tuần (khối thời gian)",
+  title: vt("Lịch tuần (khối thời gian)"),
   icon: "calendar-range",
   defaultSize: { w: 12, h: 4 },
   category: "business",
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     // S27 — icon section + chip nhãn (đồng bộ collection/academic-calendar) — header tự render TRONG card.
-    { key: "icon", label: "Icon (đầu tiêu đề)", type: "icon-pick" },
-    { key: "sourceTag", label: "Chip nhãn (vd weekly)", type: "text" },
+    { key: "icon", label: vt("Icon (đầu tiêu đề)"), type: "icon-pick" },
+    { key: "sourceTag", label: vt("Chip nhãn (vd weekly)"), type: "text" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
     if (!c.collectionId) return timetable(el, c);
     // #40 — giờ × thứ đọc từ bảng markdown; thứ + màu ô vẫn ở widget.
-    const days = Array.isArray(c.days) && c.days.length ? (c.days as string[]) : ["Hai", "Ba", "Tư", "Năm", "Sáu"];
+    const days = Array.isArray(c.days) && c.days.length ? (c.days as string[]) : [vt("Hai", undefined, "weekday"), vt("Ba", undefined, "weekday"), vt("Tư", undefined, "weekday"), vt("Năm", undefined, "weekday"), vt("Sáu", undefined, "weekday")];
     return loadBound(el, "timetable", c, ctx, (items) => {
       el.empty();
       timetable(el, { ...c, days, rows: timetableRowsFromItems(items, c) });

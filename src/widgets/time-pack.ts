@@ -2,6 +2,7 @@ import type { WidgetDef } from "../registry";
 import { animPaused } from "../prefs";
 import { h, lifeCard, mono, str } from "./life-kit";
 import { str as toText } from "../data/json-read";
+import { locale, vt } from "../i18n";
 
 /* ============================================================
    S2.3 — Time pack (4 widget đồng hồ/thời gian)
@@ -24,27 +25,27 @@ const BTN2 = "font:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;bor
 /** T1. Đếm ngược tới một mốc ngày cấu hình. */
 export const countdownWidget: WidgetDef = {
   type: "countdown",
-  title: "Đếm ngược sự kiện",
+  title: vt("Đếm ngược sự kiện"),
   icon: "hourglass",
-  desc: "Thời gian còn lại tới mốc quan trọng",
+  desc: vt("Thời gian còn lại tới mốc quan trọng"),
   defaultSize: { w: 4, h: 3 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
-    { key: "label", label: "Tên sự kiện", type: "text", placeholder: "Năm mới 2027" },
-    { key: "targetDate", label: "Ngày mục tiêu (YYYY-MM-DD)", type: "text", placeholder: "2026-12-31" },
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
+    { key: "label", label: vt("Tên sự kiện"), type: "text", placeholder: vt("Năm mới 2027") },
+    { key: "targetDate", label: vt("Ngày mục tiêu (YYYY-MM-DD)"), type: "text", placeholder: "2026-12-31" },
   ],
   render(el, inst) {
     const c = inst.config;
-    const label = (c.label as string) || `Năm mới ${new Date().getFullYear() + 1}`;
+    const label = (c.label as string) || vt("Năm mới {v0}", { v0: new Date().getFullYear() + 1 });
     const rawTarget = toText(c.targetDate || "").trim();
     let target = rawTarget ? new Date(rawTarget) : null;
     if (!target || Number.isNaN(target.getTime())) {
       target = new Date(new Date().getFullYear() + 1, 0, 1);
     }
-    const body = lifeCard(el, { title: str(c.title, "Đếm ngược sự kiện"), icon: "hourglass", type: "Đếm ngược", sub: "Thời gian còn lại tới mốc quan trọng", cls: "pdw-lp-countdown" });
+    const body = lifeCard(el, { title: str(c.title, vt("Đếm ngược sự kiện")), icon: "hourglass", type: vt("Đếm ngược"), sub: vt("Thời gian còn lại tới mốc quan trọng"), cls: "pdw-lp-countdown" });
     const head = h(body, "div", "font-size:12.5px;color:var(--pd-muted);margin-bottom:12px");
-    head.appendText("Đến ");
+    head.appendText(vt("Đến "));
     h(head, "b", "color:var(--pd-text)", label);
     head.appendText(` · ${pad2(target.getDate())}/${pad2(target.getMonth() + 1)}/${target.getFullYear()}`);
     const row = h(body, "div", "display:flex;gap:9px");
@@ -54,17 +55,17 @@ export const countdownWidget: WidgetDef = {
       h(b, "div", "font-size:9.5px;color:var(--pd-muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px", l);
       return n;
     };
-    const dEl = box("Ngày");
-    const hEl = box("Giờ");
-    const mEl = box("Phút");
-    const sEl = box("Giây");
+    const dEl = box(vt("Ngày"));
+    const hEl = box(vt("Giờ"));
+    const mEl = box(vt("Phút"));
+    const sEl = box(vt("Giây"));
 
     const tick = () => {
       try {
         const diff = Math.max(0, target.getTime() - Date.now());
         if (diff <= 0) {
           row.empty();
-          h(row, "div", "flex:1;text-align:center;font-size:14px;font-weight:700", "Đã tới!");
+          h(row, "div", "flex:1;text-align:center;font-size:14px;font-weight:700", vt("Đã tới!"));
           return;
         }
         const totalSec = Math.floor(diff / 1000);
@@ -73,7 +74,7 @@ export const countdownWidget: WidgetDef = {
         mEl.setText(pad2(Math.floor((totalSec % 3600) / 60)));
         sEl.setText(pad2(totalSec % 60));
       } catch (e) {
-        console.error("[PieDashboard] countdown tick lỗi", e);
+        console.error(vt("[PieDashboard] countdown tick lỗi"), e);
       }
     };
     tick();
@@ -85,21 +86,21 @@ export const countdownWidget: WidgetDef = {
 /** T2. Bấm giờ (stopwatch) — start/pause/reset thật, hiển thị mm:ss.d như prototype. */
 export const stopwatchWidget: WidgetDef = {
   type: "stopwatch",
-  title: "Bấm giờ",
+  title: vt("Bấm giờ"),
   icon: "timer",
-  desc: "Đo thời gian thực tế cho một tác vụ",
+  desc: vt("Đo thời gian thực tế cho một tác vụ"),
   defaultSize: { w: 3, h: 3 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, { key: "label", label: "Nhãn", type: "text", placeholder: "Tác vụ" }],
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, { key: "label", label: vt("Nhãn"), type: "text", placeholder: vt("Tác vụ") }],
   render(el, inst) {
     const c = inst.config;
-    const body = lifeCard(el, { title: str(c.title, "Bấm giờ"), icon: "timer", type: "Bấm giờ", sub: c.label ? toText(c.label) : "Đo thời gian thực tế cho một tác vụ", cls: "pdw-lp-stopwatch" });
+    const body = lifeCard(el, { title: str(c.title, vt("Bấm giờ")), icon: "timer", type: vt("Bấm giờ"), sub: c.label ? toText(c.label) : vt("Đo thời gian thực tế cho một tác vụ"), cls: "pdw-lp-stopwatch" });
     const wrap = h(body, "div", "display:flex;flex-direction:column;align-items:center;gap:16px;padding:6px 0");
     const timeEl = mono(h(wrap, "div", "font-size:46px;font-weight:800;letter-spacing:-1px", "00:00.0"));
     const row = h(wrap, "div", "display:flex;gap:9px");
-    const startBtn = h(row, "button", BTN, "Bắt đầu");
-    const resetBtn = h(row, "button", BTN2, "Đặt lại");
+    const startBtn = h(row, "button", BTN, vt("Bắt đầu"));
+    const resetBtn = h(row, "button", BTN2, vt("Đặt lại"));
 
     let running = false;
     let elapsedMs = 0;
@@ -121,16 +122,16 @@ export const stopwatchWidget: WidgetDef = {
           elapsedMs += Date.now() - lastStart;
           running = false;
           stop();
-          startBtn.setText("Tiếp tục");
+          startBtn.setText(vt("Tiếp tục"));
         } else {
           lastStart = Date.now();
           running = true;
           timer = window.setInterval(() => animPaused(el) || paint(), 100);
-          startBtn.setText("Dừng");
+          startBtn.setText(vt("Dừng"));
         }
         paint();
       } catch (e) {
-        console.error("[PieDashboard] stopwatch start/pause lỗi", e);
+        console.error(vt("[PieDashboard] stopwatch start/pause lỗi"), e);
       }
     };
     resetBtn.onclick = () => {
@@ -138,10 +139,10 @@ export const stopwatchWidget: WidgetDef = {
         running = false;
         stop();
         elapsedMs = 0;
-        startBtn.setText("Bắt đầu");
+        startBtn.setText(vt("Bắt đầu"));
         paint();
       } catch (e) {
-        console.error("[PieDashboard] stopwatch reset lỗi", e);
+        console.error(vt("[PieDashboard] stopwatch reset lỗi"), e);
       }
     };
     return stop;
@@ -150,7 +151,7 @@ export const stopwatchWidget: WidgetDef = {
 
 /** 5 thành phố mặc định của prototype — [nhãn, IANA tz]. */
 const DEFAULT_ZONES: Array<[string, string]> = [
-  ["Hà Nội", "Asia/Ho_Chi_Minh"],
+  [vt("Hà Nội"), "Asia/Ho_Chi_Minh"],
   ["Tokyo", "Asia/Tokyo"],
   ["London", "Europe/London"],
   ["New York", "America/New_York"],
@@ -160,19 +161,19 @@ const DEFAULT_ZONES: Array<[string, string]> = [
 /** T3. Đồng hồ thế giới — mặc định 5 thành phố; cấu hình 2-3 múi giờ thì dùng danh sách đó. */
 export const worldClockWidget: WidgetDef = {
   type: "world-clock",
-  title: "Đồng hồ thế giới",
+  title: vt("Đồng hồ thế giới"),
   icon: "globe",
-  desc: "Giờ tại nhiều thành phố cùng lúc",
+  desc: vt("Giờ tại nhiều thành phố cùng lúc"),
   defaultSize: { w: 3, h: 4 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, 
-    { key: "city1", label: "Thành phố 1", type: "text", placeholder: "Hà Nội" },
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, 
+    { key: "city1", label: vt("Thành phố 1"), type: "text", placeholder: vt("Hà Nội") },
     { key: "tz1", label: "Timezone 1 (IANA)", type: "text", placeholder: "Asia/Ho_Chi_Minh" },
-    { key: "city2", label: "Thành phố 2", type: "text", placeholder: "Tokyo" },
+    { key: "city2", label: vt("Thành phố 2"), type: "text", placeholder: "Tokyo" },
     { key: "tz2", label: "Timezone 2 (IANA)", type: "text", placeholder: "Asia/Tokyo" },
-    { key: "city3", label: "Thành phố 3 (tuỳ chọn)", type: "text", placeholder: "London" },
-    { key: "tz3", label: "Timezone 3 (tuỳ chọn)", type: "text", placeholder: "Europe/London" },
+    { key: "city3", label: vt("Thành phố 3 (tuỳ chọn)"), type: "text", placeholder: "London" },
+    { key: "tz3", label: vt("Timezone 3 (tuỳ chọn)"), type: "text", placeholder: "Europe/London" },
   ],
   render(el, inst) {
     const c = inst.config;
@@ -185,7 +186,7 @@ export const worldClockWidget: WidgetDef = {
       ];
       if (has("city3") || has("tz3")) zones.push([(c.city3 || DEFAULT_ZONES[2][0]) as string, (c.tz3 || DEFAULT_ZONES[2][1]) as string]);
     }
-    const body = lifeCard(el, { title: str(c.title, "Đồng hồ thế giới"), icon: "globe", type: "Giờ thế giới", sub: "Giờ tại nhiều thành phố cùng lúc", cls: "pdw-lp-wclock" });
+    const body = lifeCard(el, { title: str(c.title, vt("Đồng hồ thế giới")), icon: "globe", type: vt("Giờ thế giới"), sub: vt("Giờ tại nhiều thành phố cùng lúc"), cls: "pdw-lp-wclock" });
     const rows = zones.map(([city, tz], i) => {
       const row = h(body, "div", `display:flex;align-items:center;gap:11px;padding:8px 0;${i < zones.length - 1 ? "border-bottom:1px solid var(--pd-hair)" : ""}`);
       h(row, "span", "flex:1;font-size:12.5px", city);
@@ -198,11 +199,11 @@ export const worldClockWidget: WidgetDef = {
       const now = new Date();
       rows.forEach(({ tz, time, day }) => {
         try {
-          time.setText(new Intl.DateTimeFormat("vi-VN", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(now));
+          time.setText(new Intl.DateTimeFormat(locale(), { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(now));
           day.setText(new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(now));
         } catch (e) {
           time.setText("—");
-          console.error("[PieDashboard] world-clock timezone không hợp lệ:", tz, e);
+          console.error(vt("[PieDashboard] world-clock timezone không hợp lệ:"), tz, e);
         }
       });
     };
@@ -219,19 +220,19 @@ function isLeapYear(y: number): boolean {
 /** T4. Tiến trình thời gian — % đã trôi qua của ngày/tuần/tháng/năm. */
 export const lifeProgressWidget: WidgetDef = {
   type: "life-progress",
-  title: "Tiến trình thời gian",
+  title: vt("Tiến trình thời gian"),
   icon: "hourglass",
-  desc: "% thời gian đã trôi qua của ngày/tuần/tháng/năm",
+  desc: vt("% thời gian đã trôi qua của ngày/tuần/tháng/năm"),
   defaultSize: { w: 4, h: 3 },
   category: "personal",
   hugContent: true,
   render(el) {
-    const body = lifeCard(el, { title: "Tiến trình thời gian", icon: "hourglass", type: "Tiến trình đời", sub: "% thời gian đã trôi qua của ngày/tuần/tháng/năm", cls: "pdw-lp-lifeprog" });
+    const body = lifeCard(el, { title: vt("Tiến trình thời gian"), icon: "hourglass", type: vt("Tiến trình đời"), sub: vt("% thời gian đã trôi qua của ngày/tuần/tháng/năm"), cls: "pdw-lp-lifeprog" });
     const rowDefs: Array<[string, string]> = [
-      ["day", "Hôm nay"],
-      ["week", "Tuần này"],
-      ["month", "Tháng này"],
-      ["year", "Năm nay"],
+      ["day", vt("Hôm nay")],
+      ["week", vt("Tuần này")],
+      ["month", vt("Tháng này")],
+      ["year", vt("Năm nay")],
     ];
     const rows = rowDefs.map(([key, label]) => {
       const row = h(body, "div", "margin-bottom:13px");
@@ -261,7 +262,7 @@ export const lifeProgressWidget: WidgetDef = {
           bar.style.width = pct.toFixed(1) + "%";
         });
       } catch (e) {
-        console.error("[PieDashboard] life-progress tick lỗi", e);
+        console.error(vt("[PieDashboard] life-progress tick lỗi"), e);
       }
     };
     tick();

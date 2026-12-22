@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 /* Lịch trong ngày — phần thuần (không DOM): đọc dòng "HH:MM việc" và tìm mục đang diễn ra. */
 
 export interface RoutineRow {
@@ -31,14 +32,14 @@ export function currentRoutineIndex(rows: RoutineRow[], now: Date): number {
 }
 
 export const SAMPLE_ROUTINE = [
-  "06:00 Thức dậy",
-  "06:30 Tập thể dục",
-  "07:30 Ăn sáng",
-  "08:00 Làm việc sâu",
-  "12:00 Ăn trưa",
-  "13:30 Làm việc",
-  "17:30 Thời gian tự do",
-  "19:00 Đọc sách",
-  "21:30 Lên kế hoạch mai",
-  "22:30 Đi ngủ",
+  vt("06:00 Thức dậy"),
+  vt("06:30 Tập thể dục"),
+  vt("07:30 Ăn sáng"),
+  vt("08:00 Làm việc sâu"),
+  vt("12:00 Ăn trưa"),
+  vt("13:30 Làm việc"),
+  vt("17:30 Thời gian tự do"),
+  vt("19:00 Đọc sách"),
+  vt("21:30 Lên kế hoạch mai"),
+  vt("22:30 Đi ngủ"),
 ].join("\n");

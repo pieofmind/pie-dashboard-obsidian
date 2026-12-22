@@ -7,6 +7,7 @@ import { type EditHistory } from "./edit-history";
 import { knownEntityIds } from "./data/dashboard-entities";
 import { at } from "./data/json-read";
 import { migrate } from "./store-migrate";
+import { vt } from "./i18n";
 
 /** ADR-0008 — đầu ghi dashboard ra file `.md`; DashboardFileSync cài. Không gắn = chế độ data.json cũ. */
 export interface DashboardFileBackend {
@@ -103,7 +104,7 @@ export class StoreCore {
     const r = slotFor(dash.labelColors, label);
     if (Object.keys(r.map).length !== Object.keys(dash.labelColors ?? {}).length) {
       this.data = { ...this.data, dashboards: this.data.dashboards.map((d) => (d.id === dashboardId ? { ...d, labelColors: r.map } : d)) };
-      this.persist().catch((err) => console.error("[PieDashboard] lưu Màu theo nhãn lỗi", err));
+      this.persist().catch((err) => console.error(vt("[PieDashboard] lưu Màu theo nhãn lỗi"), err));
     }
     return r.slot;
   }
@@ -221,7 +222,7 @@ export class StoreCore {
     if (typeof rawVersion === "number" && rawVersion < DATA_VERSION && !(await this.backupBeforeMigration())) {
       // Không có bản sao bản cũ kiểm được → chạy bản đã migrate trong bộ nhớ, KHÔNG ghi gì xuống đĩa phiên này.
       this.degraded = true;
-      new Notice("Pie Dashboard: không sao lưu được data.json trước khi nâng cấp — phiên này không lưu thay đổi. Xem console.", 10000);
+      new Notice(vt("Pie Dashboard: không sao lưu được data.json trước khi nâng cấp — phiên này không lưu thay đổi. Xem console."), 10000);
     }
 
     // (b) migrate ra 0 dashboard: phân biệt DEGRADED (file có nội dung mà hỏng) vs first-run thật.
@@ -236,7 +237,7 @@ export class StoreCore {
       // First-run thật (không file / file rỗng): tạo dashboard mặc định như cũ.
       const seed = defaultDashboardSeed();
       const first: DashboardDef = {
-        ...StoreCore.newDashboard("Trung tâm điều hành"),
+        ...StoreCore.newDashboard(vt("Trung tâm điều hành")),
         widgets: seed.widgets,
       };
       const have = new Set((this.data.collections || []).map((col) => col.id));
@@ -276,12 +277,12 @@ export class StoreCore {
       const path = `${this.dataDir()}/data.json.pre-v${DATA_VERSION}.bak`;
       if (await adapter.exists(path)) return true;
       const content = await adapter.read(`${this.dataDir()}/data.json`);
-      if (!content) throw new Error("data.json rỗng hoặc không đọc được");
+      if (!content) throw new Error(vt("data.json rỗng hoặc không đọc được"));
       await adapter.write(path, content);
-      if ((await adapter.read(path)) !== content) throw new Error("bản sao lưu đọc lại không khớp");
+      if ((await adapter.read(path)) !== content) throw new Error(vt("bản sao lưu đọc lại không khớp"));
       return true;
     } catch (err) {
-      console.error("[PieDashboard] không sao lưu được data.json trước migration — không ghi bản đã migrate", err);
+      console.error(vt("[PieDashboard] không sao lưu được data.json trước migration — không ghi bản đã migrate"), err);
       return false;
     }
   }
@@ -352,7 +353,7 @@ export class StoreCore {
       this.data = recovered;
       this.backedUpThisSession = true; // chặn backupDataFileOnce chép bản rác đè .bak tốt
       await this.persist(); // vá bản tốt trở lại data.json (chỉ saveData)
-      new Notice("Pie Dashboard: data.json hỏng — đã khôi phục từ backup (.bak).", 10000);
+      new Notice(vt("Pie Dashboard: data.json hỏng — đã khôi phục từ backup (.bak)."), 10000);
       return;
     }
 
@@ -360,7 +361,7 @@ export class StoreCore {
     this.degraded = true;
     this.data = StoreCore.empty(); // để render không crash, nhưng KHÔNG persist
     new Notice(
-      "Pie Dashboard: data.json có vẻ hỏng và không có backup hợp lệ. KHÔNG ghi đè để bảo toàn — kiểm tra Pie Git rồi reload.",
+      vt("Pie Dashboard: data.json có vẻ hỏng và không có backup hợp lệ. KHÔNG ghi đè để bảo toàn — kiểm tra Pie Git rồi reload."),
       0
     );
   }

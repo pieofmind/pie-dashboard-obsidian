@@ -3,6 +3,7 @@
 import { CalculatedField } from "../types";
 import { toLocalYmd } from "./local-date";
 import { CmpOp, DATE_UNITS, ExprNode, ExprValue, ExprType, ParseResult, parseExpr } from "./expr-parse";
+import { vt } from "../i18n";
 
 export type { ExprNode, ParseResult, ExprValue, ExprType } from "./expr-parse";
 export { parseExpr } from "./expr-parse";
@@ -297,7 +298,7 @@ export function bindParams(ast: ExprNode, values: ParamValues): ParseResult {
     const v = Object.prototype.hasOwnProperty.call(values, n) ? values[n] : undefined;
     return !(typeof v === "string" || (typeof v === "number" && Number.isFinite(v)));
   });
-  if (missing !== undefined) return { ok: false, error: `Parameter [@${missing}] không tồn tại trên Dashboard — thêm Bộ lọc cách Parameter tên "${missing}" hoặc sửa biểu thức.` };
+  if (missing !== undefined) return { ok: false, error: vt("Parameter [@{missing}] không tồn tại trên Dashboard — thêm Bộ lọc cách Parameter tên \"{v1}\" hoặc sửa biểu thức.", { missing, v1: missing }) };
   const sub = (n: ExprNode): ExprNode => {
     switch (n.kind) {
       case "param": {

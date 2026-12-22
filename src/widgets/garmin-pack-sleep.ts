@@ -5,6 +5,7 @@ import { garminCap, garminConfig, garminItems } from "../data/garmin-data-spec";
 import { SAMPLE_BODY_BATTERY, SAMPLE_HYPNOGRAM, SAMPLE_READINESS, SAMPLE_TRAINING_STATUS } from "./garmin-pack-types";
 import type { BodyBatteryModel, HypnogramModel, ReadinessModel, TrainingStatusModel } from "./garmin-pack-types";
 import { NO_BB_SERIES, NO_SLEEP_SERIES, noSeries, propBar, xScale, bodyBatteryModel, hypnogramModel, readinessModel, trainingStatusModel } from "./garmin-pack-models";
+import { vt, unitH, unitM } from "../i18n";
 
 /* ------------------------------------------------------------
    2. DOM & SVG Renderers (Port 1:1 từ prototype)
@@ -17,8 +18,8 @@ function paintBodyBattery(body: HTMLElement, m: BodyBatteryModel): void {
   mono(h(hero, "div", "font-size:36px;font-weight:800;line-height:1;color:var(--pd-text);letter-spacing:-0.02em", String(m.current)));
   
   const stats = h(hero, "div", "display:flex;gap:12px;font-size:12.5px");
-  mono(h(stats, "div", "color:var(--pd-accent);font-weight:600", `+${m.charged} Đã sạc`));
-  mono(h(stats, "div", "color:var(--pd-muted);font-weight:600", `-${m.drained} Tiêu hao`));
+  mono(h(stats, "div", "color:var(--pd-accent);font-weight:600", vt("+{charged} Đã sạc", { charged: m.charged })));
+  mono(h(stats, "div", "color:var(--pd-muted);font-weight:600", vt("-{drained} Tiêu hao", { drained: m.drained })));
 
   // Biểu đồ SVG
   if (m.curve === null) noSeries(body, 150, NO_BB_SERIES);
@@ -160,7 +161,7 @@ function paintHypnogram(body: HTMLElement, m: HypnogramModel): void {
   // Biểu đồ bậc thang 4 tầng
   const st = m.stages;
   if (m.levels === null) {
-    const drawn = propBar(body, "Tổng cả đêm — Garmin không cung cấp diễn biến theo giờ", [
+    const drawn = propBar(body, vt("Tổng cả đêm — Garmin không cung cấp diễn biến theo giờ"), [
       { tone: "var(--pd-t4)", min: st.awake.minutes }, { tone: "var(--pd-t3)", min: st.rem.minutes },
       { tone: "var(--pd-t2)", min: st.light.minutes }, { tone: "var(--pd-t1)", min: st.deep.minutes },
     ]);
@@ -176,7 +177,7 @@ function paintHypnogramChart(body: HTMLElement): void {
   
   // Trục Y
   const yAxis = h(chart, "div", "display:flex;flex-direction:column;justify-content:space-between;font-size:10.5px;color:var(--pd-faint);width:40px;flex:none;text-align:right;padding:4px 0");
-  ["Thức", "REM", "Nông", "Sâu"].forEach((lbl) => h(yAxis, "span", "", lbl));
+  [vt("Thức"), "REM", vt("Nông"), vt("Sâu")].forEach((lbl) => h(yAxis, "span", "", lbl));
 
   // Khu vực vẽ thanh bậc thang
   const barsWrap = h(chart, "div", "flex:1;height:100%;position:relative");
@@ -218,10 +219,10 @@ function paintHypnogramLegend(body: HTMLElement, m: HypnogramModel): void {
   const leg = h(body, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--pd-hair);text-align:center");
   
   const stageDefs = [
-    { name: "Thức", tone: "var(--pd-t4)", d: m.stages.awake },
+    { name: vt("Thức"), tone: "var(--pd-t4)", d: m.stages.awake },
     { name: "REM", tone: "var(--pd-t3)", d: m.stages.rem },
-    { name: "Nông", tone: "var(--pd-t2)", d: m.stages.light },
-    { name: "Sâu", tone: "var(--pd-t1)", d: m.stages.deep },
+    { name: vt("Nông"), tone: "var(--pd-t2)", d: m.stages.light },
+    { name: vt("Sâu"), tone: "var(--pd-t1)", d: m.stages.deep },
   ];
 
   stageDefs.forEach((st) => {
@@ -230,7 +231,7 @@ function paintHypnogramLegend(body: HTMLElement, m: HypnogramModel): void {
     h(label, "span", `width:8px;height:8px;border-radius:2px;background:${st.tone}`);
     label.appendText(st.name);
 
-    const valStr = st.d.minutes >= 60 ? `${Math.floor(st.d.minutes / 60)}g ${st.d.minutes % 60}p` : `${st.d.minutes}p`;
+    const valStr = st.d.minutes >= 60 ? `${Math.floor(st.d.minutes / 60)}${unitH()} ${st.d.minutes % 60}${unitM()}` : `${st.d.minutes}${unitM()}`;
     const val = mono(h(item, "span", "font-size:11.5px;font-weight:700;color:var(--pd-text)", valStr));
     h(val, "small", "color:var(--pd-faint);font-weight:400;margin-left:3px", `(${st.d.pct}%)`);
   });
@@ -311,12 +312,12 @@ function paintTrainingStatus(body: HTMLElement, m: TrainingStatusModel): void {
   const track = h(barContainer, "div", "display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--pd-card-2);position:relative");
 
   const segments = [
-    { title: "Kém", w: "14%", bg: "var(--pd-faint)" },
-    { title: "Phục hồi", w: "14%", bg: "var(--pd-t5)" },
-    { title: "Duy trì", w: "22%", bg: "var(--pd-t4)" },
-    { title: "Hiệu quả", w: "22%", bg: "var(--pd-t3)" },
-    { title: "Đạt đỉnh", w: "14%", bg: "var(--pd-t2)" },
-    { title: "Vượt xa", w: "14%", bg: "var(--pd-t1)" },
+    { title: vt("Kém"), w: "14%", bg: "var(--pd-faint)" },
+    { title: vt("Phục hồi"), w: "14%", bg: "var(--pd-t5)" },
+    { title: vt("Duy trì"), w: "22%", bg: "var(--pd-t4)" },
+    { title: vt("Hiệu quả"), w: "22%", bg: "var(--pd-t3)" },
+    { title: vt("Đạt đỉnh"), w: "14%", bg: "var(--pd-t2)" },
+    { title: vt("Vượt xa"), w: "14%", bg: "var(--pd-t1)" },
   ];
   segments.forEach((s) => {
     h(track, "div", `height:100%;width:${s.w};background:${s.bg}`, undefined);
@@ -331,8 +332,8 @@ function paintTrainingStatus(body: HTMLElement, m: TrainingStatusModel): void {
   
   const metrics = [
     { name: "VO2 Max", val: String(m.vo2Max), badge: m.vo2MaxBadge, badgeTone: "var(--pd-ok)" },
-    { name: "Tải trọng", val: String(m.load), badge: m.loadBadge, badgeTone: "var(--pd-warn)" },
-    { name: "HRV 7 ngày", val: `${m.hrvWeekly} ms`, badge: m.hrvWeeklyBadge, badgeTone: "var(--pd-ok)" },
+    { name: vt("Tải trọng"), val: String(m.load), badge: m.loadBadge, badgeTone: "var(--pd-warn)" },
+    { name: vt("HRV 7 ngày"), val: `${m.hrvWeekly} ms`, badge: m.hrvWeeklyBadge, badgeTone: "var(--pd-ok)" },
   ];
 
   metrics.forEach((met) => {
@@ -350,25 +351,25 @@ function paintTrainingStatus(body: HTMLElement, m: TrainingStatusModel): void {
 
 export const garminBodyBatteryWidget: WidgetDef = {
   type: "garmin-body-battery",
-  title: "Năng lượng cơ thể (Body Battery)",
+  title: vt("Năng lượng cơ thể (Body Battery)"),
   icon: "zap",
-  desc: "Đường sóng Body Battery 24h kết hợp các cột Stress và sự kiện phục hồi/tiêu hao",
+  desc: vt("Đường sóng Body Battery 24h kết hợp các cột Stress và sự kiện phục hồi/tiêu hao"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-body-battery"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Năng lượng cơ thể (Body Battery Timeline)"),
+      title: str(c.title, vt("Năng lượng cơ thể (Body Battery Timeline)")),
       icon: "zap",
       type: "24H TIMELINE",
-      sub: "Đường sóng Body Battery kết hợp các cột Stress và sự kiện",
+      sub: vt("Đường sóng Body Battery kết hợp các cột Stress và sự kiện"),
       cls: "pdw-lp-garmin-bb",
     });
 
@@ -385,25 +386,25 @@ export const garminBodyBatteryWidget: WidgetDef = {
 
 export const garminHypnogramWidget: WidgetDef = {
   type: "garmin-hypnogram",
-  title: "Giai đoạn giấc ngủ (Hypnogram)",
+  title: vt("Giai đoạn giấc ngủ (Hypnogram)"),
   icon: "moon",
-  desc: "Biểu đồ bậc thang giấc ngủ 4 tầng (Thức, REM, Nông, Sâu) theo thời gian",
+  desc: vt("Biểu đồ bậc thang giấc ngủ 4 tầng (Thức, REM, Nông, Sâu) theo thời gian"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-hypnogram"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Giai đoạn giấc ngủ (Garmin Hypnogram)"),
+      title: str(c.title, vt("Giai đoạn giấc ngủ (Garmin Hypnogram)")),
       icon: "moon",
       type: "HYPNOGRAM",
-      sub: "Biểu đồ bậc thang phân tầng 4 mức theo dòng thời gian thực",
+      sub: vt("Biểu đồ bậc thang phân tầng 4 mức theo dòng thời gian thực"),
       cls: "pdw-lp-garmin-hypno",
     });
 
@@ -420,25 +421,25 @@ export const garminHypnogramWidget: WidgetDef = {
 
 export const garminReadinessWidget: WidgetDef = {
   type: "garmin-readiness",
-  title: "Sẵn sàng luyện tập (Readiness Detail)",
+  title: vt("Sẵn sàng luyện tập (Readiness Detail)"),
   icon: "activity",
-  desc: "Vòng tròn điểm số Sẵn sàng luyện tập kèm chi tiết 6 yếu tố thành phần",
+  desc: vt("Vòng tròn điểm số Sẵn sàng luyện tập kèm chi tiết 6 yếu tố thành phần"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-readiness"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Sẵn sàng luyện tập (Training Readiness Detail)"),
+      title: str(c.title, vt("Sẵn sàng luyện tập (Training Readiness Detail)")),
       icon: "activity",
       type: "READINESS 6-FACTOR",
-      sub: "Vòng tròn điểm số và phân tích 6 yếu tố thành phần",
+      sub: vt("Vòng tròn điểm số và phân tích 6 yếu tố thành phần"),
       cls: "pdw-lp-garmin-readiness",
     });
 
@@ -455,25 +456,25 @@ export const garminReadinessWidget: WidgetDef = {
 
 export const garminTrainingStatusWidget: WidgetDef = {
   type: "garmin-training-status",
-  title: "Trạng thái tập luyện (Training Status)",
+  title: vt("Trạng thái tập luyện (Training Status)"),
   icon: "trending-up",
-  desc: "Thanh đa phân đoạn 4 tuần (Kém, Phục hồi, Duy trì, Hiệu quả, Đạt đỉnh, Vượt xa) kèm 3 chỉ số vệ tinh",
+  desc: vt("Thanh đa phân đoạn 4 tuần (Kém, Phục hồi, Duy trì, Hiệu quả, Đạt đỉnh, Vượt xa) kèm 3 chỉ số vệ tinh"),
   defaultSize: { w: 6, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: garminCap("garmin-training-status"),
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     ...sourceFields().filter((f) => f.key !== "dateProp"),
   ],
   render(el, inst, ctx) {
     const c = garminConfig(inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, "Trạng thái tập luyện (Training Status 4 Tuần)"),
+      title: str(c.title, vt("Trạng thái tập luyện (Training Status 4 Tuần)")),
       icon: "trending-up",
       type: "STATUS & LOAD",
-      sub: "Đánh giá hiệu quả tập luyện 4 tuần và tải trọng",
+      sub: vt("Đánh giá hiệu quả tập luyện 4 tuần và tải trọng"),
       cls: "pdw-lp-garmin-status",
     });
 

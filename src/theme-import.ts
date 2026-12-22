@@ -2,6 +2,7 @@
 // File là dữ liệu KHÔNG tin cậy: không chạy JS, không đọc CSS/Tailwind, không AI; chỉ nhận màu hex, giới hạn cỡ/độ sâu.
 import { cleanThemeName, fillVariant, normHex, type ParseResult, type ThemeVariantMode } from "./theme-file";
 import type { RoleKey } from "./theme-roles";
+import { vt } from "./i18n";
 
 export interface Token { path: string; hex: string }
 export type RoleMapping = Partial<Record<RoleKey, string>>; // vai trò → path của token
@@ -10,7 +11,7 @@ const MAX_DEPTH = 12;
 const MAX_ALIAS = 8;
 
 /** Vai trò bắt buộc để lưu được (còn lại Pie tự bù). */
-export const REQUIRED: Array<[RoleKey, string]> = [["accent", "Nhấn"], ["bg", "Nền"], ["card", "Mặt thẻ"], ["text", "Chữ"]];
+export const REQUIRED: Array<[RoleKey, string]> = [["accent", vt("Nhấn")], ["bg", vt("Nền")], ["card", vt("Mặt thẻ")], ["text", vt("Chữ")]];
 
 /** DTCG: $value là chuỗi hay (bản mới) object có `hex`. */
 const rawValue = (v: unknown): string | undefined => (typeof v === "string" ? v : v && typeof (v as { hex?: unknown }).hex === "string" ? (v as { hex: string }).hex : undefined);
@@ -18,7 +19,7 @@ const rawValue = (v: unknown): string | undefined => (typeof v === "string" ? v 
 /** Lấy mọi token màu (giải alias `{a.b.c}`, chặn alias vòng và quá sâu). Không phải JSON/không có màu → error. */
 export function parseTokens(text: string): { tokens: Token[]; error?: string } {
   let root: unknown;
-  try { root = JSON.parse(text); } catch { return { tokens: [], error: "Không phải JSON hợp lệ." }; }
+  try { root = JSON.parse(text); } catch { return { tokens: [], error: vt("Không phải JSON hợp lệ.") }; }
   const raw = new Map<string, string>();
   let nodes = 0;
   const walk = (o: unknown, path: string[], depth: number): void => {
@@ -37,7 +38,7 @@ export function parseTokens(text: string): { tokens: Token[]; error?: string } {
   };
   const tokens: Token[] = [];
   for (const [path, v] of raw) { const r = resolve(v, [path]); const hex = r === undefined ? null : normHex(r); if (hex) tokens.push({ path, hex }); }
-  return tokens.length ? { tokens } : { tokens, error: "Không tìm thấy màu hex nào trong file." };
+  return tokens.length ? { tokens } : { tokens, error: vt("Không tìm thấy màu hex nào trong file.") };
 }
 
 const RULES: Array<[RegExp, RoleKey | ((m: RegExpMatchArray) => RoleKey)]> = [
@@ -80,13 +81,13 @@ export const missingRequired = (map: RoleMapping): string[] => REQUIRED.filter((
 /** Gán vai trò → Theme (một bản; Mode tự khoá theo Nền: nền tối → bản tối). Thiếu bắt buộc/tên rỗng → từ chối. */
 export function buildImportedTheme(name: string, tokens: readonly Token[], map: RoleMapping): ParseResult {
   const clean = cleanThemeName(name);
-  if (!clean) return { ok: false, error: "Đặt tên cho Theme." };
+  if (!clean) return { ok: false, error: vt("Đặt tên cho Theme.") };
   const miss = missingRequired(map);
-  if (miss.length) return { ok: false, error: `Thiếu vai trò bắt buộc: ${miss.join(", ")}.` };
+  if (miss.length) return { ok: false, error: vt("Thiếu vai trò bắt buộc: {v0}.", { v0: miss.join(", ") }) };
   const byPath = new Map(tokens.map((t) => [t.path, t.hex]));
   const picked: Partial<Record<RoleKey, string>> = {};
   for (const [k, p] of Object.entries(map)) { const h = p ? byPath.get(p) : undefined; if (h) picked[k as RoleKey] = h; }
-  if (REQUIRED.some(([k]) => !picked[k])) return { ok: false, error: "Token đã chọn không còn trong file." };
+  if (REQUIRED.some(([k]) => !picked[k])) return { ok: false, error: vt("Token đã chọn không còn trong file.") };
   const mode: ThemeVariantMode = lum(picked.bg!) < 0.4 ? "dark" : "light";
   return { ok: true, theme: { name: clean, variants: { [mode]: fillVariant(picked) } } };
 }

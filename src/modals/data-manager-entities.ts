@@ -9,6 +9,7 @@ import { entityWidgetUse } from "../data/entity-widget-use";
 import { inferFamily } from "../data/entity-schema";
 import { describeCollectionSource } from "../data/source-summary";
 import { formatEn } from "../data/format-number";
+import { vt } from "../i18n";
 
 /** Phần DashboardStore dùng ở đây (store thật thoả sẵn). */
 export interface DashEntityStore {
@@ -59,13 +60,13 @@ export function dashEntityList(ctx: Pick<DashEntityCtx, "store" | "dashboardId" 
 
 /** "Bảng · Thư mục "x"" — loại + nguồn, như thẻ Mô hình dữ liệu. */
 export function entityDesc(c: CollectionDef): string {
-  const fam = (c.schema?.family ?? inferFamily(c.source)) === "document" ? "Note" : "Bảng";
+  const fam = (c.schema?.family ?? inferFamily(c.source)) === "document" ? "Note" : vt("Bảng");
   return `${fam} · ${describeCollectionSource(c)}`;
 }
 
 /** Thêm " · N bản ghi" khi đếm xong (đọc nguồn bất đồng bộ). */
 export function appendCount(el: HTMLElement, c: CollectionDef, countOf?: (c: CollectionDef) => Promise<number | undefined>): void {
-  void countOf?.(c).then((n) => n !== undefined && el.appendText(` · ${formatEn(n)} bản ghi`), () => undefined);
+  void countOf?.(c).then((n) => n !== undefined && el.appendText(vt(" · {v0} bản ghi", { v0: formatEn(n) })), () => undefined);
 }
 
 /** Tên các Dashboard KHÁC có Entity này. */
@@ -90,17 +91,17 @@ const widgetTitle = (w: WidgetInstance) => (typeof w.config?.title === "string" 
 function renderTag(ctrl: HTMLElement, ctx: DashEntityCtx, c: CollectionDef, inDash: boolean): void {
   if (ctx.showAll) {
     const used = usedElsewhere(ctx.store, ctx.dashboardId, c.id);
-    if (inDash) ctrl.createSpan({ cls: "pd-dm-tag is-man", text: "Dashboard này" });
-    else ctrl.createSpan({ cls: "pd-dm-tag", text: used.length ? `Dùng ở: ${used.join(", ")}` : "Chưa dashboard nào dùng" });
+    if (inDash) ctrl.createSpan({ cls: "pd-dm-tag is-man", text: vt("Dashboard này") });
+    else ctrl.createSpan({ cls: "pd-dm-tag", text: used.length ? vt("Dùng ở: {v0}", { v0: used.join(", ") }) : vt("Chưa dashboard nào dùng") });
     return;
   }
   const u = useOf(ctx, c.id);
   if (!u.widgets.length) {
-    ctrl.createSpan({ cls: "pd-dm-tag is-man", text: "Chưa dùng", attr: { "aria-label": "Chưa có widget nào dùng" } });
+    ctrl.createSpan({ cls: "pd-dm-tag is-man", text: vt("Chưa dùng"), attr: { "aria-label": vt("Chưa có widget nào dùng") } });
     return;
   }
-  const tip = u.widgets.map(widgetTitle).join(", ") + (u.via.length ? ` · qua Quan hệ ${u.via.join(", ")}` : "");
-  ctrl.createSpan({ cls: "pd-dm-tag is-use", text: `Widget dùng: ${u.widgets.length}`, attr: { "aria-label": tip } });
+  const tip = u.widgets.map(widgetTitle).join(", ") + (u.via.length ? vt(" · qua Quan hệ {v0}", { v0: u.via.join(", ") }) : "");
+  ctrl.createSpan({ cls: "pd-dm-tag is-use", text: vt("Widget dùng: {length}", { length: u.widgets.length }), attr: { "aria-label": tip } });
 }
 
 function iconBtn(parent: HTMLElement, cls: string, icon: string, label: string): HTMLElement {
@@ -111,15 +112,15 @@ function iconBtn(parent: HTMLElement, cls: string, icon: string, label: string):
 
 export function renderDashEntityActions(el: HTMLElement, ctx: DashEntityCtx): void {
   const bar = el.createDiv({ cls: "pd-dm-acts" });
-  bar.createEl("button", { cls: "mod-cta", text: "+ Thêm Entity" }).onclick = () => ctx.openPicker("new");
-  bar.createEl("button", { text: "Gắn Entity có sẵn…" }).onclick = () => ctx.openPicker("att");
-  bar.createSpan({ cls: "pd-config-hint", text: `Entity thêm từ đây tự gắn vào ${ctx.dashboardName}.` });
+  bar.createEl("button", { cls: "mod-cta", text: vt("+ Thêm Entity") }).onclick = () => ctx.openPicker("new");
+  bar.createEl("button", { text: vt("Gắn Entity có sẵn…") }).onclick = () => ctx.openPicker("att");
+  bar.createSpan({ cls: "pd-config-hint", text: vt("Entity thêm từ đây tự gắn vào {dashboardName}.", { dashboardName: ctx.dashboardName }) });
 }
 
 export function renderDashEntityRows(container: HTMLElement, ctx: DashEntityCtx): void {
   const list = dashEntityList(ctx);
   if (!list.length) {
-    container.createDiv({ cls: "pd-config-hint", text: "Chưa có entity nào." });
+    container.createDiv({ cls: "pd-config-hint", text: vt("Chưa có entity nào.") });
     return;
   }
   const members = dashMembers(ctx.store, ctx.dashboardId);
@@ -137,9 +138,9 @@ export function renderDashEntityRows(container: HTMLElement, ctx: DashEntityCtx)
     renderTag(ctrl, ctx, c, members.has(c.id));
     if (ctx.editSchema) {
       const edit = ctx.editSchema;
-      iconBtn(ctrl, "pd-dm-schema", "sliders-horizontal", "Sửa schema").onclick = () => edit(c);
+      iconBtn(ctrl, "pd-dm-schema", "sliders-horizontal", vt("Sửa schema")).onclick = () => edit(c);
     }
-    const more = iconBtn(ctrl, "pd-dm-more", "more-vertical", "Thêm");
+    const more = iconBtn(ctrl, "pd-dm-more", "more-vertical", vt("Thêm"));
     more.onclick = (e: MouseEvent) => openRowMenu(e, ctx, c, members.has(c.id));
     if (ctx.ui.blocked?.id === c.id) renderBlock(container, ctx, c, ctx.ui.blocked);
   }
@@ -149,19 +150,19 @@ function openRowMenu(e: MouseEvent, ctx: DashEntityCtx, c: CollectionDef, inDash
   const menu = new Menu();
   if (ctx.editSchema) {
     const edit = ctx.editSchema;
-    menu.addItem((i) => i.setTitle("Sửa schema").setIcon("sliders-horizontal").onClick(() => edit(c)));
+    menu.addItem((i) => i.setTitle(vt("Sửa schema")).setIcon("sliders-horizontal").onClick(() => edit(c)));
   }
   menu.addItem((i) =>
-    i.setTitle("Đổi tên").setIcon("pencil").onClick(() => {
+    i.setTitle(vt("Đổi tên")).setIcon("pencil").onClick(() => {
       ctx.ui.renaming = c.id;
       ctx.rerender();
     })
   );
-  menu.addItem((i) => i.setTitle("Mở trong Mô hình dữ liệu").setIcon("network").onClick(() => ctx.openModel(c)));
+  menu.addItem((i) => i.setTitle(vt("Mở trong Mô hình dữ liệu")).setIcon("network").onClick(() => ctx.openModel(c)));
   menu.addSeparator();
-  if (inDash) menu.addItem((i) => i.setTitle("Gỡ khỏi dashboard này").setIcon("x").onClick(() => detach(ctx, c)));
-  else menu.addItem((i) => i.setTitle("Gắn vào dashboard này").setIcon("link").onClick(() => attachOne(ctx, c)));
-  menu.addItem((i) => i.setTitle("Xoá Entity…").setIcon("trash-2").setWarning(true).onClick(() => ctx.remove(c)));
+  if (inDash) menu.addItem((i) => i.setTitle(vt("Gỡ khỏi dashboard này")).setIcon("x").onClick(() => detach(ctx, c)));
+  else menu.addItem((i) => i.setTitle(vt("Gắn vào dashboard này")).setIcon("link").onClick(() => attachOne(ctx, c)));
+  menu.addItem((i) => i.setTitle(vt("Xoá Entity…")).setIcon("trash-2").setWarning(true).onClick(() => ctx.remove(c)));
   menu.showAtMouseEvent(e);
 }
 
@@ -172,7 +173,7 @@ function renderRename(nameEl: HTMLElement, ctx: DashEntityCtx, c: CollectionDef)
   const finish = async (save: boolean) => {
     if (done) return;
     done = true;
-    if (save && input.value !== c.name && !(await ctx.rename(c, input.value))) new Notice("Tên entity không hợp lệ");
+    if (save && input.value !== c.name && !(await ctx.rename(c, input.value))) new Notice(vt("Tên entity không hợp lệ"));
     ctx.ui.renaming = null;
     ctx.rerender();
   };
@@ -189,10 +190,10 @@ function renderRename(nameEl: HTMLElement, ctx: DashEntityCtx, c: CollectionDef)
 
 async function attachOne(ctx: DashEntityCtx, c: CollectionDef): Promise<void> {
   if (!(await ctx.store.attachEntity(ctx.dashboardId, c.id))) {
-    new Notice("Không gắn được Entity");
+    new Notice(vt("Không gắn được Entity"));
     return;
   }
-  new Notice(`Đã gắn ${c.name} vào ${ctx.dashboardName}.`);
+  new Notice(vt("Đã gắn {name} vào {dashboardName}.", { name: c.name, dashboardName: ctx.dashboardName }));
   ctx.rerender();
 }
 
@@ -207,7 +208,7 @@ async function detach(ctx: DashEntityCtx, c: CollectionDef): Promise<void> {
   const res = await ctx.store.detachEntity(ctx.dashboardId, c.id);
   if (!res.ok) {
     if (res.widgets.length) ctx.ui.blocked = { id: c.id, widgets: res.widgets, via: [] };
-    else new Notice("Không gỡ được Entity");
+    else new Notice(vt("Không gỡ được Entity"));
     ctx.rerender();
     return;
   }
@@ -217,8 +218,8 @@ async function detach(ctx: DashEntityCtx, c: CollectionDef): Promise<void> {
     .filter((r) => (r.fromEntity === c.id && members.has(r.toEntity)) || (r.toEntity === c.id && members.has(r.fromEntity)))
     .map((r) => `${nameOf(ctx.store, r.fromEntity)} → ${nameOf(ctx.store, r.toEntity)}`);
   const frag = createFragment((f) => {
-    f.createSpan({ text: `Đã gỡ ${c.name} khỏi ${ctx.dashboardName}. Entity${rels.length ? ` và Quan hệ ${rels.join(", ")}` : ""} vẫn còn, dùng chung.` });
-    f.createEl("button", { text: "Hoàn tác" }).onclick = async () => {
+    f.createSpan({ text: vt("Đã gỡ {name} khỏi {dashboardName}. Entity{v2} vẫn còn, dùng chung.", { name: c.name, dashboardName: ctx.dashboardName, v2: rels.length ? vt(" và Quan hệ {v0}", { v0: rels.join(", ") }) : "" }) });
+    f.createEl("button", { text: vt("Hoàn tác") }).onclick = async () => {
       notice.hide();
       await ctx.store.attachEntity(ctx.dashboardId, c.id);
       ctx.rerender();
@@ -230,18 +231,18 @@ async function detach(ctx: DashEntityCtx, c: CollectionDef): Promise<void> {
 
 function renderBlock(container: HTMLElement, ctx: DashEntityCtx, c: CollectionDef, b: NonNullable<DashEntityUi["blocked"]>): void {
   const el = container.createDiv({ cls: "pd-dm-block" });
-  el.createEl("b", { text: `Chưa gỡ được ${c.name} khỏi ${ctx.dashboardName}` });
-  const via = b.via.length ? ` (qua Quan hệ ${b.via.join(", ")})` : "";
-  el.createSpan({ text: `${b.widgets.length} widget đang dùng${via}. Đổi nguồn hoặc xoá widget rồi gỡ lại. Entity không bị xoá.` });
+  el.createEl("b", { text: vt("Chưa gỡ được {name} khỏi {dashboardName}", { name: c.name, dashboardName: ctx.dashboardName }) });
+  const via = b.via.length ? vt(" (qua Quan hệ {v0})", { v0: b.via.join(", ") }) : "";
+  el.createSpan({ text: vt("{length} widget đang dùng{via}. Đổi nguồn hoặc xoá widget rồi gỡ lại. Entity không bị xoá.", { length: b.widgets.length, via }) });
   for (const w of b.widgets) {
     const row = el.createDiv({ cls: "pd-dm-row" });
     setIcon(row.createDiv({ cls: "pd-dm-row-ico" }), "bar-chart-3");
     const nm = row.createDiv({ cls: "pd-dm-row-nm" });
     nm.createEl("b", { text: widgetTitle(w) });
     nm.createSpan({ text: `Widget · ${ctx.dashboardName}` });
-    row.createEl("button", { text: "Mở widget" }).onclick = () => ctx.openWidget(w);
+    row.createEl("button", { text: vt("Mở widget") }).onclick = () => ctx.openWidget(w);
   }
-  el.createDiv({ cls: "pd-dm-bft" }).createEl("button", { text: "Đóng" }).onclick = () => {
+  el.createDiv({ cls: "pd-dm-bft" }).createEl("button", { text: vt("Đóng") }).onclick = () => {
     ctx.ui.blocked = null;
     ctx.rerender();
   };

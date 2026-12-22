@@ -14,6 +14,7 @@ import { slicerWidget } from "./dc-6-pack";
 import { paramControlWidget } from "./param-control";
 import { loadBound } from "./bound-rows";
 import { str as toText } from "../data/json-read";
+import { vt, weekdayShort } from "../i18n";
 
 /** Field nguồn dùng chung cho control (giống chart: chọn qua wizard "Kết nối nguồn dữ liệu…"). */
 function sourceFields(): WidgetField[] {
@@ -51,14 +52,14 @@ function distinctValues(items: CollectionItem[], prop: string, max = 200): strin
 
 export const filterSelectWidget: WidgetDef = {
   type: "filter-select",
-  title: "Bộ lọc: danh sách",
+  title: vt("Bộ lọc: danh sách"),
   icon: "list-filter",
-  desc: "Dropdown chọn giá trị — lọc toàn bộ dashboard",
+  desc: vt("Dropdown chọn giá trị — lọc toàn bộ dashboard"),
   defaultSize: { w: 3, h: 1 },
   category: "data",
   fields: [
-    { key: "label", label: "Nhãn", type: "text", placeholder: "Mảng" },
-    { key: "filterProp", label: "Lọc theo field", type: "property-suggest", placeholder: "area" },
+    { key: "label", label: vt("Nhãn"), type: "text", placeholder: vt("Mảng") },
+    { key: "filterProp", label: vt("Lọc theo field"), type: "property-suggest", placeholder: "area" },
     ...sourceFields(),
   ],
   render(el, inst, ctx) {
@@ -66,11 +67,11 @@ export const filterSelectWidget: WidgetDef = {
     const prop = toText(c.filterProp).trim();
     const body = shell(el, "pdw-ctl", toText(c.label));
     if (!prop) {
-      body.createDiv({ cls: "pdw-empty", text: "Chọn field để lọc trong phần Sửa." });
+      body.createDiv({ cls: "pdw-empty", text: vt("Chọn field để lọc trong phần Sửa.") });
       return;
     }
     const sel = body.createEl("select", { cls: "pdw-ctl-select" });
-    sel.createEl("option", { text: "Tất cả", value: "" });
+    sel.createEl("option", { text: vt("Tất cả"), value: "" });
     // Giá trị đang chọn lấy từ clause của CHÍNH widget này → rerender xong vẫn giữ đúng trạng thái.
     const current = toText((ctx.ownFilters ?? []).find((f) => f.property === prop)?.value);
 
@@ -104,16 +105,16 @@ export const filterSelectWidget: WidgetDef = {
 
 export const filterDateRangeWidget: WidgetDef = {
   type: "filter-daterange",
-  title: "Bộ lọc: phạm vi ngày",
+  title: vt("Bộ lọc: phạm vi ngày"),
   icon: "calendar-range",
-  desc: "Chọn khoảng thời gian — lọc toàn bộ dashboard",
+  desc: vt("Chọn khoảng thời gian — lọc toàn bộ dashboard"),
   defaultSize: { w: 3, h: 1 },
   category: "data",
   fields: [
-    { key: "label", label: "Nhãn", type: "text", placeholder: "Thời gian" },
+    { key: "label", label: vt("Nhãn"), type: "text", placeholder: vt("Thời gian") },
     {
       key: "dateProp",
-      label: "Field ngày (bắt buộc)",
+      label: vt("Field ngày (bắt buộc)"),
       type: "property-suggest",
       placeholder: "date_created · deadline · date",
     },
@@ -128,7 +129,7 @@ export const filterDateRangeWidget: WidgetDef = {
     // BẮT BUỘC chọn field, KHÔNG mặc định "date": nguồn remote (NocoDB) không có field ngày
     // chuẩn hoá — mặc định sai sẽ lọc sạch dữ liệu mà không báo gì. Cột thật vd `date_created`.
     if (!prop) {
-      body.createDiv({ cls: "pdw-empty", text: "Chọn field ngày trong phần Sửa (vd date_created)." });
+      body.createDiv({ cls: "pdw-empty", text: vt("Chọn field ngày trong phần Sửa (vd date_created).") });
       return;
     }
 
@@ -157,7 +158,7 @@ export const filterDateRangeWidget: WidgetDef = {
 };
 
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
 const MONTH_VN = (y: number, m: number) => `THG ${m} ${y}`;
 
 /**
@@ -196,7 +197,7 @@ function openRangePopover(anchor: HTMLElement, current: DateRange | undefined, o
   const draw = () => {
     // Nhãn phải vẽ lại trong draw(), không chỉ một lần lúc mở — nếu không, chọn xong
     // chân popover vẫn ghi "Tất cả" và người dùng không biết mình vừa chọn khoảng nào.
-    curLabel.setText(anchorDay ? `${rangeLabel({ from: dayStamp(anchorDay), to: dayStamp(anchorDay) })} → chọn mốc cuối` : rangeLabel(draft));
+    curLabel.setText(anchorDay ? vt("{v0} → chọn mốc cuối", { v0: rangeLabel({ from: dayStamp(anchorDay), to: dayStamp(anchorDay) }) }) : rangeLabel(draft));
     left.empty();
     let lastGroup = "";
     DATE_PRESETS.forEach((p) => {
@@ -264,9 +265,9 @@ function openRangePopover(anchor: HTMLElement, current: DateRange | undefined, o
   };
   draw();
 
-  const cancel = foot.createEl("button", { text: "Huỷ" });
+  const cancel = foot.createEl("button", { text: vt("Huỷ") });
   cancel.onclick = close;
-  const ok = foot.createEl("button", { cls: "mod-cta", text: "Áp dụng" });
+  const ok = foot.createEl("button", { cls: "mod-cta", text: vt("Áp dụng") });
   ok.onclick = () => {
     onApply(draft ?? { all: true });
     close();
@@ -282,13 +283,13 @@ const SOURCE_KEYS = new Set([...sourceFields().map((f) => f.key), "taskPath", "t
 
 export const filterWidget: WidgetDef = {
   type: "filter",
-  title: "Bộ lọc",
+  title: vt("Bộ lọc"),
   icon: "list-filter",
-  desc: "Lọc toàn bộ dashboard theo giá trị (danh sách, nhiều lựa chọn), theo khoảng ngày, hoặc đặt Parameter cho trường tính toán",
+  desc: vt("Lọc toàn bộ dashboard theo giá trị (danh sách, nhiều lựa chọn), theo khoảng ngày, hoặc đặt Parameter cho trường tính toán"),
   defaultSize: { w: 3, h: 1 },
   category: "data",
   fields: [
-    { key: "mode", label: "Cách lọc", type: "select", options: Object.keys(MODES), optionLabels: { value: "Chọn giá trị", daterange: "Khoảng ngày", multi: "Chọn nhiều", param: "Parameter" } },
+    { key: "mode", label: vt("Cách lọc"), type: "select", options: Object.keys(MODES), optionLabels: { value: vt("Chọn giá trị"), daterange: vt("Khoảng ngày"), multi: vt("Chọn nhiều"), param: "Parameter" } },
     ...Object.entries(MODES).flatMap(([mode, def]) =>
       (def.fields ?? []).filter((f) => !SOURCE_KEYS.has(f.key)).map((f) => ({ ...f, dependsOn: { key: "mode", values: [mode] } }))
     ),

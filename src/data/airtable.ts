@@ -3,6 +3,7 @@ import type { PartialEntitySchema } from "./entity-schema";
 import { AirtableSource, DataSourceAdapter, RawRecord } from "./source-types";
 import { httpGetJson, HttpStatusError, pickTitle } from "./remote-http";
 import { at } from "./json-read";
+import { vt } from "../i18n";
 
 /** Field chưa hoà — trùng shape phần tử `PartialEntitySchema.fields` (không export type riêng ở entity-schema.ts). */
 type PublishedField = NonNullable<PartialEntitySchema["fields"]>[number];
@@ -111,7 +112,7 @@ export function makeAirtableAdapter(resolve: ConnResolver): DataSourceAdapter {
       const config = (r?.config ?? {}) as AirtableConfig;
       const baseId = effectiveBaseId(s, config);
       if (!baseId || !r?.secret || !s.tableId) {
-        throw new Error("Airtable: connection chưa cấu hình/thiếu token");
+        throw new Error(vt("Airtable: connection chưa cấu hình/thiếu token"));
       }
       const wanted = s.limit && s.limit > 0 ? s.limit : MAX_ROWS;
       const records: Array<{ fields?: Record<string, unknown> }> = [];
@@ -125,7 +126,7 @@ export function makeAirtableAdapter(resolve: ConnResolver): DataSourceAdapter {
           body = await httpGetJson(recordsUrl(baseId, s.tableId, take, cursor), authHeaders(r.secret));
         } catch (e) {
           if (e instanceof HttpStatusError) {
-            throw new Error(`Airtable ${e.status}: lỗi khi tải bản ghi (kiểm tra baseId/table/quyền token)`);
+            throw new Error(vt("Airtable {status}: lỗi khi tải bản ghi (kiểm tra baseId/table/quyền token)", { status: e.status }));
           }
           throw e;
         }
@@ -165,7 +166,7 @@ export function makeAirtableAdapter(resolve: ConnResolver): DataSourceAdapter {
         // Gọi được nhưng server từ chối (token thiếu quyền/hết hạn) → NÉM để UI hiện lỗi, KHÔNG
         // nuốt thành null (null nghĩa là "không có schema", khác "bị từ chối").
         if (e instanceof HttpStatusError) {
-          throw new Error(`Airtable ${e.status}: không đọc được schema bảng (kiểm tra token/quyền)`);
+          throw new Error(vt("Airtable {status}: không đọc được schema bảng (kiểm tra token/quyền)", { status: e.status }));
         }
         throw e;
       }
@@ -202,7 +203,7 @@ export async function listAirtableTables(ctx: {
     ]);
   } catch (e) {
     if (e instanceof HttpStatusError) {
-      throw new Error(`Airtable ${e.status}: không liệt kê được (kiểm tra token/quyền)`);
+      throw new Error(vt("Airtable {status}: không liệt kê được (kiểm tra token/quyền)", { status: e.status }));
     }
     throw e;
   }
@@ -230,7 +231,7 @@ export const airtableConnectionType: ConnectionType = {
   icon: "table",
   configFields: [
     { key: "baseId", label: "Base ID", type: "text", placeholder: "appXXXXXXXXXXXXXX" },
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 300 },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 300 },
   ],
   secretFields: [{ key: "token", label: "Personal Access Token", type: "password" }],
   resourceFields: [{ key: "tableId", label: "Table", type: "text" }],

@@ -8,6 +8,7 @@ import type { WidgetField } from "../registry";
 import type { FilterClause } from "../data/source-types";
 import { collectPropertyValues, ListInputSuggest } from "../views/suggest-utils";
 import type { ItemFieldCtx } from "./widget-item-fields";
+import { vt } from "../i18n";
 
 /** Ngữ cảnh cụm filters — kế thừa ItemFieldCtx (cfg/app), thêm gợi ý CỘT CỦA NGUỒN cho ô property/giá trị. */
 export interface FilterFieldCtx extends ItemFieldCtx {
@@ -17,18 +18,18 @@ export interface FilterFieldCtx extends ItemFieldCtx {
 /** Nhãn tiếng Việt cho từng toán tử FilterClause (E5c filter builder). */
 /** Record theo union FilterClause["op"]: thêm toán tử mà quên nhãn → tsc báo đỏ (trình sửa không âm thầm đổi op lạ thành eq). */
 const FILTER_OP_LABELS: Record<FilterClause["op"], string> = {
-  eq: "bằng",
-  neq: "khác",
-  contains: "chứa",
-  exists: "tồn tại",
-  gt: "lớn hơn",
-  lt: "nhỏ hơn",
-  gte: "từ (≥)",
-  lte: "đến (≤)",
-  before: "trước",
-  after: "sau",
-  in: "trong danh sách",
-  nin: "ngoài danh sách",
+  eq: vt("bằng"),
+  neq: vt("khác"),
+  contains: vt("chứa"),
+  exists: vt("tồn tại"),
+  gt: vt("lớn hơn"),
+  lt: vt("nhỏ hơn"),
+  gte: vt("từ (≥)"),
+  lte: vt("đến (≤)"),
+  before: vt("trước"),
+  after: vt("sau"),
+  in: vt("trong danh sách"),
+  nin: vt("ngoài danh sách"),
 };
 const FILTER_OPS = Object.entries(FILTER_OP_LABELS) as Array<[FilterClause["op"], string]>;
 
@@ -58,7 +59,7 @@ function safeJsonParseArray(raw: string): unknown[] {
 /** Một điều kiện thành chữ ngắn cho chip: "lane trong danh sách A, B", "due nhỏ hơn {{today}}". */
 function clauseText(c: FilterClause): string {
   const v = Array.isArray(c.value) ? c.value.join(", ") : c.op === "exists" ? "" : `${(c.value ?? "") as string}`;
-  return [c.property || "(chưa chọn cột)", FILTER_OP_LABELS[c.op], v].filter(Boolean).join(" ");
+  return [c.property || vt("(chưa chọn cột)"), FILTER_OP_LABELS[c.op], v].filter(Boolean).join(" ");
 }
 
 /** type="filters" — hàng "nhãn · chip điều kiện · + Thêm"; bấm chip mở ô sửa [property][toán tử][giá trị] bên dưới. Đọc/ghi JSON FilterClause[]. */
@@ -81,7 +82,7 @@ export function renderFiltersField(container: HTMLElement, f: WidgetField, ctx: 
     for (const c of clauses) {
       const chip = chipsEl.createDiv({ cls: "pd-filters-chip" + (c === open ? " is-open" : ""), attr: { role: "button" } });
       chip.createSpan({ text: clauseText(c) });
-      const x = chip.createSpan({ cls: "pd-filters-chip-x", attr: { "aria-label": "Xoá điều kiện" } });
+      const x = chip.createSpan({ cls: "pd-filters-chip-x", attr: { "aria-label": vt("Xoá điều kiện") } });
       setIcon(x, "x");
       x.onclick = (e) => {
         e.stopPropagation();
@@ -92,7 +93,7 @@ export function renderFiltersField(container: HTMLElement, f: WidgetField, ctx: 
       };
       chip.onclick = () => { open = open === c ? null : c; paintChips(); redrawRows(); };
     }
-    const add = chipsEl.createEl("button", { cls: "pd-filters-add", text: "+ Thêm" });
+    const add = chipsEl.createEl("button", { cls: "pd-filters-add", text: vt("+ Thêm") });
     add.onclick = () => {
       open = { property: "", op: "eq", value: "" };
       clauses.push(open);
@@ -103,7 +104,7 @@ export function renderFiltersField(container: HTMLElement, f: WidgetField, ctx: 
 
   const redrawRows = () => {
     rowsEl.empty();
-    if (!clauses.length) rowsEl.createDiv({ cls: "pd-filters-empty", text: "Chưa có điều kiện lọc." });
+    if (!clauses.length) rowsEl.createDiv({ cls: "pd-filters-empty", text: vt("Chưa có điều kiện lọc.") });
     if (open && clauses.includes(open)) renderFilterRow(rowsEl, open, clauses, persist, () => { open = null; paintChips(); redrawRows(); }, ctx);
   };
   paintChips();
@@ -147,7 +148,7 @@ function renderFilterRow(
   });
   renderFilterValue(valueWrap, clause, persist, ctx);
 
-  const delBtn = row.createEl("button", { cls: "pd-filters-del", attr: { type: "button", "aria-label": "Xoá điều kiện" } });
+  const delBtn = row.createEl("button", { cls: "pd-filters-del", attr: { type: "button", "aria-label": vt("Xoá điều kiện") } });
   setIcon(delBtn, "x");
   delBtn.onclick = () => {
     const i = clauses.indexOf(clause);
@@ -166,7 +167,7 @@ function renderFilterValue(valueWrap: HTMLElement, clause: FilterClause, persist
     renderFilterChips(valueWrap, clause, persist);
     return;
   }
-  const input = valueWrap.createEl("input", { cls: "pd-filters-val-input", attr: { type: "text", placeholder: "giá trị · ngày: {{today}}, {{today+7}}" } });
+  const input = valueWrap.createEl("input", { cls: "pd-filters-val-input", attr: { type: "text", placeholder: vt("giá trị · ngày: {{today}}, {{today+7}}") } });
   input.value = clause.value != null ? `${clause.value as string}` : "";
   input.addEventListener("input", () => {
     clause.value = input.value;
@@ -199,7 +200,7 @@ function renderFilterValue(valueWrap: HTMLElement, clause: FilterClause, persist
       });
     };
     drawChips();
-    const addInput = valueWrap.createEl("input", { cls: "pd-filters-chip-input", attr: { type: "text", placeholder: "+ giá trị" } });
+    const addInput = valueWrap.createEl("input", { cls: "pd-filters-chip-input", attr: { type: "text", placeholder: vt("+ giá trị") } });
     const addChip = (raw: string) => {
       const value = raw.trim();
       if (!value || arr.includes(value)) {

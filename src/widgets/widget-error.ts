@@ -8,6 +8,7 @@ import { AdapterUnavailableError, EntityTooLargeError, MissingCollectionError, R
 import { RelationJoinError } from "../data/relations";
 import { renderRollupNeed, renderRollupWait } from "./rollup-cards";
 import { renderTooLarge } from "./too-large-card";
+import { vt } from "../i18n";
 
 /** Nút "Cài dữ liệu mẫu" cho Source còn `{{folder:KEY}}` — main.ts đăng ký (cần app + store); null = không có nút. */
 export type PlaceholderFix = (placeholders: string[]) => { label: string; run: () => void } | null;
@@ -30,7 +31,7 @@ export function addPlaceholderFixButton(el: HTMLElement, placeholders: string[])
 
 /** Log CÓ tiền tố chuẩn của plugin — không nuốt lỗi im lặng (AD-3). */
 export function logWidgetLoadError(context: string, err: unknown): void {
-  console.error(`[PieDashboard] ${context}: tải dữ liệu lỗi`, err);
+  console.error(vt("[PieDashboard] {context}: tải dữ liệu lỗi", { context }), err);
 }
 
 /**
@@ -53,8 +54,8 @@ export function renderWidgetError(target: HTMLElement, err: unknown, context: st
       err instanceof UnresolvedPlaceholderError || err instanceof MissingCollectionError || err instanceof RelationJoinError
         ? err.message
         : err instanceof AdapterUnavailableError
-          ? "Nguồn dữ liệu chưa khả dụng."
-          : "Lỗi tải dữ liệu — kiểm tra lại nguồn trong phần Sửa.",
+          ? vt("Nguồn dữ liệu chưa khả dụng.")
+          : vt("Lỗi tải dữ liệu — kiểm tra lại nguồn trong phần Sửa."),
   });
   if (err instanceof UnresolvedPlaceholderError) addPlaceholderFixButton(box, err.placeholders);
 }
@@ -78,9 +79,9 @@ function renderLoadFail(target: HTMLElement, err: RemoteFetchError): void {
     attr: { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" },
   });
   for (const d of WIFI_OFF_PATHS) svg.createSvg("path", { attr: { d } });
-  box.createEl("b", { cls: "pd-load-fail-title", text: "Chưa tải được nguồn" });
+  box.createEl("b", { cls: "pd-load-fail-title", text: vt("Chưa tải được nguồn") });
   box.createSpan({ cls: "pd-load-fail-msg", text: err.message });
-  const btn = box.createEl("button", { cls: "pd-load-fail-btn", text: "Thử lại" });
+  const btn = box.createEl("button", { cls: "pd-load-fail-btn", text: vt("Thử lại") });
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     btn.disabled = true;
@@ -100,9 +101,9 @@ export function renderSafely<T>(
   try {
     return render();
   } catch (err) {
-    console.error(`[PieDashboard] widget "${type}": vẽ lỗi`, err);
+    console.error(vt("[PieDashboard] widget \"{type}\": vẽ lỗi", { type }), err);
     body.empty();
-    body.createDiv({ cls: "pd-widget-error", text: "Widget này gặp lỗi khi vẽ — bấm Sửa để kiểm tra cấu hình." });
+    body.createDiv({ cls: "pd-widget-error", text: vt("Widget này gặp lỗi khi vẽ — bấm Sửa để kiểm tra cấu hình.") });
     return undefined;
   }
 }

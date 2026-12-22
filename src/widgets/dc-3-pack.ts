@@ -6,6 +6,7 @@ import { seriesColor } from "./chart-models";
 import { arcPath, polar } from "./chart-primitives";
 import { parsePropLabels } from "./life-models";
 import * as M from "./dc-3-models";
+import { vt } from "../i18n";
 
 /* ============================================================
    Data & Charts — nhóm 3 (thẻ 17–24): wRings/wRadar/wRadialBars/
@@ -109,7 +110,7 @@ export function paintBullet(body: HTMLElement, rows: M.BulletRow[]): void {
   });
   const foot = h(body, "div", "font-size:10.5px;color:var(--pd-faint);margin-top:12px;display:flex;align-items:center;gap:6px");
   h(foot, "span", "display:inline-block;width:2.5px;height:11px;background:var(--pd-text);border-radius:calc(2 * var(--pd-ru))");
-  foot.appendText("vạch = mục tiêu · nền xám = ngưỡng định tính");
+  foot.appendText(vt("vạch = mục tiêu · nền xám = ngưỡng định tính"));
 }
 
 /* ---------- 22. Dumbbell (wDumbbell) ---------- */
@@ -185,9 +186,9 @@ function paintStacked(body: HTMLElement, m: M.StackedModel): void {
 }
 export const dcStackedWidget: WidgetDef = {
   type: "dc-stacked",
-  title: "Phút tập theo vùng nhịp",
+  title: vt("Phút tập theo vùng nhịp"),
   icon: "columns",
-  desc: "Cột chồng nhiều thành phần theo ngày trong tuần — note có ngày + mỗi thành phần là 1 property số",
+  desc: vt("Cột chồng nhiều thành phần theo ngày trong tuần — note có ngày + mỗi thành phần là 1 property số"),
   defaultSize: { w: 4, h: 4 },
   category: "data",
   switchGroup: "special",
@@ -197,10 +198,10 @@ export const dcStackedWidget: WidgetDef = {
   fields: dcFields([], false),
   render(el, inst, ctx) {
     const c = lifeConfig("dc-stacked", inst.config);
-    const body = lifeCard(el, { title: titleOr(inst, "Phút tập theo vùng nhịp"), icon: "columns", type: "Stacked bars", sub: "Cột chồng nhiều thành phần theo ngày", cls: "pdw-lp-dc-stacked" });
+    const body = lifeCard(el, { title: titleOr(inst, vt("Phút tập theo vùng nhịp")), icon: "columns", type: "Stacked bars", sub: vt("Cột chồng nhiều thành phần theo ngày"), cls: "pdw-lp-dc-stacked" });
     return bindItems(body, "dc-stacked", c, ctx, () => paintStacked(body, M.SAMPLE_STACKED), (items, today) => {
       const cats = parsePropLabels(c.categories);
-      if (!cats.length) return empty(body, "Khai báo thành phần trong Sửa widget (vd zone1:Zone1)");
+      if (!cats.length) return empty(body, vt("Khai báo thành phần trong Sửa widget (vd zone1:Zone1)"));
       paintStacked(body, M.stackedModel(items, today, { dateProp: str(c.dateProp, "date"), cats }));
     });
   },

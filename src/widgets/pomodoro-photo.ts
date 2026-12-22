@@ -2,6 +2,7 @@ import { prependSvgMarkup } from "../svg-markup";
 import { h, icon } from "./life-kit";
 import { coverArt, markCoverHost } from "../views/cover-art";
 import { POMODORO_MODES, formatClock, modeSeconds, type PomodoroMode } from "./pomodoro";
+import { vt } from "../i18n";
 
 /* Pomodoro có ảnh — pomoHTML() của "Pie Dashboard - Student Life OS.html" (.pomo). Bật khi widget có `bg`.
    Hai kiểu:
@@ -62,7 +63,7 @@ export function renderPomodoroPhoto(el: HTMLElement, c: Record<string, unknown>,
   const ctl = h(root, "div", `${layer};display:flex;align-items:center;gap:12px`);
   const startBtn = h(ctl, "button", `font:inherit;font-size:13px;font-weight:700;line-height:normal;height:auto;padding:9px 34px;border:0;border-radius:99px;box-shadow:none;cursor:pointer;${ink.on}`);
   const resetBtn = h(ctl, "button", `width:34px;height:34px;padding:0;border:0;border-radius:50%;box-shadow:none;display:grid;place-items:center;cursor:pointer;${ink.ic}`);
-  resetBtn.setAttribute("aria-label", "Đặt lại");
+  resetBtn.setAttribute("aria-label", vt("Đặt lại"));
   icon(resetBtn, "rotate-ccw", 15);
 
   let modeId: PomodoroMode["id"] = "focus";
@@ -84,7 +85,7 @@ export function renderPomodoroPhoto(el: HTMLElement, c: Record<string, unknown>,
   };
   const paint = () => {
     big.setText(formatClock(remaining));
-    startBtn.setText(running ? "Tạm dừng" : remaining < total ? "Tiếp tục" : "Bắt đầu");
+    startBtn.setText(running ? vt("Tạm dừng") : remaining < total ? vt("Tiếp tục") : vt("Bắt đầu"));
     pills.forEach((b, i) => {
       const on = POMODORO_MODES[i].id === modeId;
       b.setAttribute("style", `${PILL};${on ? `${ink.on};font-weight:600` : `${ink.off};font-weight:400`}`);

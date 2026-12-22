@@ -11,6 +11,7 @@ import { AddViewModal } from "./add-view-modal";
 import { SavedViewPickerModal } from "./saved-view-picker-modal";
 import { DataManagerModal } from "./data-manager-modal";
 import { removeEntityWithUndo } from "./entity-delete-undo";
+import { vt } from "../i18n";
 
 /** Phần panel Sửa widget mà khối Nguồn cần. `rerender` = vẽ lại panel. */
 export interface SourceSectionCtx {
@@ -23,10 +24,10 @@ export interface SourceSectionCtx {
 
 /** S20.3 — nhãn tiếng Việt cho kiểu View trong khối tóm tắt nguồn (AC1). */
 const VIEW_TYPE_LABEL: Record<CollectionViewType, string> = {
-  list: "Danh sách",
-  table: "Bảng",
+  list: vt("Danh sách"),
+  table: vt("Bảng"),
   gallery: "Gallery",
-  calendar: "Lịch",
+  calendar: vt("Lịch"),
   board: "Board",
   timeline: "Timeline",
 };
@@ -43,17 +44,17 @@ export function renderSourceSummary(container: HTMLElement, collectionId: string
   if (!collection) {
     box.addClass("pd-source-summary--broken");
     setIcon(box.createSpan({ cls: "pd-source-summary-ic" }), "alert-triangle");
-    box.createSpan({ cls: "pd-source-summary-name", text: "Nguồn dữ liệu bị hỏng" });
+    box.createSpan({ cls: "pd-source-summary-name", text: vt("Nguồn dữ liệu bị hỏng") });
     box.createDiv({
       cls: "pd-source-summary-desc",
-      text: `Entity "${collectionId}" không tồn tại (đã bị xoá hoặc dữ liệu hỏng) — widget KHÔNG còn đọc được nguồn nào.`,
+      text: vt("Entity \"{collectionId}\" không tồn tại (đã bị xoá hoặc dữ liệu hỏng) — widget KHÔNG còn đọc được nguồn nào.", { collectionId }),
     });
     box.createDiv({
       cls: "pd-source-summary-hint",
-      text: "Bấm \"Kết nối nguồn dữ liệu…\" bên dưới để chọn lại, hoặc mở Quản lý dữ liệu để kiểm tra.",
+      text: vt("Bấm \"Kết nối nguồn dữ liệu…\" bên dưới để chọn lại, hoặc mở Quản lý dữ liệu để kiểm tra."),
     });
     if (ctx.store) {
-      const link = box.createEl("button", { cls: "pd-source-summary-link", text: "Mở Quản lý dữ liệu…" });
+      const link = box.createEl("button", { cls: "pd-source-summary-link", text: vt("Mở Quản lý dữ liệu…") });
       link.onclick = () => openDataManager(ctx);
     }
     return;
@@ -72,7 +73,7 @@ export function renderSourceSummary(container: HTMLElement, collectionId: string
     if (usageCount > 1) {
       box.createDiv({
         cls: "pd-source-summary-warn",
-        text: `Entity này đang được ${usageCount} widget dùng — sửa ở Quản lý dữ liệu sẽ ảnh hưởng CẢ ${usageCount} widget.`,
+        text: vt("Entity này đang được {usageCount} widget dùng — sửa ở Quản lý dữ liệu sẽ ảnh hưởng CẢ {v1} widget.", { usageCount, v1: usageCount }),
       });
     }
   }
@@ -82,12 +83,12 @@ export function renderSourceSummary(container: HTMLElement, collectionId: string
   if (savedView) {
     box.createDiv({
       cls: "pd-source-summary-view",
-      text: `Xem: ${savedView.name} · ${VIEW_TYPE_LABEL[savedView.config.view] ?? savedView.config.view}`,
+      text: vt("Xem: {name} · {kind}", { name: savedView.name, kind: VIEW_TYPE_LABEL[savedView.config.view] ?? savedView.config.view }),
     });
   }
 
   if (ctx.store) {
-    const link = box.createEl("button", { cls: "pd-source-summary-link", text: "Sửa ở Quản lý dữ liệu…" });
+    const link = box.createEl("button", { cls: "pd-source-summary-link", text: vt("Sửa ở Quản lý dữ liệu…") });
     link.onclick = () => openDataManager(ctx);
   }
 }
@@ -112,17 +113,17 @@ export function renderViewPicker(container: HTMLElement, collectionId: string, c
   if (viewId && !savedView) {
     // AC5 — viewId trỏ View đã bị xoá: nói rõ, KHÔNG im lặng hiện như thể chưa gắn View nào.
     setIcon(status.createSpan({ cls: "pd-view-picker-ic" }), "alert-triangle");
-    status.createSpan({ cls: "pd-view-picker-broken", text: "View không còn — đã bị xoá, chọn lại View bên dưới." });
+    status.createSpan({ cls: "pd-view-picker-broken", text: vt("View không còn — đã bị xoá, chọn lại View bên dưới.") });
   } else if (savedView) {
     setIcon(status.createSpan({ cls: "pd-view-picker-ic" }), "eye");
-    status.createSpan({ text: `Đang dùng View: ${savedView.name}` });
+    status.createSpan({ text: vt("Đang dùng View: {name}", { name: savedView.name }) });
   } else {
-    status.createSpan({ cls: "pd-view-picker-empty", text: "Chưa gắn View — dùng cấu hình trực tiếp." });
+    status.createSpan({ cls: "pd-view-picker-empty", text: vt("Chưa gắn View — dùng cấu hình trực tiếp.") });
   }
 
   const row = box.createDiv({ cls: "pd-view-picker-row" });
 
-  const pickBtn = row.createEl("button", { cls: "pd-view-picker-btn pd-view-picker-pick", text: "Chọn View…" });
+  const pickBtn = row.createEl("button", { cls: "pd-view-picker-btn pd-view-picker-pick", text: vt("Chọn View…") });
   pickBtn.onclick = () => {
     // AC3 (điểm dễ trượt #1) — CHỈ truyền View của Entity đang bind, lọc qua hàm thuần
     // filterViewsByCollection(). Không lọc → chọn nhầm View Entity khác, widget đọc nguồn A
@@ -137,18 +138,18 @@ export function renderViewPicker(container: HTMLElement, collectionId: string, c
         ctx.cfg.viewId = id;
         ctx.rerender(); // AC6 — vẽ lại ngay để phản ánh View mới gắn.
       },
-      "Chọn View"
+      vt("Chọn View")
     ).open();
   };
 
-  const newBtn = row.createEl("button", { cls: "pd-view-picker-btn pd-view-picker-add", text: "Tạo View mới…" });
+  const newBtn = row.createEl("button", { cls: "pd-view-picker-btn pd-view-picker-add", text: vt("Tạo View mới…") });
   newBtn.onclick = () => {
     // AC1 — điền sẵn ĐÚNG Entity đang bind: chỉ truyền [collection], không phải toàn bộ
     // store.getCollections() — AddViewModal chỉ có đúng 1 Entity để chọn, đã điền sẵn.
     new AddViewModal(ctx.app, [collection], async (def) => {
       await store.addView({ ...def, dashboardId: store.getActive()?.id });
       ctx.cfg.viewId = def.id; // AC1/AC2 — lưu xong gắn luôn vào widget, chỉ ghi viewId.
-      new Notice(`Đã tạo view: ${def.name}`);
+      new Notice(vt("Đã tạo view: {name}", { name: def.name }));
       ctx.rerender(); // AC6
     }).open();
   };

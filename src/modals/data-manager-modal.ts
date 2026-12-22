@@ -18,6 +18,7 @@ import { EntityAttachModal } from "./entity-attach-modal";
 import { SourceWizardModal } from "../source-wizard";
 import { entityIdOf } from "../data/entity-identity";
 import type { DataModelHost } from "./data-model-host";
+import { vt } from "../i18n";
 
 export class DataManagerModal extends PdModal {
   constructor(
@@ -97,11 +98,11 @@ export class DataManagerModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
-    contentEl.createEl("h3", { text: "Quản lý dữ liệu" });
+    contentEl.createEl("h3", { text: vt("Quản lý dữ liệu") });
     // #63 màn 10 — lối vào Mô hình dữ liệu (Entity + Quan hệ, dùng chung mọi Dashboard).
     const host = getDataModelHost();
     if (host) {
-      const btn = contentEl.createEl("button", { cls: "pd-cfgx-btn pd-dm-model-btn", text: "Mô hình dữ liệu" });
+      const btn = contentEl.createEl("button", { cls: "pd-cfgx-btn pd-dm-model-btn", text: vt("Mô hình dữ liệu") });
       btn.onclick = () => {
         this.close();
         new DataModelModal(host, { dashboardId: this.dashboardScope?.dashboardId }).open();
@@ -127,7 +128,7 @@ export class DataManagerModal extends PdModal {
     this.headEl.empty();
     const ctx = this.entityCtx();
     if (this.scopeLabel && !(ctx && this.showAll)) {
-      this.headEl.createDiv({ cls: "pd-dm-scope", text: `Chỉ hiện dữ liệu của: ${this.scopeLabel}` });
+      this.headEl.createDiv({ cls: "pd-dm-scope", text: vt("Chỉ hiện dữ liệu của: {scopeLabel}", { scopeLabel: this.scopeLabel }) });
     }
     if (!this.dashboardScope) return;
     const toggleEl = this.headEl.createDiv({ cls: "pd-dm-toggle" });
@@ -146,8 +147,8 @@ export class DataManagerModal extends PdModal {
         this.renderBody();
       };
     };
-    mk(false, "Chỉ dashboard này");
-    mk(true, "Xem tất cả");
+    mk(false, vt("Chỉ dashboard này"));
+    mk(true, vt("Xem tất cả"));
   }
 
   private renderTabs(): void {
@@ -202,7 +203,7 @@ export class DataManagerModal extends PdModal {
       rename: async (c, name) => {
         const ok = await this.onRenameCollection(c.id, name);
         if (ok) {
-          new Notice("Đã lưu entity");
+          new Notice(vt("Đã lưu entity"));
           this.onRefresh();
         }
         return ok;
@@ -239,10 +240,10 @@ export class DataManagerModal extends PdModal {
         const def: CollectionDef = { id: entityIdOf(source), name, entityType: source.kind, source };
         await host.store.addCollection(def);
         await host.store.attachEntity(dashboardId, def.id);
-        new Notice(`Đã tạo ${name} và gắn vào ${dashboardName}.`);
+        new Notice(vt("Đã tạo {name} và gắn vào {dashboardName}.", { name, dashboardName }));
         done();
       } catch (err) {
-        new Notice(`Không tạo được nguồn: ${err instanceof Error ? err.message : String(err)}`);
+        new Notice(vt("Không tạo được nguồn: {v0}", { v0: err instanceof Error ? err.message : String(err) }));
       }
     }).open();
   }
@@ -271,9 +272,9 @@ export class DataManagerModal extends PdModal {
   private async deleteEntity(id: string): Promise<void> {
     const result: { ok: boolean; reason?: string; cancelled?: boolean; notified?: boolean } = await this.onDeleteCollection(id);
     if (result.cancelled) return;
-    if (!result.ok) new Notice(result.reason || "Không thể xoá entity");
+    if (!result.ok) new Notice(result.reason || vt("Không thể xoá entity"));
     else {
-      if (!result.notified) new Notice("Đã xoá entity");
+      if (!result.notified) new Notice(vt("Đã xoá entity"));
       this.close();
       this.onRefresh();
     }
@@ -287,7 +288,7 @@ export class DataManagerModal extends PdModal {
     }
     const collections = this.effectiveCollections();
     if (!collections.length) {
-      container.createDiv({ cls: "pd-config-hint", text: "Chưa có entity nào." });
+      container.createDiv({ cls: "pd-config-hint", text: vt("Chưa có entity nào.") });
       return;
     }
     for (const collection of collections) {
@@ -297,11 +298,11 @@ export class DataManagerModal extends PdModal {
         .setDesc(collection.source.kind)
         .addText((t) => t.setValue(collection.name).onChange((v) => (draft = v)))
         .addButton((b) =>
-          b.setButtonText("Lưu").onClick(async () => {
+          b.setButtonText(vt("Lưu")).onClick(async () => {
             const ok = await this.onRenameCollection(collection.id, draft);
-            if (!ok) new Notice("Tên entity không hợp lệ");
+            if (!ok) new Notice(vt("Tên entity không hợp lệ"));
             else {
-              new Notice("Đã lưu entity");
+              new Notice(vt("Đã lưu entity"));
               this.onRefresh();
             }
           })
@@ -313,13 +314,13 @@ export class DataManagerModal extends PdModal {
         const onUpdateSchema = this.onUpdateSchema;
         const onUpdateSnapshot = this.onUpdateSnapshot;
         setting.addExtraButton((b) =>
-          b.setIcon("sliders-horizontal").setTooltip("Sửa schema").onClick(() => {
+          b.setIcon("sliders-horizontal").setTooltip(vt("Sửa schema")).onClick(() => {
             new EditEntitySchemaModal(this.app, collection, dataService, onUpdateSchema, onUpdateSnapshot).open();
           })
         );
       }
       setting.addExtraButton((b) =>
-        b.setIcon("trash-2").setTooltip("Xoá entity").onClick(() => this.deleteEntity(collection.id))
+        b.setIcon("trash-2").setTooltip(vt("Xoá entity")).onClick(() => this.deleteEntity(collection.id))
       );
     }
   }
@@ -327,7 +328,7 @@ export class DataManagerModal extends PdModal {
   private renderViews(container: HTMLElement): void {
     const views = this.effectiveViews();
     if (!views.length) {
-      container.createDiv({ cls: "pd-config-hint", text: "Chưa có saved view nào." });
+      container.createDiv({ cls: "pd-config-hint", text: vt("Chưa có saved view nào.") });
       return;
     }
     for (const view of views) {
@@ -337,11 +338,11 @@ export class DataManagerModal extends PdModal {
         .setDesc(this.collections.find((collection) => collection.id === view.collectionId)?.name || "Entity")
         .addText((t) => t.setValue(view.name).onChange((v) => (draft = v)))
         .addButton((b) =>
-          b.setButtonText("Lưu").onClick(async () => {
+          b.setButtonText(vt("Lưu")).onClick(async () => {
             const ok = await this.onRenameView(view.id, draft);
-            if (!ok) new Notice("Tên view không hợp lệ");
+            if (!ok) new Notice(vt("Tên view không hợp lệ"));
             else {
-              new Notice("Đã lưu view");
+              new Notice(vt("Đã lưu view"));
               this.onRefresh();
             }
           })
@@ -350,7 +351,7 @@ export class DataManagerModal extends PdModal {
       if (this.onUpdateViewConfig) {
         const onUpdateViewConfig = this.onUpdateViewConfig;
         setting.addExtraButton((b) =>
-          b.setIcon("pencil").setTooltip("Sửa view").onClick(() => {
+          b.setIcon("pencil").setTooltip(vt("Sửa view")).onClick(() => {
             new EditViewModal(this.app, view, this.collections, async (viewId, patch) => {
               const ok = await onUpdateViewConfig(viewId, patch);
               if (ok) {
@@ -371,11 +372,11 @@ export class DataManagerModal extends PdModal {
         );
       }
       setting.addExtraButton((b) =>
-        b.setIcon("trash-2").setTooltip("Xoá view").onClick(async () => {
+        b.setIcon("trash-2").setTooltip(vt("Xoá view")).onClick(async () => {
           const result = await this.onDeleteView(view.id);
-          if (!result.ok) new Notice(result.reason || "Không thể xoá view");
+          if (!result.ok) new Notice(result.reason || vt("Không thể xoá view"));
           else {
-            new Notice("Đã xoá view");
+            new Notice(vt("Đã xoá view"));
             this.close();
             this.onRefresh();
           }

@@ -1,39 +1,40 @@
+import { vt } from "./i18n";
 // Nhãn tiếng Việt cho option của ô chọn (`type: "select"`) trong cài đặt widget — option lưu mã kỹ thuật,
 // người dùng thấy nhãn. Field khai `optionLabels` riêng khi cùng mã mang nghĩa khác (vd "full", "value").
 // Gate `verify:select-labels` buộc mọi option dạng mã đều có nhãn ở đây hoặc trên Field.
 export const OPTION_LABEL: Record<string, string> = {
   // Nguồn & trạng thái việc
-  property: "Thuộc tính", folder: "Thư mục", tag: "Tag", task: "Việc (task)", bases: "Bases", dataview: "Dataview",
+  property: vt("Thuộc tính"), folder: vt("Thư mục"), tag: "Tag", task: vt("Việc (task)"), bases: "Bases", dataview: "Dataview",
   dataviewjs: "DataviewJS", tasks: "Tasks", nocodb: "NocoDB", airtable: "Airtable", supabase: "Supabase", notion: "Notion",
   google: "Google", googlesheets: "Google Sheets", googlecalendar: "Google Calendar", googletasks: "Google Tasks", garmin: "Garmin",
-  any: "Tất cả", open: "Chưa xong", done: "Đã xong",
+  any: vt("Tất cả"), open: vt("Chưa xong"), done: vt("Đã xong"),
   // Màu & vai trò
-  blue: "Xanh dương", amber: "Hổ phách", green: "Xanh lá", red: "Đỏ", slate: "Xám", teal: "Xanh ngọc", pink: "Hồng",
-  accent: "Màu nhấn", c1: "Vai trò 1", c2: "Vai trò 2", c3: "Vai trò 3", c4: "Vai trò 4", c5: "Vai trò 5", bad: "Xấu (đỏ)",
+  blue: vt("Xanh dương"), amber: vt("Hổ phách"), green: vt("Xanh lá"), red: vt("Đỏ"), slate: vt("Xám"), teal: vt("Xanh ngọc"), pink: vt("Hồng"),
+  accent: vt("Màu nhấn"), c1: vt("Vai trò 1"), c2: vt("Vai trò 2"), c3: vt("Vai trò 3"), c4: vt("Vai trò 4"), c5: vt("Vai trò 5"), bad: vt("Xấu (đỏ)"),
   // Ảnh, nền, vị trí
-  gradient: "Dải màu", image: "Ảnh trong vault", url: "Ảnh từ link", icon: "Icon", none: "Không",
-  center: "Giữa", top: "Trên", bottom: "Dưới", above: "Phía trên", below: "Phía dưới",
-  outside: "Bên ngoài", "inside-top": "Trong, sát đỉnh", "inside-bottom": "Trong, sát đáy",
-  auto: "Tự động", contrast: "Tương phản",
+  gradient: vt("Dải màu"), image: vt("Ảnh trong vault"), url: vt("Ảnh từ link"), icon: "Icon", none: vt("Không"),
+  center: vt("Giữa"), top: vt("Trên"), bottom: vt("Dưới"), above: vt("Phía trên"), below: vt("Phía dưới"),
+  outside: vt("Bên ngoài"), "inside-top": vt("Trong, sát đỉnh"), "inside-bottom": vt("Trong, sát đáy"),
+  auto: vt("Tự động"), contrast: vt("Tương phản"),
   // Phép gộp & dữ liệu
-  count: "Đếm", sum: "Tổng", avg: "Trung bình", min: "Nhỏ nhất", max: "Lớn nhất", last: "Gần nhất",
-  "count-distinct": "Đếm khác nhau", median: "Trung vị", "percent-of-total": "% trên tổng",
-  static: "Số nhập tay", "percent-done": "% đã xong", "count-target": "Đếm so mục tiêu",
-  day: "Ngày", week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm", list: "Danh sách", date: "Ngày", category: "Phân loại",
+  count: vt("Đếm"), sum: vt("Tổng"), avg: vt("Trung bình"), min: vt("Nhỏ nhất"), max: vt("Lớn nhất"), last: vt("Gần nhất"),
+  "count-distinct": vt("Đếm khác nhau"), median: vt("Trung vị"), "percent-of-total": vt("% trên tổng"),
+  static: vt("Số nhập tay"), "percent-done": vt("% đã xong"), "count-target": vt("Đếm so mục tiêu"),
+  day: vt("Ngày"), week: vt("Tuần"), month: vt("Tháng"), quarter: vt("Quý"), year: vt("Năm"), list: vt("Danh sách"), date: vt("Ngày"), category: vt("Phân loại"),
   // Định dạng số
-  "theo-field": "Theo Field", compact: "Gọn", full: "Đầy đủ", percent: "Phần trăm", currency: "Tiền",
-  decimal: "Thập phân", duration: "Thời lượng", vnd: "Tiền (₫)",
+  "theo-field": vt("Theo Field"), compact: vt("Gọn"), full: vt("Đầy đủ"), percent: vt("Phần trăm"), currency: vt("Tiền"),
+  decimal: vt("Thập phân"), duration: vt("Thời lượng"), vnd: vt("Tiền (₫)"),
   // Sắp xếp
-  desc: "Giảm dần", asc: "Tăng dần", label: "Theo nhãn", value: "Theo giá trị",
-  "bar-desc": "Giá trị giảm dần", "bar-asc": "Giá trị tăng dần",
+  desc: vt("Giảm dần"), asc: vt("Tăng dần"), label: vt("Theo nhãn"), value: vt("Theo giá trị"),
+  "bar-desc": vt("Giá trị giảm dần"), "bar-asc": vt("Giá trị tăng dần"),
   // Kiểu dáng
-  cozy: "Vừa", large: "Lớn", true: "Có", false: "Không",
-  classic: "Cổ điển", vong: "Vòng", "nua-vong": "Nửa vòng", "trong-tam": "Rỗng tâm", "nhan-ngoai": "Nhãn ngoài",
-  "dong-tam": "Đồng tâm", "tach-cung": "Tách cung", activity: "Vòng hoạt động", course: "Tiến độ khoá học",
+  cozy: vt("Vừa"), large: vt("Lớn"), true: vt("Có"), false: vt("Không"),
+  classic: vt("Cổ điển"), vong: vt("Vòng"), "nua-vong": vt("Nửa vòng"), "trong-tam": vt("Rỗng tâm"), "nhan-ngoai": vt("Nhãn ngoài"),
+  "dong-tam": vt("Đồng tâm"), "tach-cung": vt("Tách cung"), activity: vt("Vòng hoạt động"), course: vt("Tiến độ khoá học"),
   // Tìm kiếm & plugin
-  "tu-tim": "Tự tìm (mặc định)", "quick-switcher": "Như Quick switcher", omnisearch: "Omnisearch",
-  "note-moi": "Tạo note mới", "tim-web": "Tìm trên web",
-  "hang-nut": "Hàng nút", "cot-trai": "Cột trái", "trong-o-tim": "Trong ô tìm", an: "Ẩn",
+  "tu-tim": vt("Tự tìm (mặc định)"), "quick-switcher": vt("Như Quick switcher"), omnisearch: "Omnisearch",
+  "note-moi": vt("Tạo note mới"), "tim-web": vt("Tìm trên web"),
+  "hang-nut": vt("Hàng nút"), "cot-trai": vt("Cột trái"), "trong-o-tim": vt("Trong ô tìm"), an: vt("Ẩn"),
   duckduckgo: "DuckDuckGo", bing: "Bing", brave: "Brave", perplexity: "Perplexity",
   "pie-tasks": "Pie Tasks", "vault-pet": "Vault Pet", "periodic-notes": "Periodic Notes",
   "templater-obsidian": "Templater", "daily-notes": "Daily notes",

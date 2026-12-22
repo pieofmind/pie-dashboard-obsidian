@@ -4,6 +4,7 @@ import { App, Notice, setIcon } from "obsidian";
 import { PdModal } from "../pd-modal";
 import type { CollectionDef } from "../types";
 import { appendCount, dashMembers, entityDesc, usedElsewhere, type DashEntityStore } from "./data-manager-entities";
+import { vt } from "../i18n";
 
 export interface EntityAttachOpts {
   store: DashEntityStore;
@@ -38,8 +39,8 @@ export class EntityAttachModal extends PdModal {
     C.empty();
     C.addClass("pd-ea");
     const head = C.createDiv({ cls: "pd-ea-head" });
-    head.createEl("b", { text: `Thêm Entity vào ${this.o.dashboardName}` });
-    head.createDiv({ cls: "pd-ea-sub", text: "Entity dùng chung mọi Dashboard. Gắn chỉ thêm vào danh sách của Dashboard này, không sao chép dữ liệu." });
+    head.createEl("b", { text: vt("Thêm Entity vào {dashboardName}", { dashboardName: this.o.dashboardName }) });
+    head.createDiv({ cls: "pd-ea-sub", text: vt("Entity dùng chung mọi Dashboard. Gắn chỉ thêm vào danh sách của Dashboard này, không sao chép dữ liệu.") });
     const choice = C.createDiv({ cls: "pd-ea-choice" });
     const opt = (mode: "att" | "new", icon: string, title: string, sub: string) => {
       const b = choice.createEl("button", { cls: "pd-ea-opt" + (this.mode === mode ? " is-on" : "") });
@@ -52,14 +53,14 @@ export class EntityAttachModal extends PdModal {
         this.render();
       };
     };
-    opt("att", "link", "Gắn Entity có sẵn", `Chọn trong ${this.o.store.getCollections().length} Entity đã có`);
-    opt("new", "plus", "Tạo Entity mới", "Từ note, thư mục, CSV, Sheets, NocoDB…");
+    opt("att", "link", vt("Gắn Entity có sẵn"), vt("Chọn trong {length} Entity đã có", { length: this.o.store.getCollections().length }));
+    opt("new", "plus", vt("Tạo Entity mới"), vt("Từ note, thư mục, CSV, Sheets, NocoDB…"));
     if (this.mode === "att") this.renderAttach(C);
     else this.renderNew(C);
   }
 
   private renderAttach(C: HTMLElement): void {
-    const q = C.createEl("input", { cls: "pd-ea-q", attr: { type: "text", placeholder: "Tìm Entity theo tên hoặc nguồn" } });
+    const q = C.createEl("input", { cls: "pd-ea-q", attr: { type: "text", placeholder: vt("Tìm Entity theo tên hoặc nguồn") } });
     q.value = this.q;
     const list = C.createDiv({ cls: "pd-ea-list" });
     const ft = (this.footEl = C.createDiv({ cls: "pd-ea-ft" }));
@@ -80,7 +81,7 @@ export class EntityAttachModal extends PdModal {
     const q = this.q.trim().toLowerCase();
     const items = this.o.store.getCollections().filter((c) => !q || `${c.name} ${entityDesc(c)}`.toLowerCase().includes(q));
     if (!items.length) {
-      list.createDiv({ cls: "pd-ea-empty", text: `Không có Entity khớp "${this.q}".` });
+      list.createDiv({ cls: "pd-ea-empty", text: vt("Không có Entity khớp \"{q}\".", { q: this.q }) });
       return;
     }
     for (const c of items) {
@@ -95,7 +96,7 @@ export class EntityAttachModal extends PdModal {
       nm.createEl("b", { text: c.name });
       appendCount(nm.createEl("small", { text: entityDesc(c) }), c, this.o.countOf);
       const used = usedElsewhere(this.o.store, this.o.dashboardId, c.id);
-      row.createSpan({ cls: "pd-ea-use", text: inD ? "Đã ở Dashboard này" : used.length ? `Dùng ở: ${used.join(", ")}` : "Chưa Dashboard nào dùng" });
+      row.createSpan({ cls: "pd-ea-use", text: inD ? vt("Đã ở Dashboard này") : used.length ? vt("Dùng ở: {v0}", { v0: used.join(", ") }) : vt("Chưa Dashboard nào dùng") });
       if (inD) continue;
       row.onclick = () => {
         this.picked = on ? this.picked.filter((x) => x !== c.id) : [...this.picked, c.id];
@@ -108,10 +109,10 @@ export class EntityAttachModal extends PdModal {
   private renderAttachFooter(ft: HTMLElement): void {
     ft.empty();
     const k = this.picked.length;
-    ft.createSpan({ cls: "pd-ea-sel", text: k ? `Đã chọn ${k}` : "Chọn một hoặc nhiều Entity" });
+    ft.createSpan({ cls: "pd-ea-sel", text: k ? vt("Đã chọn {k}", { k }) : vt("Chọn một hoặc nhiều Entity") });
     ft.createDiv({ cls: "pd-ea-sp" });
-    ft.createEl("button", { text: "Huỷ" }).onclick = () => this.close();
-    const go = ft.createEl("button", { cls: "mod-cta", text: k ? `Gắn ${k} Entity` : "Gắn Entity" });
+    ft.createEl("button", { text: vt("Huỷ") }).onclick = () => this.close();
+    const go = ft.createEl("button", { cls: "mod-cta", text: k ? vt("Gắn {k} Entity", { k }) : vt("Gắn Entity") });
     go.disabled = !k;
     go.onclick = () => this.attach();
   }
@@ -120,29 +121,29 @@ export class EntityAttachModal extends PdModal {
     const ids = this.picked;
     if (!ids.length) return;
     for (const id of ids) await this.o.store.attachEntity(this.o.dashboardId, id);
-    new Notice(`Đã gắn ${ids.length} Entity vào ${this.o.dashboardName}.`);
+    new Notice(vt("Đã gắn {length} Entity vào {dashboardName}.", { length: ids.length, dashboardName: this.o.dashboardName }));
     this.close();
     this.o.onDone();
   }
 
   private renderNew(C: HTMLElement): void {
     const steps = C.createDiv({ cls: "pd-ea-steps" });
-    ["1 · Chọn nguồn", "2 · Chọn Field", "3 · Đặt tên"].forEach((t, i) => {
+    [vt("1 · Chọn nguồn"), vt("2 · Chọn Field"), vt("3 · Đặt tên")].forEach((t, i) => {
       if (i) setIcon(steps.createSpan({ cls: "pd-ea-step-arrow" }), "arrow-right");
       steps.createSpan({ cls: "pd-ea-step", text: t });
     });
     const note = C.createDiv({ cls: "pd-ea-note" });
     setIcon(note.createSpan({ cls: "pd-ea-note-ic" }), "link");
     const txt = note.createSpan();
-    txt.appendText("Mở trình ");
-    txt.createEl("b", { text: "Thêm Entity" });
-    txt.appendText(" hiện có (note, thư mục, task, CSV, Sheets, NocoDB…). Entity tạo xong ");
-    txt.createEl("b", { text: `tự gắn vào ${this.o.dashboardName}` });
-    txt.appendText(" và hiện trên canvas.");
+    txt.appendText(vt("Mở trình "));
+    txt.createEl("b", { text: vt("Thêm Entity") });
+    txt.appendText(vt(" hiện có (note, thư mục, task, CSV, Sheets, NocoDB…). Entity tạo xong "));
+    txt.createEl("b", { text: vt("tự gắn vào {dashboardName}", { dashboardName: this.o.dashboardName }) });
+    txt.appendText(vt(" và hiện trên canvas."));
     const ft = C.createDiv({ cls: "pd-ea-ft" });
     ft.createDiv({ cls: "pd-ea-sp" });
-    ft.createEl("button", { text: "Huỷ" }).onclick = () => this.close();
-    ft.createEl("button", { cls: "mod-cta", text: "Mở trình Thêm Entity" }).onclick = () => {
+    ft.createEl("button", { text: vt("Huỷ") }).onclick = () => this.close();
+    ft.createEl("button", { cls: "mod-cta", text: vt("Mở trình Thêm Entity") }).onclick = () => {
       this.close();
       this.o.onCreate();
     };

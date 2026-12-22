@@ -3,6 +3,7 @@ import type { JsonFileSource } from "./data/source-types";
 import { textInput } from "./config-field-kit";
 import { listJsonFileArrays, probeJsonFile } from "./data/jsonfile";
 import { renderRowsPicker, renderRowsPreview, type RowsDraft } from "./apijson-wizard";
+import { vt } from "./i18n";
 
 /**
  * #79 — bước 2 (Cấu hình) và bước 3 (Xem trước) của hộp "Kết nối nguồn dữ liệu" cho nguồn Tệp JSON: như bước 2/3
@@ -21,7 +22,7 @@ export function jsonFileSource(d: JsonFileDraft): JsonFileSource {
 
 /** Tên nguồn gợi ý "tên file › Mảng dòng" (như "Kết nối › Mảng dòng" của API JSON). */
 export function jsonFileName(d: JsonFileDraft): string {
-  const base = (d.file.trim().split("/").pop() || "Tệp JSON").replace(/\.json$/i, "");
+  const base = (d.file.trim().split("/").pop() || vt("Tệp JSON")).replace(/\.json$/i, "");
   return d.rowsPath.trim() ? `${base} › ${d.rowsPath.trim()}` : base;
 }
 
@@ -52,9 +53,9 @@ export function renderJsonFileStep2(body: HTMLElement, ctx: JsonFileStep2Ctx): v
     key: file,
     list: () => (file ? listJsonFileArrays(ctx.app, file) : Promise.resolve([])), // chưa chọn file → chưa đọc gì
     host: "file",
-    pending: "Đang đọc file…",
-    hint: "Plugin đọc file một lần rồi liệt kê các mảng tìm được.",
-    failPrefix: "Không đọc được file.",
+    pending: vt("Đang đọc file…"),
+    hint: vt("Plugin đọc file một lần rồi liệt kê các mảng tìm được."),
+    failPrefix: vt("Không đọc được file."),
     setBlocked: (b) => ctx.setBlocked(b),
     onChange: () => ctx.onChange(),
   });

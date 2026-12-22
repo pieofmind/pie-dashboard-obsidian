@@ -1,6 +1,7 @@
 import { App, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
 import type { NewRecordPlan } from "../data/new-record";
+import { vt } from "../i18n";
 
 /**
  * ADR-0009 — hỏi tên rồi tạo Bản ghi mới. Modal CHỈ thu tên; nơi đặt và property do
@@ -16,17 +17,17 @@ export class AddRecordModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
-    contentEl.createEl("h3", { text: "Thêm bản ghi" });
+    contentEl.createEl("h3", { text: vt("Thêm bản ghi") });
 
-    const where = this.plan.folder || "gốc vault";
+    const where = this.plan.folder || vt("gốc vault");
     const props = [...Object.entries(this.plan.seed).map(([k, v]) => (v ? `${k}: ${v}` : k)), ...this.plan.blanks];
     contentEl.createDiv({
       cls: "pd-hint",
-      text: `Tạo note trong "${where}"${props.length ? ` với property: ${props.join(", ")}` : ""}.`,
+      text: vt("Tạo note trong \"{where}\"{v1}.", { where, v1: props.length ? vt(" với property: {v0}", { v0: props.join(", ") }) : "" }),
     });
 
-    new Setting(contentEl).setName("Tên").addText((t) => {
-      t.setPlaceholder("Tên bản ghi").onChange((v) => (this.title = v));
+    new Setting(contentEl).setName(vt("Tên")).addText((t) => {
+      t.setPlaceholder(vt("Tên bản ghi")).onChange((v) => (this.title = v));
       t.inputEl.addEventListener("keydown", (e) => {
         if (e.key === "Enter") this.submit();
       });
@@ -34,8 +35,8 @@ export class AddRecordModal extends PdModal {
     });
 
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Tạo").setCta().onClick(() => this.submit()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Tạo")).setCta().onClick(() => this.submit()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private submit(): void {

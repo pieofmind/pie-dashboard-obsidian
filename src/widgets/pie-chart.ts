@@ -6,6 +6,7 @@ import { polar } from "./chart-primitives";
 import { DONUT_STYLES, paintDonutStyle, pickable } from "./donut-styles";
 import { svgEl, svgIn } from "./dc-kit";
 import { h, lifeCard, mono, str } from "./life-kit";
+import { vt } from "../i18n";
 
 export const PIE_SHAPES = ["donut", "pie", ...DONUT_STYLES] as const;
 
@@ -13,11 +14,11 @@ interface PieSeg { key: string; label: string; value: number; pct: number; v: st
 export interface PieModel { shape: string; segs: PieSeg[]; total: string; caption: string }
 
 const FIELDS: WidgetField[] = [
-  { key: "title", label: "Tiêu đề", type: "text" },
-  { key: "shape", label: "Hình (donut · pie · biến thể vòng)", type: "select", options: [...PIE_SHAPES], optionLabels: { donut: "Donut (vòng)", pie: "Pie (bánh)" }, group: "style" },
-  { key: "caption", label: "Chữ dưới tổng", type: "text", placeholder: "tổng", group: "style" },
-  { key: "focus", label: "Nhóm trọng tâm (hình trọng tâm)", type: "text", group: "style" },
-  { key: "allowCrossFilter", label: "Cho phép lọc chéo", type: "toggle" },
+  { key: "title", label: vt("Tiêu đề"), type: "text" },
+  { key: "shape", label: vt("Hình (donut · pie · biến thể vòng)"), type: "select", options: [...PIE_SHAPES], optionLabels: { donut: vt("Donut (vòng)"), pie: vt("Pie (bánh)") }, group: "style" },
+  { key: "caption", label: vt("Chữ dưới tổng"), type: "text", placeholder: vt("tổng"), group: "style" },
+  { key: "focus", label: vt("Nhóm trọng tâm (hình trọng tâm)"), type: "text", group: "style" },
+  { key: "allowCrossFilter", label: vt("Cho phép lọc chéo"), type: "toggle" },
   SORT_CHANGE_FIELD,
   zoomField(NO_ZOOM_REASON),
 ];
@@ -82,14 +83,14 @@ function paintPie(body: HTMLElement, m: PieModel, pick: ((v: string) => void) | 
 /** Định nghĩa Tròn trên hợp đồng. Kiểu id giữ "donut" để widget/pack cũ không phải đổi chỗ. */
 export const pieChart: ChartDef<PieModel> = {
   type: "donut",
-  title: "Tròn",
+  title: vt("Tròn"),
   icon: "pie-chart",
-  desc: "Tỉ trọng theo nhóm — donut hoặc pie, kèm chú thích %",
+  desc: vt("Tỉ trọng theo nhóm — donut hoặc pie, kèm chú thích %"),
   defaultSize: { w: 4, h: 3 },
   group: "charts",
   data: { dimensions: 1, measures: [1, 1], supportsBreakdown: false, dimensionKind: "any" },
   fields: FIELDS,
-  sample: [{ dimension: "Ăn uống", values: [32] }, { dimension: "Nhà ở", values: [24] }, { dimension: "Đi lại", values: [14] }, { dimension: "Khác", values: [30] }],
+  sample: [{ dimension: vt("Ăn uống"), values: [32] }, { dimension: vt("Nhà ở"), values: [24] }, { dimension: vt("Đi lại"), values: [14] }, { dimension: vt("Khác"), values: [30] }],
   defaultSpec: () => ({ dimension: { prop: "status" }, measures: [{ agg: "count" }] }),
   model(rows, ctx) {
     if (!rows.length) return { kind: "empty", reason: ctx.itemCount ? "allNull" : "noRows" };
@@ -99,7 +100,7 @@ export const pieChart: ChartDef<PieModel> = {
     const c = ctx.config;
     const shape = PIE_SHAPES.includes(c.shape as never) ? String(c.shape) : "donut";
     const pct = percents(kept.map((r) => r.values[0] as number), total, shape === "pie");
-    const caption = typeof c.caption === "string" ? c.caption : ctx.spec.measures[0]?.agg === "count" ? "mục" : "";
+    const caption = typeof c.caption === "string" ? c.caption : ctx.spec.measures[0]?.agg === "count" ? vt("mục") : "";
     return {
       kind: "ok",
       model: { shape, total: ctx.format(total), caption, segs: kept.map((r, i) => ({ key: r.dimension, label: r.label ?? r.dimension, value: r.values[0] as number, pct: pct[i], v: ctx.format(r.values[0]), color: ctx.color.label(i, kept.length, r.label ?? r.dimension) })) },
@@ -107,7 +108,7 @@ export const pieChart: ChartDef<PieModel> = {
   },
   paint(el, m, io) {
     const c = io.config;
-    const body = lifeCard(el, { title: str(c.title, "Tỉ trọng theo nhóm"), icon: "pie-chart", type: m.shape === "pie" ? "Tròn" : "Vành khuyên", sub: "", cls: "pdw-lp-donut" });
+    const body = lifeCard(el, { title: str(c.title, vt("Tỉ trọng theo nhóm")), icon: "pie-chart", type: m.shape === "pie" ? vt("Tròn") : vt("Vành khuyên"), sub: "", cls: "pdw-lp-donut" });
     const prop = (c.dataSpec as { dimension?: { prop?: string } } | undefined)?.dimension?.prop;
     const pick = io.crossFilter ?? null;
     const active = (v: string) => io.isSelected(v);

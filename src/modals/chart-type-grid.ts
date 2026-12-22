@@ -4,6 +4,7 @@ import { setIcon } from "obsidian";
 import type { WidgetDef } from "../registry";
 import { filterTypeGrid, typeGridModel, type FitCtx, type TypeGridEntry, type TypeGridGroup } from "../widgets/chart-switch";
 import { thumbSvg } from "../widgets/chart-thumbs";
+import { vt } from "../i18n";
 
 export interface ChartTypeFieldOpts {
   defs: WidgetDef[];
@@ -26,11 +27,11 @@ function thumb(host: HTMLElement, e: TypeGridEntry): void {
 function tile(host: HTMLElement, e: TypeGridEntry, o: ChartTypeFieldOpts, big = false): void {
   const btn = host.createEl("button", {
     cls: `pd-ctype-tile${e.current ? " is-on" : ""}${e.reason ? " is-off" : ""}${big ? " is-big" : ""}`,
-    attr: { type: "button", title: e.reason ? `${e.title} — ${e.reason}` : e.fit ? `${e.title} — Hợp: ${e.fit}` : e.title, "aria-disabled": e.reason ? "true" : "false" },
+    attr: { type: "button", title: e.reason ? `${e.title} — ${e.reason}` : e.fit ? vt("{title} — Hợp: {fit}", { title: e.title, fit: e.fit }) : e.title, "aria-disabled": e.reason ? "true" : "false" },
   });
   thumb(btn, e);
   btn.createSpan({ cls: "pd-ctype-nm", text: e.title });
-  if (e.fit && !big) btn.createSpan({ cls: "pd-ctype-fit", text: "Hợp" });
+  if (e.fit && !big) btn.createSpan({ cls: "pd-ctype-fit", text: vt("Hợp") });
   if (e.reason) return;
   btn.addEventListener("mouseenter", () => o.onHover(e));
   btn.onclick = () => o.onPick(e);
@@ -40,13 +41,13 @@ function group(host: HTMLElement, g: TypeGridGroup, o: ChartTypeFieldOpts, searc
   const all = [...g.entries, ...(g.subgroups ?? []).flatMap((s) => s.entries)];
   if (!all.length) return;
   const fitGroup = g.id === "fit";
-  const title = fitGroup ? `Hợp với ${o.fit?.entityName ?? "dữ liệu này"}` : g.title;
+  const title = fitGroup ? vt("Hợp với {v0}", { v0: o.fit?.entityName ?? vt("dữ liệu này") }) : g.title;
   const head = host.createDiv({ cls: `pd-ctype-gh${sub ? " is-sub" : ""}`, text: `${title} · ${all.length}` });
   const tiles = host.createDiv({ cls: `pd-ctype-tiles${fitGroup ? " is-fit" : ""}` });
   // Nhóm không có loại nào hợp (thường là Chuyên dụng) thu gọn thành một dòng, bấm Mở mới hiện.
   if (!sub && !searching && !fitGroup && all.every((e) => e.reason)) {
     tiles.hide();
-    const open = head.createEl("button", { cls: "pd-ctype-open", text: "Chưa loại nào hợp · Mở", attr: { type: "button" } });
+    const open = head.createEl("button", { cls: "pd-ctype-open", text: vt("Chưa loại nào hợp · Mở"), attr: { type: "button" } });
     open.onclick = () => { tiles.show(); open.remove(); };
   }
   g.entries.forEach((e) => tile(tiles, e, o, fitGroup));
@@ -59,21 +60,21 @@ export function renderChartTypeField(container: HTMLElement, o: ChartTypeFieldOp
   const cur = groups.flatMap((g) => [...g.entries, ...(g.subgroups ?? []).flatMap((s) => s.entries)]).find((e) => e.current);
   if (!cur) return; // Kiểu không có Bind (đồng hồ, ghi chú…) đứng ngoài bộ đổi.
   const field = container.createDiv({ cls: "pd-ctype-field" });
-  field.createDiv({ cls: "pd-config-section-label", text: "Loại biểu đồ" });
+  field.createDiv({ cls: "pd-config-section-label", text: vt("Loại biểu đồ") });
   const btn = field.createEl("button", { cls: "pd-ctype-cur", attr: { type: "button", "aria-expanded": "false" } });
   setIcon(btn.createSpan({ cls: "pd-ctype-ic" }), cur.icon);
   btn.createSpan({ text: cur.title });
-  field.createDiv({ cls: "pd-config-hint", text: "Đổi loại giữ Nguồn, Phương diện, Chỉ số." });
+  field.createDiv({ cls: "pd-config-hint", text: vt("Đổi loại giữ Nguồn, Phương diện, Chỉ số.") });
   const grid = field.createDiv({ cls: "pd-ctype-grid" });
   grid.hide();
   grid.addEventListener("mouseleave", () => o.onHover(null));
-  const search = grid.createEl("input", { cls: "pd-ctype-search", attr: { type: "search", placeholder: "Tìm loại… (vd: cột, tròn)" } });
+  const search = grid.createEl("input", { cls: "pd-ctype-search", attr: { type: "search", placeholder: vt("Tìm loại… (vd: cột, tròn)") } });
   const body = grid.createDiv({ cls: "pd-ctype-body" });
   const paint = () => {
     body.empty();
     const q = search.value;
     const shown = filterTypeGrid(groups, q);
-    if (!shown.length) body.createDiv({ cls: "pd-config-hint", text: "Không có loại nào khớp" });
+    if (!shown.length) body.createDiv({ cls: "pd-config-hint", text: vt("Không có loại nào khớp") });
     shown.forEach((g) => group(body, g, o, !!q.trim()));
   };
   search.addEventListener("input", paint);

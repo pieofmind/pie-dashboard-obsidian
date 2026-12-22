@@ -2,6 +2,7 @@
 import { App, setIcon } from "obsidian";
 import { itemKind, type NavItemCfg, type NavRow } from "../widgets/sidebar-nav";
 import { ListInputSuggest } from "../views/suggest-utils";
+import { vt } from "../i18n";
 
 /** Icon lucide hay dùng — chọn từ danh sách thay vì phải nhớ tên. */
 export const LINK_ICONS = [
@@ -52,12 +53,12 @@ export function renderLinkItemRow(o: LinkItemRowOpts): void {
   const iconBtn = row.createDiv({ cls: "pd-navi-icon", attr: { "aria-label": "Icon", role: "img" } });
   setIcon(iconBtn, it.icon || "circle-dashed");
   const iconSel = row.createEl("select", { cls: "pd-navi-iconsel" });
-  LINK_ICONS.forEach((ic) => iconSel.createEl("option", { text: ic || "— không icon —", value: ic }));
+  LINK_ICONS.forEach((ic) => iconSel.createEl("option", { text: ic || vt("— không icon —"), value: ic }));
   if (it.icon && !LINK_ICONS.includes(it.icon)) iconSel.createEl("option", { text: it.icon, value: it.icon });
   iconSel.value = it.icon ?? "";
   iconSel.addEventListener("change", () => write({ icon: iconSel.value }));
 
-  const label = row.createEl("input", { cls: "pd-navi-label", attr: { type: "text", placeholder: "Nhãn hiển thị" } });
+  const label = row.createEl("input", { cls: "pd-navi-label", attr: { type: "text", placeholder: vt("Nhãn hiển thị") } });
   label.value = it.label ?? "";
   label.addEventListener("input", () => write({ label: label.value }, false));
 
@@ -67,17 +68,17 @@ export function renderLinkItemRow(o: LinkItemRowOpts): void {
     setIcon(b, icon);
     b.onclick = fn;
   };
-  btn("chevron-up", "Lên", () => o.onMove(-1), o.index === 0 ? "is-off" : "");
-  btn("chevron-down", "Xuống", () => o.onMove(1), o.index === o.total - 1 ? "is-off" : "");
-  btn("x", "Xoá mục", () => o.onDelete(), "is-danger");
+  btn("chevron-up", vt("Lên"), () => o.onMove(-1), o.index === 0 ? "is-off" : "");
+  btn("chevron-down", vt("Xuống"), () => o.onMove(1), o.index === o.total - 1 ? "is-off" : "");
+  btn("x", vt("Xoá mục"), () => o.onDelete(), "is-danger");
 
   const kindSel = row.createEl("select", { cls: "pd-navi-kind" });
   const kinds: Array<[NavRow["kind"], string]> = [
-    ...(dashboards.length ? ([["dashboard", "Mở dashboard"]] as Array<[NavRow["kind"], string]>) : []),
-    ["note", "Mở note"],
-    ["command", "Chạy lệnh"],
-    ["url", "Mở link"],
-    ["none", "Chỉ hiển thị"],
+    ...(dashboards.length ? ([["dashboard", vt("Mở dashboard")]] as Array<[NavRow["kind"], string]>) : []),
+    ["note", vt("Mở note")],
+    ["command", vt("Chạy lệnh")],
+    ["url", vt("Mở link")],
+    ["none", vt("Chỉ hiển thị")],
   ];
   kinds.forEach(([k, lbl]) => kindSel.createEl("option", { text: lbl, value: k }));
   kindSel.value = kinds.some(([k]) => k === kind) ? kind : "none";
@@ -88,10 +89,10 @@ export function renderLinkItemRow(o: LinkItemRowOpts): void {
     if (!(label.value || "").trim() && text) label.value = text;
   };
   if (kind === "none") {
-    valWrap.createSpan({ cls: "pd-navi-novalue", text: "Mục chỉ để hiển thị, bấm không làm gì" });
+    valWrap.createSpan({ cls: "pd-navi-novalue", text: vt("Mục chỉ để hiển thị, bấm không làm gì") });
   } else if (kind === "dashboard") {
     const sel = valWrap.createEl("select", { cls: "pd-navi-in" });
-    sel.createEl("option", { text: "— chọn dashboard —", value: "" });
+    sel.createEl("option", { text: vt("— chọn dashboard —"), value: "" });
     dashboards.forEach((d) => sel.createEl("option", { text: d.name, value: d.name }));
     sel.value = dashboards.some((d) => d.name === value) ? value : "";
     sel.addEventListener("change", () => {
@@ -105,7 +106,7 @@ export function renderLinkItemRow(o: LinkItemRowOpts): void {
   } else {
     const inp = valWrap.createEl("input", {
       cls: "pd-navi-in",
-      attr: { type: "text", placeholder: kind === "note" ? "gõ tên note…" : "gõ tên lệnh…" },
+      attr: { type: "text", placeholder: kind === "note" ? vt("gõ tên note…") : vt("gõ tên lệnh…") },
     });
     inp.value = value;
     inp.addEventListener("input", () => write({ value: inp.value }, false));

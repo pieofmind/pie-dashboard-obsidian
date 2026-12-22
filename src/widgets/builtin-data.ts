@@ -19,6 +19,7 @@ import { radarSeriesFromItems, autoRadarMax } from "../data/goal-radar-map";
 import { loadBound } from "./bound-rows";
 import { taskRowsFromItems } from "../data/manual-data-migration";
 import { COND_RULES_FIELD } from "./chart-contract";
+import { vt } from "../i18n";
 
 /** Tiêu đề card kiểu .wc-t prototype: icon accent + chữ. */
 function titleWithIcon(host: HTMLElement, cls: string, text: string, iconName: string): void {
@@ -40,33 +41,33 @@ export const radarWidget: WidgetDef = {
   switchGroup: "special",
   data: LIFE_DATA.radar.cap,
   fields: [
-    { key: "title", label: "Tiêu đề (kiểu section)", type: "text", placeholder: "Wheel of Life" },
+    { key: "title", label: vt("Tiêu đề (kiểu section)"), type: "text", placeholder: "Wheel of Life" },
     // S14.20 — trước đây 2 ô JSON RIÊNG `axes`/`values` phải tự khớp độ dài, gõ lệch chart vẽ sai
     // lặng lẽ. Nay 1 field pair-items ghi ngược ra ĐÚNG 2 key `axes`/`values` mà render() bên dưới
     // đang đọc (render KHÔNG bị sửa). `key` ở đây chỉ là định danh field trên form — trình sửa
     // renderPairItemsField() đọc/ghi thẳng vào 2 key config "axes"/"values", không dùng field.key.
     {
       key: "axes",
-      label: "Các trục",
+      label: vt("Các trục"),
       type: "pair-items",
       itemFields: [
-        { key: "axis", label: "Tên trục", type: "text" },
-        { key: "value", label: "Giá trị", type: "number" },
+        { key: "axis", label: vt("Tên trục"), type: "text" },
+        { key: "value", label: vt("Giá trị"), type: "number" },
       ],
     },
-    { key: "max", label: "Giá trị tối đa (để trống = tự suy: 0-10 → 10)", type: "number", placeholder: "10" },
-    { key: "chartColor", label: "Màu chart (mặc định var(--pd-chart))", type: "text", group: "style" },
-    { key: "footer", label: "Chân (vd Powered by ChartBase)", type: "text" },
+    { key: "max", label: vt("Giá trị tối đa (để trống = tự suy: 0-10 → 10)"), type: "number", placeholder: "10" },
+    { key: "chartColor", label: vt("Màu chart (mặc định var(--pd-chart))"), type: "text", group: "style" },
+    { key: "footer", label: vt("Chân (vd Powered by ChartBase)"), type: "text" },
     SOURCE_FIELD,
   ],
   render(el, inst, ctx) {
     // #48 — property giá trị nằm ở Ô dữ liệu (Chỉ số); lifeConfig đọc ra lại `valueProp` cho phần vẽ.
     const c = lifeConfig("radar", inst.config);
     const body = lifeCard(el, {
-      title: c.title ? toText(c.title) : "Bản đồ kỹ năng",
+      title: c.title ? toText(c.title) : vt("Bản đồ kỹ năng"),
       icon: "radar",
       type: "Skill radar",
-      sub: c.title ? "" : "Tự đánh giá năng lực đa chiều theo thời gian",
+      sub: c.title ? "" : vt("Tự đánh giá năng lực đa chiều theo thời gian"),
       cls: "pdw-lp-radar",
     });
     // Mặc định accent (giữ nguyên radar dashboard cũ); template student truyền var(--pd-chart).
@@ -98,7 +99,7 @@ export const radarWidget: WidgetDef = {
       setSvgMarkup(wrap, `<svg viewBox="0 0 280 250" aria-label="Radar" style="width:100%;height:236px;overflow:visible">${grid}${spokes}${prev ? series(prev, "var(--pd-t3)") : ""}${series(vals, safeColor)}${labels}</svg>`);
       if (prev) {
         const legend = lh(wrap, "div", "display:flex;gap:16px;justify-content:center;font-size:11px;color:var(--pd-muted);margin-top:2px");
-        [["Hiện tại", safeColor], ["6 tháng trước", "var(--pd-t3)"]].forEach(([label, color]) => {
+        [[vt("Hiện tại"), safeColor], [vt("6 tháng trước"), "var(--pd-t3)"]].forEach(([label, color]) => {
           const it = legend.createSpan();
           lh(it, "i", `display:inline-block;width:9px;height:9px;border-radius:calc(2 * var(--pd-ru));background:${color};margin-right:5px`);
           it.appendText(label);
@@ -113,7 +114,7 @@ export const radarWidget: WidgetDef = {
     }
 
     // Số mẫu = wSkillRadar của prototype (thang 0-100).
-    const DEFAULT_AXES = ["Lập trình", "Thiết kế", "Giao tiếp", "Ngoại ngữ", "Lãnh đạo", "Phân tích"];
+    const DEFAULT_AXES = [vt("Lập trình"), vt("Thiết kế"), vt("Giao tiếp"), vt("Ngoại ngữ"), vt("Lãnh đạo"), vt("Phân tích")];
     const DEFAULT_VALS = [85, 60, 70, 55, 50, 75];
     const DEFAULT_PREV = [70, 45, 55, 40, 35, 60];
 
@@ -134,7 +135,7 @@ export const radarWidget: WidgetDef = {
       const series = radarSeriesFromItems(items, valueProp);
       // Đã gắn nguồn mà chưa có note nào có valueProp → trạng thái trống (không vẽ số mẫu giả).
       if (!series.axes.length) {
-        lh(wrap, "div", "font-size:12px;color:var(--pd-muted);padding:18px 0;text-align:center", `Chưa có note nào có property "${valueProp}"`);
+        lh(wrap, "div", "font-size:12px;color:var(--pd-muted);padding:18px 0;text-align:center", vt("Chưa có note nào có property \"{valueProp}\"", { valueProp }));
         return;
       }
       paint(series.axes, series.values);
@@ -145,7 +146,7 @@ export const radarWidget: WidgetDef = {
 /** Danh sách (mini to-do / nhắc / sự kiện); bật checkbox → giao diện wTodo (renderTodo). */
 export const listWidget: WidgetDef = {
   type: "list",
-  title: "Danh sách",
+  title: vt("Danh sách"),
   icon: "list",
   defaultSize: { w: 4, h: 4 },
   // Chỉ giao diện todo (wTodo) co theo nội dung; danh sách thường giữ chiều cao người dùng kéo.
@@ -163,7 +164,7 @@ export const taskTableWidget: WidgetDef = {
   type: "task-table",
   // #48 — vẽ từng bản ghi của Entity đã Bind: nhóm Bản ghi của bộ đổi (như life-bills).
   switchGroup: "records",
-  title: "Bảng việc",
+  title: vt("Bảng việc"),
   icon: "table",
   defaultSize: { w: 8, h: 4 },
   category: "business",
@@ -171,7 +172,7 @@ export const taskTableWidget: WidgetDef = {
     const c = inst.config;
     el.addClass("pdw", "pdw-tt");
     if (c.title) titleWithIcon(el, "pdw-tt-title", c.title as string, "table");
-    const cols = (c.columns as string[] | undefined) || ["Việc", "Dự án", "Ưu tiên", "Trạng thái", "Hạn"];
+    const cols = (c.columns as string[] | undefined) || [vt("Việc"), vt("Dự án"), vt("Ưu tiên"), vt("Trạng thái"), vt("Hạn")];
     const wrap = el.createDiv({ cls: "pdw-tt-wrap" });
     // #40 — đã Bind (bảng markdown) thì đọc bản ghi; chưa thì vẽ `rows` nhập tay như cũ.
     if (c.collectionId) return loadBound(wrap, "task-table", c, ctx, (items) => paintTaskRows(wrap, cols, taskRowsFromItems(items)), { fallbackView: "table" });
@@ -254,39 +255,39 @@ function applyCollectionQuickFilters(
 /** Collection — 1 nguồn vault → view reusable. Dữ liệu SỐNG. */
 export const collectionWidget: WidgetDef = {
   type: "collection",
-  title: "Collection (dữ liệu sống)",
+  title: vt("Collection (dữ liệu sống)"),
   icon: "database",
-  desc: "1 nguồn vault → list / table / gallery / board / timeline, cập nhật theo vault",
+  desc: vt("1 nguồn vault → list / table / gallery / board / timeline, cập nhật theo vault"),
   defaultSize: { w: 4, h: 5 },
   category: "data",
   switchGroup: "records",
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     // S26 — render() ĐÃ đọc c.icon + c.sourceTag cho header (icon section + chip nguồn), nhưng
     // trước đây KHÔNG có ô config → chỉ template seed set được, user dựng tay không set được
     // (Nguyên hỏi 2026-07-24: "bảng em tạo course k có icon còn mẫu thì có?"). Thêm ô để set.
-    { key: "icon", label: "Icon (đầu tiêu đề)", type: "icon-pick" },
-    { key: "sourceTag", label: "Chip nguồn — để trống là tự lấy từ Entity", type: "text" },
+    { key: "icon", label: vt("Icon (đầu tiêu đề)"), type: "icon-pick" },
+    { key: "sourceTag", label: vt("Chip nguồn — để trống là tự lấy từ Entity"), type: "text" },
     SOURCE_FIELD,
-    { key: "titleProp", label: "Thuộc tính tiêu đề (tuỳ chọn)", type: "property-suggest" },
-    { key: "visibleProps", label: "Thuộc tính hiển thị", type: "property-multi-suggest", placeholder: "status,due,owner" },
-    { key: "propLabels", label: "Đặt tên cột (vd amount:Số tiền, phân cách phẩy)", type: "text", placeholder: "amount:Số tiền, kind:Loại" },
-    { key: "propTypes", label: "Kiểu thuộc tính (JSON)", type: "textarea", hideWhenUnbound: true },
-    { key: "statusProp", label: "Thuộc tính trạng thái (tuỳ chọn)", type: "property-suggest" },
-    { key: "coverProp", label: "Ảnh cover", type: "property-suggest", forView: ["gallery"] },
-    { key: "dateProp", label: "Ngày", type: "property-suggest", forView: ["calendar"] },
-    { key: "groupProp", label: "Nhóm", type: "property-suggest", forView: ["board"] },
-    { key: "cardSize", label: "Cỡ gallery card", type: "select", options: ["compact", "cozy", "large"], group: "style", forView: ["gallery"] },
-    { key: "columns", label: "Số cột gallery cố định (opt-in)", type: "number", group: "style", forView: ["gallery"] },
-    { key: "showProps", label: "Hiện thuộc tính trên card", type: "toggle" },
+    { key: "titleProp", label: vt("Thuộc tính tiêu đề (tuỳ chọn)"), type: "property-suggest" },
+    { key: "visibleProps", label: vt("Thuộc tính hiển thị"), type: "property-multi-suggest", placeholder: "status,due,owner" },
+    { key: "propLabels", label: vt("Đặt tên cột (vd amount:Số tiền, phân cách phẩy)"), type: "text", placeholder: vt("amount:Số tiền, kind:Loại") },
+    { key: "propTypes", label: vt("Kiểu thuộc tính (JSON)"), type: "textarea", hideWhenUnbound: true },
+    { key: "statusProp", label: vt("Thuộc tính trạng thái (tuỳ chọn)"), type: "property-suggest" },
+    { key: "coverProp", label: vt("Ảnh cover"), type: "property-suggest", forView: ["gallery"] },
+    { key: "dateProp", label: vt("Ngày"), type: "property-suggest", forView: ["calendar"] },
+    { key: "groupProp", label: vt("Nhóm"), type: "property-suggest", forView: ["board"] },
+    { key: "cardSize", label: vt("Cỡ gallery card"), type: "select", options: ["compact", "cozy", "large"], group: "style", forView: ["gallery"] },
+    { key: "columns", label: vt("Số cột gallery cố định (opt-in)"), type: "number", group: "style", forView: ["gallery"] },
+    { key: "showProps", label: vt("Hiện thuộc tính trên card"), type: "toggle" },
     { ...COND_RULES_FIELD, forView: ["table"] },
-    { key: "limit", label: "Giới hạn số mục", type: "number", group: "sort" },
+    { key: "limit", label: vt("Giới hạn số mục"), type: "number", group: "sort" },
   ],
   render(el, inst, ctx) {
     el.addClass("pdw", "pdw-collection");
     const c = inst.config;
     if (!ctx.data) {
-      el.createDiv({ cls: "pdw-empty", text: "Data service chưa sẵn sàng" });
+      el.createDiv({ cls: "pdw-empty", text: vt("Data service chưa sẵn sàng") });
       return;
     }
     // Entity không còn → khung lỗi ngay, trước khi dựng header/tabs. Khung UI dựng khi đã biết nguồn + View (onBound).
@@ -345,7 +346,7 @@ export const collectionWidget: WidgetDef = {
         body.parentElement?.insertBefore(tabBar, body);
       }
 
-      body.createDiv({ cls: "pdw-empty", text: "Đang tải…" });
+      body.createDiv({ cls: "pdw-empty", text: vt("Đang tải…") });
 
       const renderFiltered = (items: CollectionItem[]) => {
         lastItems = items;
@@ -356,7 +357,7 @@ export const collectionWidget: WidgetDef = {
         const options = ["", ...values];
         const current = options.includes(filterValue) ? filterValue : "";
         const index = Math.max(0, options.indexOf(current));
-        ch.setFilter(current || "Tất cả", () => {
+        ch.setFilter(current || vt("Tất cả"), () => {
           filterValue = options[(index + 1) % options.length] || "";
           renderFiltered(lastItems);
         });

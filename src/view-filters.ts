@@ -15,6 +15,7 @@ import { FilterClause } from "./data/source-types";
 import { effectiveFields } from "./data/effective-schema";
 import type { DashboardView } from "./view";
 import { fieldLabel, rerenderWidget } from "./view-widget-data";
+import { vt } from "./i18n";
 
 /* ============================================================
    E4 — Dashboard Context (cross-filter, AD-1/AD-2/AD-6)
@@ -162,13 +163,13 @@ export function renderFilterBar(dv: DashboardView, scroll: HTMLElement): void {
     });
     const x = chip.createSpan({
       cls: "pd-filter-chip-x",
-      attr: { "aria-label": `Gỡ lọc ${clause.property}`, role: "button" },
+      attr: { "aria-label": vt("Gỡ lọc {property}", { property: clause.property }), role: "button" },
     });
     setIcon(x, "x");
     x.onclick = () => removeFilter(dv, clause);
   });
   const clear = bar.createDiv({ cls: "pd-filter-clear", attr: { role: "button" } });
-  clear.setText("Xoá hết");
+  clear.setText(vt("Xoá hết"));
   clear.onclick = () => {
     dv.filters.clearAll();
     broadcastFilters(dv);

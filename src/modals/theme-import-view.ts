@@ -4,13 +4,14 @@ import { Notice, Setting } from "obsidian";
 import { buildImportedTheme, guessRoles, missingRequired, parseTokens, REQUIRED, type RoleMapping, type Token } from "../theme-import";
 import type { UserThemeData } from "../theme-file";
 import type { RoleKey } from "../theme-roles";
+import { vt } from "../i18n";
 
 const MAX_FILE = 1_000_000;
 const ROWS: Array<[RoleKey, string]> = [
-  ["accent", "Nhấn"], ["bg", "Nền"], ["card", "Mặt thẻ"], ["text", "Chữ"], ["muted", "Chữ phụ"], ["faint", "Chữ mờ"], ["line", "Viền"],
-  ["t1", "Thang 1 (đậm)"], ["t2", "Thang 2"], ["t3", "Thang 3"], ["t4", "Thang 4"], ["t5", "Thang 5 (nhạt)"],
-  ["over", "Vượt"], ["ok", "Tốt"], ["warn", "Cảnh báo"], ["bad", "Xấu"],
-  ["c1", "Loại 1"], ["c2", "Loại 2"], ["c3", "Loại 3"], ["c4", "Loại 4"], ["c5", "Khác"],
+  ["accent", vt("Nhấn")], ["bg", vt("Nền")], ["card", vt("Mặt thẻ")], ["text", vt("Chữ")], ["muted", vt("Chữ phụ")], ["faint", vt("Chữ mờ")], ["line", vt("Viền")],
+  ["t1", vt("Thang 1 (đậm)")], ["t2", vt("Thang 2")], ["t3", vt("Thang 3")], ["t4", vt("Thang 4")], ["t5", vt("Thang 5 (nhạt)")],
+  ["over", vt("Vượt")], ["ok", vt("Tốt")], ["warn", vt("Cảnh báo")], ["bad", vt("Xấu")],
+  ["c1", vt("Loại 1")], ["c2", vt("Loại 2")], ["c3", vt("Loại 3")], ["c4", vt("Loại 4")], ["c5", vt("Khác")],
 ];
 const REQ = new Set<RoleKey>(REQUIRED.map(([k]) => k));
 
@@ -29,12 +30,12 @@ export function renderThemeImport(host: HTMLElement, deps: ImportDeps): void {
 
   const render = () => {
     host.empty();
-    host.createDiv({ cls: "pd-tm-lbl", text: "Nhập design system" });
+    host.createDiv({ cls: "pd-tm-lbl", text: vt("Nhập design system") });
     return step === 1 ? step1() : step2();
   };
 
   const step1 = () => {
-    host.createDiv({ cls: "pd-ap-hint", text: "Dán file token JSON (chuẩn DTCG) hoặc chọn file. Chỉ có DESIGN.md? Xem docs/design-system-import/README.md để nhờ AI agent đổi sang JSON." });
+    host.createDiv({ cls: "pd-ap-hint", text: vt("Dán file token JSON (chuẩn DTCG) hoặc chọn file. Chỉ có DESIGN.md? Xem docs/design-system-import/README.md để nhờ AI agent đổi sang JSON.") });
     const ta = host.createEl("textarea", { cls: "pd-ti-text", attr: { rows: "10", placeholder: '{ "color": { "background": { "$value": "#F6F4EF" }, … } }', spellcheck: "false" } });
     ta.value = text;
     ta.oninput = () => (text = ta.value);
@@ -42,16 +43,16 @@ export function renderThemeImport(host: HTMLElement, deps: ImportDeps): void {
     file.onchange = async () => {
       const f = file.files?.[0];
       if (!f) return;
-      if (f.size > MAX_FILE) { err = "File quá lớn (tối đa 1 MB)."; return render(); }
+      if (f.size > MAX_FILE) { err = vt("File quá lớn (tối đa 1 MB)."); return render(); }
       text = await f.text();
       if (!name) name = f.name.replace(/\.(tokens\.)?json$/i, "");
       render();
     };
-    new Setting(host).setName("Tên Theme").addText((t) => t.setValue(name).onChange((v) => (name = v)));
+    new Setting(host).setName(vt("Tên Theme")).addText((t) => t.setValue(name).onChange((v) => (name = v)));
     if (err) host.createDiv({ cls: "pd-ti-err", text: err });
     new Setting(host)
-      .addButton((b) => b.setButtonText("Huỷ").onClick(deps.onCancel))
-      .addButton((b) => b.setButtonText("Phân tích").setCta().onClick(() => {
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(deps.onCancel))
+      .addButton((b) => b.setButtonText(vt("Phân tích")).setCta().onClick(() => {
         const r = parseTokens(text);
         if (r.error) { err = r.error; return render(); }
         tokens = r.tokens; map = guessRoles(tokens); err = ""; step = 2; render();
@@ -59,7 +60,7 @@ export function renderThemeImport(host: HTMLElement, deps: ImportDeps): void {
   };
 
   const step2 = () => {
-    host.createDiv({ cls: "pd-ap-hint", text: `Tìm thấy ${tokens.length} màu. Chọn token cho từng vai trò — bỏ trống thì Pie tự bù. Mode tự khoá theo màu Nền.` });
+    host.createDiv({ cls: "pd-ap-hint", text: vt("Tìm thấy {length} màu. Chọn token cho từng vai trò — bỏ trống thì Pie tự bù. Mode tự khoá theo màu Nền.", { length: tokens.length }) });
     const preview = host.createDiv({ cls: "pd-ti-preview" });
     const status = host.createDiv({ cls: "pd-ti-err" });
     const save = { btn: null as HTMLButtonElement | null };
@@ -74,7 +75,7 @@ export function renderThemeImport(host: HTMLElement, deps: ImportDeps): void {
           if (hex) preview.createSpan({ cls: "pd-tm-sw", attr: { title: k } }).style.background = hex;
         });
       }
-      status.setText(miss.length ? `Còn thiếu vai trò bắt buộc: ${miss.join(", ")}.` : "");
+      status.setText(miss.length ? vt("Còn thiếu vai trò bắt buộc: {v0}.", { v0: miss.join(", ") }) : "");
       if (save.btn) save.btn.disabled = !r.ok;
     };
     ROWS.forEach(([k, label]) => {
@@ -82,7 +83,7 @@ export function renderThemeImport(host: HTMLElement, deps: ImportDeps): void {
       row.createSpan({ cls: "pd-te-lbl", text: label + (REQ.has(k) ? " *" : "") });
       const dot = row.createSpan({ cls: "pd-tm-sw" });
       const sel = row.createEl("select", { cls: "dropdown" });
-      sel.createEl("option", { value: "", text: REQ.has(k) ? "— chọn —" : "— Pie tự bù —" });
+      sel.createEl("option", { value: "", text: REQ.has(k) ? vt("— chọn —") : vt("— Pie tự bù —") });
       tokens.forEach((t) => sel.createEl("option", { value: t.path, text: `${t.path}  ${t.hex}` }));
       const paint = () => (dot.style.background = tokens.find((t) => t.path === map[k])?.hex ?? "transparent");
       sel.value = map[k] ?? "";
@@ -90,12 +91,12 @@ export function renderThemeImport(host: HTMLElement, deps: ImportDeps): void {
       sel.onchange = () => { if (sel.value) map = { ...map, [k]: sel.value }; else { const { [k]: _drop, ...rest } = map; map = rest; } paint(); refresh(); };
     });
     new Setting(host)
-      .addButton((b) => b.setButtonText("Quay lại").onClick(() => { step = 1; render(); }))
+      .addButton((b) => b.setButtonText(vt("Quay lại")).onClick(() => { step = 1; render(); }))
       .addButton((b) => {
-        b.setButtonText("Lưu thành Theme của bạn").setCta().onClick(async () => {
+        b.setButtonText(vt("Lưu thành Theme của bạn")).setCta().onClick(async () => {
           const r = buildImportedTheme(name, tokens, map);
           if (!r.ok) return void new Notice(r.error);
-          try { await deps.onSave(r.theme); } catch (e) { new Notice(`Không lưu được Theme: ${(e as Error).message}`); }
+          try { await deps.onSave(r.theme); } catch (e) { new Notice(vt("Không lưu được Theme: {message}", { message: (e as Error).message })); }
         });
         save.btn = b.buttonEl;
       });

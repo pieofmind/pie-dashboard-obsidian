@@ -5,6 +5,7 @@ import { svgEl, svgIn } from "./dc-kit";
 import { h } from "./life-kit";
 import { categoryColor } from "./chart-models";
 import type { BoxStat, Fmt, MosaicModel, ParetoModel, SpcModel, StackModel, TrendModel } from "./stat-models";
+import { locale, vt } from "../i18n";
 
 type Svg = SVGSVGElement;
 const AX = { "font-size": 10, fill: "var(--pd-faint)", "font-family": "var(--font-mono)" };
@@ -91,9 +92,9 @@ export function drawBox(s: Svg, W: number, H: number, rows: BoxStat[], fmt: Fmt)
     svgEl(s, "line", { x1: x(d.lo), x2: x(d.hi), y1: yc, y2: yc, stroke: "var(--pd-muted)" });
     [d.lo, d.hi].forEach((w) => svgEl(s, "line", { x1: x(w), x2: x(w), y1: yc - hh / 3, y2: yc + hh / 3, stroke: "var(--pd-muted)" }));
     const box = svgEl(s, "rect", { x: x(d.q1), y: yc - hh / 2, width: Math.max(1, x(d.q3) - x(d.q1)), height: hh, rx: 3, fill: tint(ACCENT, 22), stroke: ACCENT });
-    tip(box, `${d.label} · Q1 ${fmt(d.q1)} · trung vị ${fmt(d.md)} · Q3 ${fmt(d.q3)} · ${d.n} bản ghi`);
+    tip(box, vt("{label} · Q1 {v1} · trung vị {v2} · Q3 {v3} · {n} bản ghi", { label: d.label, v1: fmt(d.q1), v2: fmt(d.md), v3: fmt(d.q3), n: d.n }));
     svgEl(s, "line", { x1: x(d.md), x2: x(d.md), y1: yc - hh / 2, y2: yc + hh / 2, stroke: ACCENT, "stroke-width": 2.5 });
-    d.out.forEach((o) => tip(svgEl(s, "circle", { cx: x(o), cy: yc, r: 3, fill: "none", stroke: "var(--pd-bad)", "stroke-width": 1.5 }), `${d.label} · ngoại lai ${fmt(o)}`));
+    d.out.forEach((o) => tip(svgEl(s, "circle", { cx: x(o), cy: yc, r: 3, fill: "none", stroke: "var(--pd-bad)", "stroke-width": 1.5 }), vt("{label} · ngoại lai {v1}", { label: d.label, v1: fmt(o) })));
   });
 }
 
@@ -107,7 +108,7 @@ export function drawViolin(s: Svg, W: number, H: number, rows: ViolinRow[], lo: 
   rows.forEach((d, i) => {
     const xc = L + bw * i + bw / 2, half = bw * 0.42, w = (p: [number, number]) => (p[1] / mx) * half;
     const path = `M${d.pts.map((p) => `${(xc + w(p)).toFixed(1)},${y(p[0]).toFixed(1)}`).join("L")}L${[...d.pts].reverse().map((p) => `${(xc - w(p)).toFixed(1)},${y(p[0]).toFixed(1)}`).join("L")}Z`;
-    tip(svgEl(s, "path", { d: path, fill: tint(ACCENT, 22), stroke: ACCENT }), `${d.label} · trung vị ${fmt(d.md)}`);
+    tip(svgEl(s, "path", { d: path, fill: tint(ACCENT, 22), stroke: ACCENT }), vt("{label} · trung vị {v1}", { label: d.label, v1: fmt(d.md) }));
     svgEl(s, "line", { x1: xc - half * 0.35, x2: xc + half * 0.35, y1: y(d.md), y2: y(d.md), stroke: "var(--pd-text)", "stroke-width": 2 });
   });
   xCats(s, rows.map((r) => r.label), (i) => L + bw * i + bw / 2, B + 14, bw);
@@ -122,7 +123,7 @@ export function drawPareto(s: Svg, W: number, H: number, m: ParetoModel, fmt: Fm
   svgEl(s, "line", { x1: L, x2: R, y1: yp(0.8), y2: yp(0.8), stroke: "var(--pd-warn)", "stroke-dasharray": "4 3" });
   m.items.forEach((d, i) => {
     const bar = svgEl(s, "rect", { x: L + bw * i + bw * 0.18, y: y(d.v), width: bw * 0.64, height: B - y(d.v), rx: 3, fill: i <= m.cut ? ACCENT : tint(ACCENT, 30) });
-    tip(bar, `${d.label}: ${fmt(d.v)} (${Math.round((d.v / m.total) * 100)}%) · cộng dồn ${Math.round(d.cum * 100)}%`);
+    tip(bar, vt("{label}: {v1} ({v2}%) · cộng dồn {v3}%", { label: d.label, v1: fmt(d.v), v2: Math.round((d.v / m.total) * 100), v3: Math.round(d.cum * 100) }));
   });
   svgEl(s, "polyline", { points: m.items.map((d, i) => `${L + bw * i + bw / 2},${yp(d.cum)}`).join(" "), fill: "none", stroke: "var(--pd-text)", "stroke-width": 2 });
   m.items.forEach((d, i) => svgEl(s, "circle", { cx: L + bw * i + bw / 2, cy: yp(d.cum), r: 3, fill: "var(--pd-main-bg)", stroke: "var(--pd-text)", "stroke-width": 2 }));
@@ -179,10 +180,10 @@ export function drawForecast(s: Svg, W: number, H: number, labels: string[], ys:
   svgEl(s, "path", { d: `M${fx.map((i) => `${x(i)},${y(at(i).hi)}`).join("L")}L${[...fx].reverse().map((i) => `${x(i)},${y(at(i).lo)}`).join("L")}Z`, fill: tint(ACCENT, 14) });
   svgEl(s, "line", { x1: x(0), y1: y(tr.a), x2: x(N - 1), y2: y(tr.a + tr.b * (N - 1)), stroke: "var(--pd-muted)", "stroke-dasharray": "5 4" });
   svgEl(s, "line", { x1: x(n - 1), x2: x(n - 1), y1: T, y2: B, stroke: "var(--pd-hair)" });
-  svgEl(s, "text", { x: x(n - 1) + 5, y: T + 8, ...AX }, "dự báo →");
+  svgEl(s, "text", { x: x(n - 1) + 5, y: T + 8, ...AX }, vt("dự báo →"));
   svgEl(s, "polyline", { points: ys.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: ACCENT, "stroke-width": 2 });
   ys.forEach((v, i) => tip(svgEl(s, "circle", { cx: x(i), cy: y(v), r: 3, fill: ACCENT }), `${labels[i]}: ${fmt(v)}`));
-  tr.forecast.forEach((f, k) => tip(svgEl(s, "circle", { cx: x(n + k), cy: y(f.v), r: 3.5, fill: "var(--pd-main-bg)", stroke: ACCENT, "stroke-width": 2, "stroke-dasharray": "2 2" }), `Dự báo +${k + 1}: ${fmt(f.v)} (${fmt(f.lo)}–${fmt(f.hi)})`));
+  tr.forecast.forEach((f, k) => tip(svgEl(s, "circle", { cx: x(n + k), cy: y(f.v), r: 3.5, fill: "var(--pd-main-bg)", stroke: ACCENT, "stroke-width": 2, "stroke-dasharray": "2 2" }), vt("Dự báo +{v0}: {v1} ({v2}–{v3})", { v0: k + 1, v1: fmt(f.v), v2: fmt(f.lo), v3: fmt(f.hi) })));
 }
 
 /* ---------- Ma trận tương quan ---------- */
@@ -218,7 +219,7 @@ export function drawSpc(s: Svg, W: number, H: number, labels: string[], ys: numb
   svgEl(s, "polyline", { points: ys.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: ACCENT, "stroke-width": 1.8 });
   ys.forEach((v, i) => {
     const bad = m.out.includes(i);
-    tip(svgEl(s, "circle", { cx: x(i), cy: y(v), r: bad ? 5 : 2.8, fill: bad ? "var(--pd-bad)" : ACCENT }), `${labels[i]}: ${fmt(v)}${bad ? " — ngoài giới hạn" : ""}`);
+    tip(svgEl(s, "circle", { cx: x(i), cy: y(v), r: bad ? 5 : 2.8, fill: bad ? "var(--pd-bad)" : ACCENT }), `${labels[i]}: ${fmt(v)}${bad ? vt(" — ngoài giới hạn") : ""}`);
   });
   const every = Math.max(1, Math.ceil(ys.length / Math.max(1, (R - L) / 56)));
   for (let i = 0; i < ys.length; i += every) svgEl(s, "text", { x: x(i), y: B + 14, "text-anchor": "middle", ...AX }, fit(labels[i], 54));
@@ -239,18 +240,18 @@ export function drawGantt(s: Svg, W: number, H: number, tasks: GanttTask[], t0: 
     const yc = T + bh * i + bh / 2, hh = Math.min(16, bh * 0.55);
     svgEl(s, "text", { x: L - 8, y: yc + 4, "text-anchor": "end", ...LBL }, fit(t.label, L - 8));
     if (t.milestone) {
-      tip(svgEl(s, "path", { d: `M${x(t.end)},${yc - 7}l7,7l-7,7l-7,-7z`, fill: "var(--pd-warn)" }), `${t.label} — mốc ${new Date(t.end).toLocaleDateString("vi-VN")}`);
+      tip(svgEl(s, "path", { d: `M${x(t.end)},${yc - 7}l7,7l-7,7l-7,-7z`, fill: "var(--pd-warn)" }), vt("{label} — mốc {v1}", { label: t.label, v1: new Date(t.end).toLocaleDateString(locale()) }));
       return;
     }
     const x0 = x(t.start), w = Math.max(hh, x(t.end) - x0);
     svgEl(s, "rect", { x: x0, y: yc - hh / 2, width: w, height: hh, rx: hh / 2, fill: tint(ACCENT, 22) });
     const done = svgEl(s, "rect", { x: x0, y: yc - hh / 2, width: Math.max(t.p ? hh : 0, w * t.p), height: hh, rx: hh / 2, fill: t.late ? "var(--pd-bad)" : ACCENT });
-    tip(done, `${t.label}: ${new Date(t.start).toLocaleDateString("vi-VN")} → ${new Date(t.end).toLocaleDateString("vi-VN")} · xong ${Math.round(t.p * 100)}%${t.late ? " · trễ so tiến độ" : ""}`);
+    tip(done, vt("{label}: {start} → {end} · xong {pct}%", { label: t.label, start: new Date(t.start).toLocaleDateString(locale()), end: new Date(t.end).toLocaleDateString(locale()), pct: Math.round(t.p * 100) }) + (t.late ? vt(" · trễ so tiến độ") : ""));
     svgEl(s, "text", { x: x0 + w + 6, y: yc + 4, ...AX, fill: "var(--pd-muted)" }, `${Math.round(t.p * 100)}%`);
   });
   if (today >= t0 && today <= t1) {
     svgEl(s, "line", { x1: x(today), x2: x(today), y1: T - 4, y2: B, stroke: "var(--pd-bad)", "stroke-width": 1.5 });
-    svgEl(s, "text", { x: x(today) + 4, y: B - 4, ...AX, fill: "var(--pd-bad)" }, "hôm nay");
+    svgEl(s, "text", { x: x(today) + 4, y: B - 4, ...AX, fill: "var(--pd-bad)" }, vt("hôm nay"));
   }
 }
 
@@ -263,7 +264,7 @@ export function drawOhlc(s: Svg, W: number, H: number, labels: string[], o: numb
   labels.forEach((lb, i) => {
     const xc = L + bw * i + bw / 2, up = c[i] >= o[i], col = up ? "var(--pd-ok)" : "var(--pd-bad)", w = Math.max(2, bw * 0.6);
     const g = svgEl(s, "g", {});
-    tip(g, `${lb} · Mở ${fmt(o[i])} · Cao ${fmt(hi[i])} · Thấp ${fmt(lo[i])} · Đóng ${fmt(c[i])}`);
+    tip(g, vt("{lb} · Mở {v1} · Cao {v2} · Thấp {v3} · Đóng {v4}", { lb, v1: fmt(o[i]), v2: fmt(hi[i]), v3: fmt(lo[i]), v4: fmt(c[i]) }));
     svgEl(g, "line", { x1: xc, x2: xc, y1: y(hi[i]), y2: y(lo[i]), stroke: col, "stroke-width": 1.2 });
     svgEl(g, "rect", { x: xc - w / 2, y: y(Math.max(o[i], c[i])), width: w, height: Math.max(1, Math.abs(y(o[i]) - y(c[i]))), rx: 1, fill: up ? "var(--pd-main-bg)" : col, stroke: col });
   });

@@ -2,6 +2,7 @@
 import { App, Notice, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { nonEmpty } from "../config-fields";
+import { vt } from "../i18n";
 
 export class SaveTemplateModal extends PdModal {
   private name = "";
@@ -16,21 +17,21 @@ export class SaveTemplateModal extends PdModal {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
     contentEl.createEl("h3", { text: "Save as template" });
-    new Setting(contentEl).setName("Tên template").addText((t) =>
+    new Setting(contentEl).setName(vt("Tên template")).addText((t) =>
       t.setValue(this.name).onChange((v) => (this.name = v))
     );
-    new Setting(contentEl).setName("Mô tả").addText((t) =>
-      t.setPlaceholder("Dashboard cá nhân/doanh nghiệp...").onChange((v) => (this.desc = v))
+    new Setting(contentEl).setName(vt("Mô tả")).addText((t) =>
+      t.setPlaceholder(vt("Dashboard cá nhân/doanh nghiệp...")).onChange((v) => (this.desc = v))
     );
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Lưu template").setCta().onClick(() => this.save()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Lưu template")).setCta().onClick(() => this.save()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private save(): void {
     const name = nonEmpty(this.name);
     if (!name) {
-      new Notice("Cần nhập tên template");
+      new Notice(vt("Cần nhập tên template"));
       return;
     }
     void this.onSave(name, nonEmpty(this.desc));

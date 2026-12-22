@@ -8,6 +8,7 @@ import { linkAction } from "./link-action";
 import { asArr, str as toText } from "../data/json-read";
 import { linkList, stickerTile } from "./workspace-render";
 import { coverArt, markCoverHost } from "../views/cover-art";
+import { vt } from "../i18n";
 
 export function resolveVaultImage(app: App, src: string): string {
   const clean = src.replace(/^\[\[|\]\]$/g, "").trim();
@@ -61,17 +62,17 @@ export const bannerWidget: WidgetDef = {
   type: "banner",
   title: "Banner",
   icon: "panel-top",
-  desc: "Ảnh/gradient ngang cho template",
+  desc: vt("Ảnh/gradient ngang cho template"),
   defaultSize: { w: 12, h: 2 },
   category: "personal",
   flush: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
-    { key: "subtitle", label: "Mô tả", type: "text" },
-    { key: "kind", label: "Kiểu", type: "select", options: ["gradient", "image", "url"] },
-    { key: "src", label: "Ảnh (vault / URL)", type: "vault-image" },
-    { key: "position", label: "Vị trí ảnh", type: "select", options: ["center", "top", "bottom"] },
-    { key: "tone", label: "Tông màu", type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
+    { key: "subtitle", label: vt("Mô tả"), type: "text" },
+    { key: "kind", label: vt("Kiểu"), type: "select", options: ["gradient", "image", "url"] },
+    { key: "src", label: vt("Ảnh (vault / URL)"), type: "vault-image" },
+    { key: "position", label: vt("Vị trí ảnh"), type: "select", options: ["center", "top", "bottom"] },
+    { key: "tone", label: vt("Tông màu"), type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -86,21 +87,21 @@ export const bannerWidget: WidgetDef = {
 
 export const imageWidget: WidgetDef = {
   type: "image",
-  title: "Ảnh",
+  title: vt("Ảnh"),
   icon: "image",
-  desc: "Ảnh vault/URL hoặc gradient placeholder",
+  desc: vt("Ảnh vault/URL hoặc gradient placeholder"),
   defaultSize: { w: 3, h: 3 },
   category: "personal",
   flush: true,
   fields: [
-    { key: "title", label: "Nhãn", type: "text" },
-    { key: "kind", label: "Kiểu", type: "select", options: ["gradient", "image", "url"] },
-    { key: "src", label: "Ảnh (vault / URL)", type: "vault-image" },
-    { key: "position", label: "Vị trí ảnh", type: "select", options: ["center", "top", "bottom"] },
-    { key: "hue", label: "Màu gradient", type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
-    { key: "tileLabel", label: "Tile: nhãn header (icon+chữ trên ô)", type: "text" },
+    { key: "title", label: vt("Nhãn"), type: "text" },
+    { key: "kind", label: vt("Kiểu"), type: "select", options: ["gradient", "image", "url"] },
+    { key: "src", label: vt("Ảnh (vault / URL)"), type: "vault-image" },
+    { key: "position", label: vt("Vị trí ảnh"), type: "select", options: ["center", "top", "bottom"] },
+    { key: "hue", label: vt("Màu gradient"), type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
+    { key: "tileLabel", label: vt("Tile: nhãn header (icon+chữ trên ô)"), type: "text" },
     { key: "tileIcon", label: "Tile: icon header", type: "icon-pick" },
-    { key: "footer", label: "Tile: chân (vd New page)", type: "text" },
+    { key: "footer", label: vt("Tile: chân (vd New page)"), type: "text" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -140,23 +141,23 @@ export const collageWidget: WidgetDef = {
   type: "collage",
   title: "Collage",
   icon: "images",
-  desc: "Bộ ảnh/sticker trang trí từ vault/URL hoặc gradient",
+  desc: vt("Bộ ảnh/sticker trang trí từ vault/URL hoặc gradient"),
   defaultSize: { w: 3, h: 5 },
   category: "personal",
   flush: true,
   fields: [
-    { key: "title", label: "Nhãn", type: "text" },
+    { key: "title", label: vt("Nhãn"), type: "text" },
     {
       key: "items",
-      label: "Các mảnh ghép",
+      label: vt("Các mảnh ghép"),
       type: "media-items",
       itemFields: [
-        { key: "label", label: "Nhãn", type: "text" },
-        { key: "src", label: "Ảnh", type: "vault-image" },
-        { key: "hue", label: "Tông màu", type: "hue" },
+        { key: "label", label: vt("Nhãn"), type: "text" },
+        { key: "src", label: vt("Ảnh"), type: "vault-image" },
+        { key: "hue", label: vt("Tông màu"), type: "hue" },
       ],
     },
-    { key: "tone", label: "Tông màu", type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
+    { key: "tone", label: vt("Tông màu"), type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -180,15 +181,15 @@ export const stickerWidget: WidgetDef = {
   type: "sticker",
   title: "Sticker",
   icon: "badge",
-  desc: "Sticker/icon trang trí nhỏ",
+  desc: vt("Sticker/icon trang trí nhỏ"),
   defaultSize: { w: 2, h: 2 },
   category: "personal",
   fields: [
-    { key: "label", label: "Nhãn", type: "text" },
+    { key: "label", label: vt("Nhãn"), type: "text" },
     { key: "icon", label: "Icon", type: "icon-pick" },
-    { key: "kind", label: "Kiểu", type: "select", options: ["icon", "image", "url", "gradient"] },
-    { key: "src", label: "Ảnh (vault / URL)", type: "vault-image" },
-    { key: "tone", label: "Tông màu", type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
+    { key: "kind", label: vt("Kiểu"), type: "select", options: ["icon", "image", "url", "gradient"] },
+    { key: "src", label: vt("Ảnh (vault / URL)"), type: "vault-image" },
+    { key: "tone", label: vt("Tông màu"), type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -203,24 +204,24 @@ export const decorColumnWidget: WidgetDef = {
   type: "decor-column",
   title: "Decor column",
   icon: "panel-right",
-  desc: "Cột sticker/ảnh trang trí cho dashboard cá nhân",
+  desc: vt("Cột sticker/ảnh trang trí cho dashboard cá nhân"),
   defaultSize: { w: 2, h: 8 },
   category: "personal",
   flush: true,
   fields: [
-    { key: "title", label: "Nhãn", type: "text" },
+    { key: "title", label: vt("Nhãn"), type: "text" },
     {
       key: "items",
-      label: "Các ô trang trí",
+      label: vt("Các ô trang trí"),
       type: "media-items",
       itemFields: [
-        { key: "label", label: "Nhãn", type: "text" },
+        { key: "label", label: vt("Nhãn"), type: "text" },
         { key: "icon", label: "Icon", type: "icon" },
-        { key: "src", label: "Ảnh", type: "vault-image" },
-        { key: "tone", label: "Tông màu", type: "hue" },
+        { key: "src", label: vt("Ảnh"), type: "vault-image" },
+        { key: "tone", label: vt("Tông màu"), type: "hue" },
       ],
     },
-    { key: "tone", label: "Tông màu", type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
+    { key: "tone", label: vt("Tông màu"), type: "select", options: ["blue", "amber", "green", "red", "slate", "teal", "pink"], group: "style" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -252,14 +253,14 @@ export const linkListWidget: WidgetDef = {
   type: "link-list",
   title: "Link list",
   icon: "list-plus",
-  desc: "Nhóm shortcut / quick add",
+  desc: vt("Nhóm shortcut / quick add"),
   defaultSize: { w: 3, h: 3 },
   category: "business",
   // Bản gọn (rail): ô cao cố định làm danh sách dài bị cắt + hiện thanh cuộn → co theo nội dung.
   hugContent: (c) => c.compact === true || c.rail === true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
-    { key: "items", label: "Các mục", type: "link-items" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
+    { key: "items", label: vt("Các mục"), type: "link-items" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -292,21 +293,21 @@ export const linkListWidget: WidgetDef = {
 /** Card dự án có cover (ảnh vault/URL hoặc art theo hue) + progress. */
 export const coverCardWidget: WidgetDef = {
   type: "cover-card",
-  title: "Card dự án (cover)",
+  title: vt("Card dự án (cover)"),
   icon: "image",
-  desc: "Card dự án có cover + progress",
+  desc: vt("Card dự án có cover + progress"),
   defaultSize: { w: 2, h: 3 },
   category: "personal",
   flush: true,
   fields: [
-    { key: "title", label: "Tên dự án", type: "text" },
-    { key: "sub", label: "Mô tả (vd 8/12 việc · P1)", type: "text" },
-    { key: "progress", label: "Tiến độ (0-100)", type: "number" },
-    { key: "status", label: "Nhãn góc (vd Active)", type: "text" },
-    { key: "coverKind", label: "Kiểu cover", type: "select", options: ["gradient", "image", "url", "none"] },
-    { key: "coverSrc", label: "Ảnh (vault / URL)", type: "vault-image" },
-    { key: "coverPos", label: "Vị trí ảnh", type: "select", options: ["center", "top", "bottom"] },
-    { key: "hue", label: "Màu gradient", type: "select", options: ["blue", "amber", "green", "red", "slate", "teal"], group: "style" },
+    { key: "title", label: vt("Tên dự án"), type: "text" },
+    { key: "sub", label: vt("Mô tả (vd 8/12 việc · P1)"), type: "text" },
+    { key: "progress", label: vt("Tiến độ (0-100)"), type: "number" },
+    { key: "status", label: vt("Nhãn góc (vd Active)"), type: "text" },
+    { key: "coverKind", label: vt("Kiểu cover"), type: "select", options: ["gradient", "image", "url", "none"] },
+    { key: "coverSrc", label: vt("Ảnh (vault / URL)"), type: "vault-image" },
+    { key: "coverPos", label: vt("Vị trí ảnh"), type: "select", options: ["center", "top", "bottom"] },
+    { key: "hue", label: vt("Màu gradient"), type: "select", options: ["blue", "amber", "green", "red", "slate", "teal"], group: "style" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -332,7 +333,7 @@ export const coverCardWidget: WidgetDef = {
       if (c.status) cover.createSpan({ cls: "pd-chip pd-chip-onphoto", text: c.status as string });
     }
     const body = el.createDiv({ cls: "pdw-cover-body" });
-    body.createDiv({ cls: "pdw-cover-title", text: (c.title as string) || "Dự án" });
+    body.createDiv({ cls: "pdw-cover-title", text: (c.title as string) || vt("Dự án") });
     body.createDiv({ cls: "pdw-cover-sub", text: (c.sub as string) || "" });
     const p = Math.max(0, Math.min(100, Number(c.progress) || 0));
     body.createDiv({ cls: "pdw-cover-bar" }).createEl("i", { attr: { style: `width:${p}%` } });

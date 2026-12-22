@@ -18,18 +18,19 @@ import { badge, card, chip, grid, iconButton } from "./settings/settings-ui";
 import { confirmModal } from "./modals/confirm-modal";
 import { clearGarminCache } from "./data/garmin";
 import { renderApiJsonForm } from "./settings/settings-apijson";
+import { vt } from "./i18n";
 
 type TabId = "look" | "bg" | "home" | "layout" | "search" | "data" | "plug" | "perf" | "priv";
 const TABS: Array<{ id: TabId; name: string; desc: string }> = [
-  { id: "look", name: "Giao diện", desc: "Mặc định cho dashboard mới. Từng dashboard vẫn chỉnh riêng được trong nút Giao diện của nó." },
-  { id: "bg", name: "Nền", desc: "Ảnh trong vault hoặc một nền SVG theo màu nhấn, nằm sau các thẻ của dashboard mới." },
-  { id: "home", name: "Chung", desc: "Nơi lưu và màn hình mở đầu." },
-  { id: "layout", name: "Bố cục", desc: "Ngưỡng màn hẹp, màn vừa và cách mở note." },
-  { id: "search", name: "Tìm kiếm", desc: "Thanh tìm kiếm ở bố cục Tập trung tìm kiếm: ô tìm, trả lời nhanh, nút cạnh ô tìm và bộ lọc loại file." },
-  { id: "data", name: "Kết nối", desc: "Kho dữ liệu ngoài: NocoDB, Airtable, Supabase, Notion, Google Sheets, Google Calendar, Google Tasks, Garmin Connect, API JSON." },
-  { id: "plug", name: "Tích hợp", desc: "Plugin khác mà widget đọc được." },
-  { id: "perf", name: "Hiệu năng", desc: "Cập nhật và hoạt ảnh." },
-  { id: "priv", name: "Riêng tư", desc: "Mạng và sao lưu." },
+  { id: "look", name: vt("Giao diện"), desc: vt("Mặc định cho dashboard mới. Từng dashboard vẫn chỉnh riêng được trong nút Giao diện của nó.") },
+  { id: "bg", name: vt("Nền"), desc: vt("Ảnh trong vault hoặc một nền SVG theo màu nhấn, nằm sau các thẻ của dashboard mới.") },
+  { id: "home", name: vt("Chung"), desc: vt("Nơi lưu và màn hình mở đầu.") },
+  { id: "layout", name: vt("Bố cục"), desc: vt("Ngưỡng màn hẹp, màn vừa và cách mở note.") },
+  { id: "search", name: vt("Tìm kiếm"), desc: vt("Thanh tìm kiếm ở bố cục Tập trung tìm kiếm: ô tìm, trả lời nhanh, nút cạnh ô tìm và bộ lọc loại file.") },
+  { id: "data", name: vt("Kết nối"), desc: vt("Kho dữ liệu ngoài: NocoDB, Airtable, Supabase, Notion, Google Sheets, Google Calendar, Google Tasks, Garmin Connect, API JSON.") },
+  { id: "plug", name: vt("Tích hợp"), desc: vt("Plugin khác mà widget đọc được.") },
+  { id: "perf", name: vt("Hiệu năng"), desc: vt("Cập nhật và hoạt ảnh.") },
+  { id: "priv", name: vt("Riêng tư"), desc: vt("Mạng và sao lưu.") },
 ];
 const RENDER: Record<Exclude<TabId, "data">, (host: HTMLElement, ctx: SettingsCtx) => void> = {
   look: renderLook, bg: renderBackground, search: renderSearch, home: renderHome, layout: renderLayout, plug: renderIntegrations, perf: renderPerf, priv: renderPrivacy,
@@ -100,7 +101,7 @@ export class PieSettingTab extends PluginSettingTab {
     const stage = host.createDiv({ cls: "pds-stage" });
     renderBrand(stage);
     renderBuildCard(stage, this.plugin, () => (this.app as unknown as { setting?: { close(): void } }).setting?.close());
-    stage.createDiv({ cls: "pds-sec-h", text: "Bộ giao diện cho dashboard mới" });
+    stage.createDiv({ cls: "pds-sec-h", text: vt("Bộ giao diện cho dashboard mới") });
     scrollArrows(renderPresets(stage, ctx));
   }
 
@@ -119,7 +120,7 @@ export class PieSettingTab extends PluginSettingTab {
   getSettingDefinitions(): SettingDefinitionItem[] {
     if (!requireApiVersion("1.13.0")) return [];
     const stage: SettingDefinitionItem = {
-      name: "Bộ giao diện cho dashboard mới",
+      name: vt("Bộ giao diện cho dashboard mới"),
       aliases: ["Pie Dashboard", "preset", "theme"],
       render: (setting) => {
         const paint = (): void => {
@@ -188,8 +189,8 @@ export class PieSettingTab extends PluginSettingTab {
     const changed = (Object.keys(snap) as Array<keyof typeof snap>).filter((k) => JSON.stringify(snap[k] ?? null) !== JSON.stringify(now[k] ?? null));
     if (!changed.length) return;
     const bar = el.createDiv({ cls: "pds-bar" });
-    bar.createSpan({ text: `${changed.length} thay đổi · đã tự lưu` });
-    const b = bar.createEl("button", { cls: "pds-btn is-ghost", text: "Hoàn tác hết" });
+    bar.createSpan({ text: vt("{length} thay đổi · đã tự lưu", { length: changed.length }) });
+    const b = bar.createEl("button", { cls: "pds-btn is-ghost", text: vt("Hoàn tác hết") });
     b.onclick = async () => {
       setOffline(snap.offline === true);
       await this.plugin.store.updateSettings(structuredClone(snap), true);
@@ -211,25 +212,25 @@ export class PieSettingTab extends PluginSettingTab {
       tx.createDiv({ cls: "pds-h4", text: c.label, attr: { role: "heading", "aria-level": "4" } });
       const hp = tx.createEl("p");
       const health = healthOf(this.plugin.history.get(c.id));
-      chip(hp, health.status === "ok" ? "Đang chạy" : health.status === "error" ? "Lỗi" : "Chưa chạy", health.status === "ok" ? "ok" : health.status === "error" ? "err" : "");
+      chip(hp, health.status === "ok" ? vt("Đang chạy") : health.status === "error" ? vt("Lỗi") : vt("Chưa chạy"), health.status === "ok" ? "ok" : health.status === "error" ? "err" : "");
       if (c.label !== typeLabel) chip(hp, typeLabel);
       const act = head.createDiv({ cls: "pds-act" });
-      iconButton(act, "refresh-cw", "Làm mới dữ liệu", () => {
+      iconButton(act, "refresh-cw", vt("Làm mới dữ liệu"), () => {
         if (c.type === "garmin") {
           clearGarminCache(c.id);
         }
         this.plugin.data.refreshRemote?.();
-        new Notice(`Đã làm mới dữ liệu cho kết nối "${c.label}"`);
+        new Notice(vt("Đã làm mới dữ liệu cho kết nối \"{label}\"", { label: c.label }));
         void this.plugin.store.updateSettings({}, true);
         this.repaint();
       });
-      iconButton(act, "pencil", "Sửa kết nối", () => this.startEdit(c));
-      iconButton(act, "trash-2", "Xoá kết nối", () => void this.deleteConnection(c), "is-del");
+      iconButton(act, "pencil", vt("Sửa kết nối"), () => this.startEdit(c));
+      iconButton(act, "trash-2", vt("Xoá kết nối"), () => void this.deleteConnection(c), "is-del");
       const host = Object.values(c.config ?? {}).find((v): v is string => typeof v === "string" && /^https?:\/\//.test(v));
       if (health.status !== "none") {
         const stat = cd.createDiv({ cls: "pds-stat" });
-        if (health.lastN !== undefined) { stat.createSpan({ text: "Đọc " }).createEl("b", { text: `${health.lastN} bản ghi` }); }
-        stat.createSpan({ text: "Đồng bộ " }).createEl("b", { text: agoVi(Date.now(), health.lastAt ?? 0) });
+        if (health.lastN !== undefined) { stat.createSpan({ text: vt("Đọc ") }).createEl("b", { text: vt("{lastN} bản ghi", { lastN: health.lastN }) }); }
+        stat.createSpan({ text: vt("Đồng bộ ") }).createEl("b", { text: agoVi(Date.now(), health.lastAt ?? 0) });
         const path = sparkPath(sparkValues(this.plugin.history.get(c.id)));
         if (path) {
           const svg = cd.createSvg("svg", { cls: "pds-spark", attr: { viewBox: "0 0 100 30", preserveAspectRatio: "none" } });
@@ -242,24 +243,24 @@ export class PieSettingTab extends PluginSettingTab {
     if (!this.form && !this.choosingType) {
       const add = g.createDiv({ cls: "pds-cd pds-add", attr: { role: "button", tabindex: "0" } });
       add.createSpan({ cls: "pds-plus", text: "+" });
-      add.createSpan({ text: "Thêm kết nối" });
+      add.createSpan({ text: vt("Thêm kết nối") });
       add.createSpan({ cls: "pds-fa", text: addableConnectionTypes(CONNECTION_TYPES).map((t) => t.label).join(" · ") });
       add.onclick = () => this.startAdd();
     }
     if (this.form) this.renderForm(container);
     else if (this.choosingType) this.renderTypeChooser(container);
-    container.createEl("p", { cls: "pds-hint", text: "Token lưu trong data.json của plugin, có thể lộ nếu đồng bộ vault qua Git hay cloud. Nên dùng token chỉ-đọc." });
+    container.createEl("p", { cls: "pds-hint", text: vt("Token lưu trong data.json của plugin, có thể lộ nếu đồng bộ vault qua Git hay cloud. Nên dùng token chỉ-đọc.") });
   }
 
   private renderTypeChooser(container: HTMLElement): void {
     const wrap = container.createDiv("pd-settings-form");
-    wrap.createDiv({ cls: "pds-h4", text: "Chọn loại kết nối", attr: { role: "heading", "aria-level": "4" } });
+    wrap.createDiv({ cls: "pds-h4", text: vt("Chọn loại kết nối"), attr: { role: "heading", "aria-level": "4" } });
     addableConnectionTypes(CONNECTION_TYPES).forEach((ct) => {
       new Setting(wrap).setName(ct.label).addButton((b) =>
-        b.setButtonText("Chọn").onClick(() => this.openAddForm(ct))
+        b.setButtonText(vt("Chọn")).onClick(() => this.openAddForm(ct))
       );
     });
-    new Setting(wrap).addButton((b) => b.setButtonText("Huỷ").onClick(() => this.cancelForm()));
+    new Setting(wrap).addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.cancelForm()));
   }
 
   private startAdd(): void {
@@ -287,7 +288,7 @@ export class PieSettingTab extends PluginSettingTab {
   private startEdit(c: Connection): void {
     const ct = CONNECTION_TYPES.find((t) => t.type === c.type);
     if (!ct) {
-      new Notice(`Không tìm thấy ConnectionType cho "${c.type}"`);
+      new Notice(vt("Không tìm thấy ConnectionType cho \"{type}\"", { type: c.type }));
       return;
     }
     const secrets = this.plugin.store.getSettings().secrets ?? {};
@@ -324,7 +325,7 @@ export class PieSettingTab extends PluginSettingTab {
   }
 
   private async deleteConnection(c: Connection): Promise<void> {
-    const ok = await confirmModal(this.app, `Xoá kết nối "${c.label}"? Widget đang dùng nguồn này sẽ lỗi.`);
+    const ok = await confirmModal(this.app, vt("Xoá kết nối \"{label}\"? Widget đang dùng nguồn này sẽ lỗi.", { label: c.label }));
     if (!ok) return;
     const s = this.plugin.store.getSettings();
     const connections = (s.connections ?? []).filter((x) => x.id !== c.id);
@@ -357,11 +358,11 @@ export class PieSettingTab extends PluginSettingTab {
     const wrap = container.createDiv("pd-settings-form");
     wrap.createDiv({
       cls: "pds-h4",
-      text: f.editingId ? `Sửa kết nối — ${f.ct.label}` : `Thêm kết nối — ${f.ct.label}`,
+      text: f.editingId ? vt("Sửa kết nối — {label}", { label: f.ct.label }) : vt("Thêm kết nối — {label}", { label: f.ct.label }),
       attr: { role: "heading", "aria-level": "4" },
     });
 
-    new Setting(wrap).setName("Label").addText((t) =>
+    new Setting(wrap).setName(vt("Label")).addText((t) =>
       t.setValue(f.label).onChange((v) => (f.label = v))
     );
 
@@ -392,11 +393,11 @@ export class PieSettingTab extends PluginSettingTab {
     const actions = new Setting(wrap);
     actions.addButton((b) =>
       b
-        .setButtonText("Lưu")
+        .setButtonText(vt("Lưu"))
         .setCta()
         .onClick(() => void this.saveForm())
     );
-    actions.addButton((b) => b.setButtonText("Huỷ").onClick(() => this.cancelForm()));
+    actions.addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.cancelForm()));
   }
 
   /**
@@ -404,10 +405,10 @@ export class PieSettingTab extends PluginSettingTab {
    * trạng thái đọc từ bó token trong form. KHÔNG có ô password.
    */
   private renderOAuthConnect(container: HTMLElement, f: FormState): void {
-    const setting = new Setting(container).setName("Đăng nhập").setDesc(this.oauthStatusText(f.oauthBundle));
+    const setting = new Setting(container).setName(vt("Đăng nhập")).setDesc(this.oauthStatusText(f.oauthBundle));
     setting.addButton((b) =>
       b
-        .setButtonText(f.oauthBundle ? "Kết nối lại" : "Connect với Google")
+        .setButtonText(f.oauthBundle ? vt("Kết nối lại") : vt("Connect với Google"))
         .setCta()
         .onClick(() => void this.runConnect(f))
     );
@@ -415,15 +416,15 @@ export class PieSettingTab extends PluginSettingTab {
 
   /** Trạng thái người-đọc-được từ bó token (Chưa kết nối / Đã kết nối (hết hạn HH:MM) / Hết hạn — Reconnect). */
   private oauthStatusText(bundleStr: string | undefined): string {
-    if (!bundleStr) return "Chưa kết nối";
+    if (!bundleStr) return vt("Chưa kết nối");
     try {
       const b = JSON.parse(bundleStr) as { refresh?: string; expiry?: number };
-      if (!b?.refresh) return "Hết hạn — cần kết nối lại";
+      if (!b?.refresh) return vt("Hết hạn — cần kết nối lại");
       const expiry = typeof b.expiry === "number" ? b.expiry : 0;
       const hhmm = new Date(expiry).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      return expiry > Date.now() ? `Đã kết nối (access hết hạn ${hhmm})` : "Đã kết nối — access hết hạn, sẽ tự làm mới";
+      return expiry > Date.now() ? vt("Đã kết nối (access hết hạn {hhmm})", { hhmm }) : vt("Đã kết nối — access hết hạn, sẽ tự làm mới");
     } catch {
-      return "Hết hạn — cần kết nối lại";
+      return vt("Hết hạn — cần kết nối lại");
     }
   }
 
@@ -431,12 +432,12 @@ export class PieSettingTab extends PluginSettingTab {
   private async runConnect(f: FormState): Promise<void> {
     if (!f.ct.oauth) return;
     try {
-      new Notice("Đang mở trình duyệt để đăng nhập Google…");
+      new Notice(vt("Đang mở trình duyệt để đăng nhập Google…"));
       const bundle = await f.ct.oauth.authorize({ config: f.config });
       f.oauthBundle = JSON.stringify(bundle);
-      new Notice("Đã kết nối Google. Nhấn Lưu để hoàn tất.");
+      new Notice(vt("Đã kết nối Google. Nhấn Lưu để hoàn tất."));
     } catch (e) {
-      new Notice(`Kết nối Google thất bại: ${e instanceof Error ? e.message : String(e)}`);
+      new Notice(vt("Kết nối Google thất bại: {v0}", { v0: e instanceof Error ? e.message : String(e) }));
     }
     this.repaint();
   }

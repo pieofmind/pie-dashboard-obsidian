@@ -13,15 +13,16 @@ import { describeDrift, diffAgainstSnapshot, diffEntitySchema, driftSignature, f
 import { CollectionService } from "../data/collection-service";
 import { formatIncompatReason, formatNumber, formatWith, NUMBER_FORMATS, NUMBER_FORMAT_LABEL, NumberFormatKind } from "../data/number-format";
 import { AGG_LABEL } from "./labels";
+import { vt } from "../i18n";
 
 /** S17.4b — nhãn tiếng Việt cho màn hình sửa schema (`EditEntitySchemaModal`). */
 const FAMILY_LABEL: Record<"document" | "fact", string> = {
-  document: "Note — mỗi bản ghi là một note có danh tính",
-  fact: "Bảng — mỗi bản ghi là một hàng của bảng",
+  document: vt("Note — mỗi bản ghi là một note có danh tính"),
+  fact: vt("Bảng — mỗi bản ghi là một hàng của bảng"),
 };
 
 type SeFilter = "all" | "measure" | "dimension" | "override";
-const FILTERS: [SeFilter, string][] = [["all", "Tất cả"], ["measure", "Chỉ số"], ["dimension", "Phương diện"], ["override", "Đã ghi đè"]];
+const FILTERS: [SeFilter, string][] = [["all", vt("Tất cả")], ["measure", vt("Chỉ số")], ["dimension", vt("Phương diện")], ["override", vt("Đã ghi đè")]];
 const MEASURE_ONLY = new Set(["unit", "defaultAgg", "numberFormat", "status"]);
 const PROV_ATTRS = ["label", "role", "type", "unit", "defaultAgg", "numberFormat", "status", "rules"] as const;
 const SAMPLE_COUNT = 3;
@@ -29,8 +30,8 @@ const SAMPLE_COUNT = 3;
 const ROLE_OPTIONS = ["dimension", "measure"] as const;
 
 const ROLE_LABEL: Record<"dimension" | "measure", string> = {
-  dimension: "Phương diện",
-  measure: "Chỉ số",
+  dimension: vt("Phương diện"),
+  measure: vt("Chỉ số"),
 };
 
 const TYPE_ICON: Record<PropType, string> = {
@@ -44,19 +45,19 @@ const TYPE_ICON: Record<PropType, string> = {
 const TYPE_OPTIONS = ["text", "number", "date", "boolean", "unknown"] as const;
 
 const TYPE_LABEL: Record<PropType, string> = {
-  text: "Chữ",
-  number: "Số",
-  date: "Ngày",
-  boolean: "Đúng/Sai",
-  unknown: "Chưa rõ",
+  text: vt("Chữ"),
+  number: vt("Số"),
+  date: vt("Ngày"),
+  boolean: vt("Đúng/Sai"),
+  unknown: vt("Chưa rõ"),
 };
 
 /** AC3 — nhãn hiện nguồn gốc từng giá trị: người dùng khai / kho công bố / suy từ dữ liệu / mặc định. */
 const PROVENANCE_LABEL: Record<ProvenanceSource, string> = {
-  override: "Ghi đè",
-  published: "Từ kho công bố",
-  inferred: "Suy từ dữ liệu",
-  default: "Mặc định",
+  override: vt("Ghi đè"),
+  published: vt("Từ kho công bố"),
+  inferred: vt("Suy từ dữ liệu"),
+  default: vt("Mặc định"),
 };
 
 /**
@@ -133,9 +134,9 @@ export class EditEntitySchemaModal extends PdModal {
     const ic = hd.createDiv({ cls: "pd-cfgx-ic" });
     setIcon(ic, "database");
     const tt = hd.createDiv({ cls: "pd-cfgx-tt" });
-    tt.createDiv({ cls: "pd-cfgx-title", text: `Sửa schema — ${this.collection.name}` });
+    tt.createDiv({ cls: "pd-cfgx-title", text: vt("Sửa schema — {name}", { name: this.collection.name }) });
     this.kindEl = tt.createDiv({ cls: "pd-cfgx-kind" });
-    const close = hd.createEl("button", { cls: "pd-cfgx-x", attr: { "aria-label": "Đóng" } });
+    const close = hd.createEl("button", { cls: "pd-cfgx-x", attr: { "aria-label": vt("Đóng") } });
     setIcon(close, "x");
     close.onclick = () => this.close();
     const wrap = contentEl.createDiv({ cls: "pd-se-body" });
@@ -176,7 +177,7 @@ export class EditEntitySchemaModal extends PdModal {
   /** Thanh công cụ dựng MỘT lần (ô tìm giữ focus khi gõ); chỉ dải lọc vẽ lại theo số đếm. */
   private renderTools(host: HTMLElement): void {
     const tools = host.createDiv({ cls: "pd-se-tools" });
-    const q = tools.createEl("input", { cls: "pd-se-in pd-se-q", attr: { type: "text", placeholder: "Tìm Field…", "aria-label": "Tìm Field" } });
+    const q = tools.createEl("input", { cls: "pd-se-in pd-se-q", attr: { type: "text", placeholder: vt("Tìm Field…"), "aria-label": vt("Tìm Field") } });
     q.addEventListener("input", () => {
       this.query = q.value.trim().toLowerCase();
       this.paint();
@@ -184,10 +185,10 @@ export class EditEntitySchemaModal extends PdModal {
     this.segEl = tools.createDiv({ cls: "pd-cfgx-seg" });
     const legend = tools.createSpan({ cls: "pd-se-legend" });
     legend.createSpan({ cls: "pd-se-bar" });
-    legend.createSpan({ text: "Ghi đè" });
+    legend.createSpan({ text: vt("Ghi đè") });
     legend.createSpan({ cls: "pd-se-dot" });
-    legend.createSpan({ text: "Sửa chưa lưu" });
-    legend.createSpan({ cls: "pd-se-plain", text: "Ô trơn = mặc định" });
+    legend.createSpan({ text: vt("Sửa chưa lưu") });
+    legend.createSpan({ cls: "pd-se-plain", text: vt("Ô trơn = mặc định") });
   }
 
   /** Nhãn nguồn ngắn cho phụ đề: kiểu nguồn + đường dẫn/tên nếu có. */
@@ -231,13 +232,13 @@ export class EditEntitySchemaModal extends PdModal {
   /** #21 — ngưỡng Trạng thái 4 mức của Measure: mọi widget dùng Measure này tô cùng mức (widget được ghi đè). */
   private renderStatusRow(host: HTMLElement, key: string, cur: StatusScale | undefined): void {
     const row = host.createDiv({ cls: "pd-se-status" });
-    row.createSpan({ cls: "pd-se-status-lbl", text: "Trạng thái" });
+    row.createSpan({ cls: "pd-se-status-lbl", text: vt("Trạng thái") });
     const dir = row.createEl("select", { cls: "dropdown" });
-    [["", "Không tô"], ["up", "Càng cao càng tốt"], ["down", "Càng thấp càng tốt"]].forEach(([v, t]) => dir.createEl("option", { value: v, text: t }));
+    [["", vt("Không tô")], ["up", vt("Càng cao càng tốt")], ["down", vt("Càng thấp càng tốt")]].forEach(([v, t]) => dir.createEl("option", { value: v, text: t }));
     dir.value = cur?.dir ?? "";
     const inputs = (["over", "ok", "warn"] as const).map((k) => {
       const wrap = row.createSpan({ cls: "pd-se-status-in" });
-      wrap.createSpan({ text: { over: "Vượt", ok: "Tốt", warn: "Cảnh báo" }[k] + (k === "over" ? " (tuỳ chọn)" : "") });
+      wrap.createSpan({ text: { over: vt("Vượt"), ok: vt("Tốt"), warn: vt("Cảnh báo") }[k] + (k === "over" ? vt(" (tuỳ chọn)") : "") });
       const el = wrap.createEl("input", { type: "number", attr: { step: "any" } });
       el.value = cur?.[k] === undefined ? "" : String(cur[k]);
       return [k, el] as const;
@@ -248,23 +249,23 @@ export class EditEntitySchemaModal extends PdModal {
       for (const [k, el] of inputs) if (el.value !== "") raw[k] = Number(el.value);
       const parsed = parseStatusScale(raw);
       if (parsed) this.setFieldAttr(key, "status", parsed);
-      else new Notice('Ngưỡng chưa hợp lệ: cần "Tốt" và "Cảnh báo", và thứ tự đúng hướng (cao→thấp khi càng cao càng tốt).');
+      else new Notice(vt("Ngưỡng chưa hợp lệ: cần \"Tốt\" và \"Cảnh báo\", và thứ tự đúng hướng (cao→thấp khi càng cao càng tốt)."));
     };
     dir.onchange = commit;
     inputs.forEach(([, el]) => (el.onchange = commit));
-    row.createDiv({ cls: "pd-ap-hint", text: "Mức: vượt · tốt · cảnh báo · xấu (xấu = dưới ngưỡng cảnh báo)." });
+    row.createDiv({ cls: "pd-ap-hint", text: vt("Mức: vượt · tốt · cảnh báo · xấu (xấu = dưới ngưỡng cảnh báo).") });
   }
 
   /** #65 — quy tắc định dạng có điều kiện của Field: mọi widget dùng Field này tô cùng quy tắc (widget ghi đè được). */
   private renderRulesRow(host: HTMLElement, key: string, cur: CondRule[] | undefined): void {
     const row = host.createDiv({ cls: "pd-se-status pd-se-rules" });
-    row.createSpan({ cls: "pd-se-status-lbl", text: "Định dạng có điều kiện" });
+    row.createSpan({ cls: "pd-se-status-lbl", text: vt("Định dạng có điều kiện") });
     // Chỉ lưu phần hợp lệ; hàng gõ dở nằm trong bộ sửa tới khi đủ, đóng/mở lại thì chỉ còn phần đã lưu.
     renderCondRulesEditor(row.createDiv(), cur ?? [], (rules) => {
       const valid = parseCondRules(rules);
       this.draft = setFieldOverrideAttr(this.draft, key, "rules", valid.length ? valid : undefined);
       const n = this.changeCount(); // không vẽ lại cả bảng: ô đang gõ giữ con trỏ
-      this.countEl?.setText(n ? `${n} thay đổi` : "");
+      this.countEl?.setText(n ? vt("{n} thay đổi", { n }) : "");
     });
   }
 
@@ -281,9 +282,9 @@ export class EditEntitySchemaModal extends PdModal {
     // Ô trơn = mặc định/suy từ dữ liệu: không badge cho đỡ rối; chỉ Ghi đè + Từ kho công bố hiện nhãn.
     if (source === "override" || source === "published") meta.createSpan({ cls: `pd-se-badge is-${source}`, text: PROVENANCE_LABEL[source] });
     else meta.setAttribute("title", PROVENANCE_LABEL[source]);
-    if (changed) meta.createSpan({ cls: "pd-se-dot", attr: { title: "Sửa chưa lưu" } });
+    if (changed) meta.createSpan({ cls: "pd-se-dot", attr: { title: vt("Sửa chưa lưu") } });
     if (source === "override" && onReset) {
-      const reset = meta.createEl("button", { cls: "pd-se-reset", attr: { "aria-label": "Bỏ ghi đè", title: "Bỏ ghi đè" } });
+      const reset = meta.createEl("button", { cls: "pd-se-reset", attr: { "aria-label": vt("Bỏ ghi đè"), title: vt("Bỏ ghi đè") } });
       setIcon(reset, "rotate-ccw");
       reset.onclick = onReset;
     }
@@ -339,7 +340,7 @@ export class EditEntitySchemaModal extends PdModal {
     const isMeasure = f.role.value === "measure";
     const row = table.createDiv({ cls: "pd-se-tr", attr: { "data-key": k } });
     if (this.selected.has(k)) row.addClass("is-sel");
-    this.checkbox(row.createDiv({ cls: "pd-se-td pd-se-ck" }), this.selected.has(k), `Chọn ${k}`, (on) => this.toggleSelect([k], on));
+    this.checkbox(row.createDiv({ cls: "pd-se-td pd-se-ck" }), this.selected.has(k), vt("Chọn {k}", { k }), (on) => this.toggleSelect([k], on));
     // Ô tên: khe icon cố định · chữ (tên + mẫu) · khe phải cho nút ngưỡng — cùng khuôn ở mọi hàng để chữ thẳng hàng.
     const name = row.createDiv({ cls: "pd-se-td pd-se-name", attr: { "data-col": "key" } });
     setIcon(name.createSpan({ cls: "pd-se-ticon", attr: { title: TYPE_LABEL[f.type.value] } }), TYPE_ICON[f.type.value]);
@@ -349,7 +350,7 @@ export class EditEntitySchemaModal extends PdModal {
     const slot = name.createSpan({ cls: "pd-se-nameslot" });
     // #65 — mọi Field mở được Định dạng có điều kiện; Chỉ số có thêm ngưỡng Trạng thái.
     const open = this.openStatus === k;
-    const expLabel = isMeasure ? "Ngưỡng trạng thái và định dạng có điều kiện" : "Định dạng có điều kiện";
+    const expLabel = isMeasure ? vt("Ngưỡng trạng thái và định dạng có điều kiện") : vt("Định dạng có điều kiện");
     const exp = slot.createEl("button", { cls: "pd-se-reset pd-se-exp", attr: { "aria-label": expLabel, title: expLabel, "aria-expanded": String(open) } });
     setIcon(exp, open ? "chevron-down" : "chevron-up");
     exp.onclick = () => {
@@ -378,14 +379,14 @@ export class EditEntitySchemaModal extends PdModal {
     const allowed = aggsFor(f.type.value);
     this.selectCell(this.td(row, "defaultAgg", f.defaultAgg.source, () => this.setFieldAttr(k, "defaultAgg", undefined), this.isChanged(k, "defaultAgg")),
       f.defaultAgg.value && allowed.includes(f.defaultAgg.value) ? f.defaultAgg.value : "",
-      [["", "Chưa đặt"], ...allowed.map((a): [string, string] => [a, AGG_LABEL[a]])],
+      [["", vt("Chưa đặt")], ...allowed.map((a): [string, string] => [a, AGG_LABEL[a]])],
       (v) => this.setFieldAttr(k, "defaultAgg", v === "" ? undefined : (v as MeasureAgg)));
     // #35 — tên kiểu + giá trị mẫu của chính Field; kiểu không hợp đơn vị mờ kèm lý do.
     const unit = f.unit.value;
     const n = this.sampleNumber(k);
     this.selectCell(this.td(row, "numberFormat", f.numberFormat.source, () => this.setFieldAttr(k, "numberFormat", undefined), this.isChanged(k, "numberFormat")),
       f.numberFormat.value ?? "",
-      [["", `Tự động · ${formatWith(undefined, n, unit)}`], ...NUMBER_FORMATS.map((kind): [string, string, string?] => {
+      [["", vt("Tự động · {v0}", { v0: formatWith(undefined, n, unit) })], ...NUMBER_FORMATS.map((kind): [string, string, string?] => {
         const reason = formatIncompatReason(kind, unit);
         return [kind, `${NUMBER_FORMAT_LABEL[kind]} · ${reason ?? formatNumber(n, kind, unit)}`, reason];
       })],
@@ -413,10 +414,10 @@ export class EditEntitySchemaModal extends PdModal {
     host.empty();
 
     const read = this.readSchema();
-    if (read.status === "loading") host.createDiv({ cls: "pd-config-hint", text: "Đang tải…" });
+    if (read.status === "loading") host.createDiv({ cls: "pd-config-hint", text: vt("Đang tải…") });
     if (read.error) {
       // AC7 — không chặn màn hình, chỉ báo: schema vẫn hoà được từ 2 nhánh còn lại (override + suy).
-      host.createDiv({ cls: "pd-config-hint is-err", text: `Không đọc được nguồn (vẫn sửa được): ${read.error}` });
+      host.createDiv({ cls: "pd-config-hint is-err", text: vt("Không đọc được nguồn (vẫn sửa được): {error}", { error: read.error }) });
     }
 
     // S17.5 (AD-12 R5, AC1/AC3, sửa sau review) — HAI nhánh BỔ SUNG nhau, gộp chung một banner:
@@ -436,7 +437,7 @@ export class EditEntitySchemaModal extends PdModal {
     // AC6 — chỉ bắn Notice cho lệch CHƯA từng báo trong phiên mở modal này.
     const newDrift = filterUnseenDrift(drift, this.notifiedDrift);
     if (newDrift.length) {
-      new Notice(`Entity "${this.collection.name}": ${newDrift.length} field lệch schema với kho — xem chi tiết bên dưới.`);
+      new Notice(vt("Entity \"{name}\": {length} field lệch schema với kho — xem chi tiết bên dưới.", { name: this.collection.name, length: newDrift.length }));
       newDrift.forEach((d) => this.notifiedDrift.add(driftSignature(d)));
     }
 
@@ -456,7 +457,7 @@ export class EditEntitySchemaModal extends PdModal {
     });
 
     this.roleOf = new Map(schema.fields.map((f) => [f.key, f.role.value]));
-    this.kindEl?.setText(`Mỗi Field một hàng · chọn nhiều hàng để sửa cùng lúc · ${this.sourceText()} · ${schema.fields.length} Field`);
+    this.kindEl?.setText(vt("Mỗi Field một hàng · chọn nhiều hàng để sửa cùng lúc · {v0} · {length} Field", { v0: this.sourceText(), length: schema.fields.length }));
     const overridden = (f: FieldSpecWithProvenance) => PROV_ATTRS.some((a) => f[a].source === "override");
     const pass: Record<SeFilter, (f: FieldSpecWithProvenance) => boolean> = {
       all: () => true, measure: (f) => f.role.value === "measure", dimension: (f) => f.role.value === "dimension", override: overridden,
@@ -475,27 +476,27 @@ export class EditEntitySchemaModal extends PdModal {
 
     // Bảng: mỗi Field một hàng (sửa hàng loạt), Phương diện trước Chỉ số; cuộn ngang trong modal khi hẹp.
     if (!schema.fields.length) {
-      host.createDiv({ cls: "pd-config-hint", text: "Chưa có field nào." });
+      host.createDiv({ cls: "pd-config-hint", text: vt("Chưa có field nào.") });
     } else {
       const wrap = host.createDiv({ cls: "pd-se-scroll" });
       const table = wrap.createDiv({ cls: "pd-se-table", attr: { role: "table" } });
       const head = table.createDiv({ cls: "pd-se-thead" });
       const allKeys = visible.map((f) => f.key);
-      this.checkbox(head.createDiv({ cls: "pd-se-th pd-se-ck" }), allKeys.length > 0 && allKeys.every((k) => this.selected.has(k)), "Chọn tất cả", (on) => this.toggleSelect(allKeys, on));
-      ["Tên · mẫu", "Nhãn", "Vai trò", "Kiểu", "Đơn vị", "Gộp", "Định dạng số"].forEach((h) => head.createDiv({ cls: "pd-se-th", text: h }));
-      for (const [role, title] of [["dimension", "Phương diện"], ["measure", "Chỉ số"]] as const) {
+      this.checkbox(head.createDiv({ cls: "pd-se-th pd-se-ck" }), allKeys.length > 0 && allKeys.every((k) => this.selected.has(k)), vt("Chọn tất cả"), (on) => this.toggleSelect(allKeys, on));
+      [vt("Tên · mẫu"), vt("Nhãn"), vt("Vai trò"), vt("Kiểu"), vt("Đơn vị"), vt("Gộp"), vt("Định dạng số")].forEach((h) => head.createDiv({ cls: "pd-se-th", text: h }));
+      for (const [role, title] of [["dimension", vt("Phương diện")], ["measure", vt("Chỉ số")]] as const) {
         const group = visible.filter((f) => f.role.value === role);
         if (!group.length) continue;
         const keys = group.map((f) => f.key);
         const gh = table.createDiv({ cls: "pd-se-group" });
-        this.checkbox(gh, keys.every((k) => this.selected.has(k)), `Chọn cả nhóm ${title}`, (on) => this.toggleSelect(keys, on));
+        this.checkbox(gh, keys.every((k) => this.selected.has(k)), vt("Chọn cả nhóm {title}", { title }), (on) => this.toggleSelect(keys, on));
         gh.createSpan({ text: `${title} · ${group.length}` });
         group.forEach((f) => this.renderRow(table, f));
       }
-      if (!visible.length) table.createDiv({ cls: "pd-se-group", text: "Không có Field khớp." });
+      if (!visible.length) table.createDiv({ cls: "pd-se-group", text: vt("Không có Field khớp.") });
     }
     const n = this.changeCount();
-    this.countEl?.setText(n ? `${n} thay đổi` : "");
+    this.countEl?.setText(n ? vt("{n} thay đổi", { n }) : "");
   }
 
   /** Thanh khi đã chọn hàng: đếm, nhắc cột chỉ áp cho Chỉ số, Bỏ ghi đè cả loạt, Bỏ chọn. */
@@ -503,33 +504,33 @@ export class EditEntitySchemaModal extends PdModal {
     const sel = [...this.selected].filter((k) => this.roleOf.has(k));
     if (!sel.length) return;
     const bar = host.createDiv({ cls: "pd-se-bulk" });
-    bar.createEl("b", { text: `${sel.length} Field đã chọn` });
+    bar.createEl("b", { text: vt("{length} Field đã chọn", { length: sel.length }) });
     const nMeasure = sel.filter((k) => this.roleOf.get(k) === "measure").length;
     bar.createSpan({ cls: "pd-se-bulk-hint", text: sel.length > 1
-      ? "Sửa một ô sẽ áp cùng cột cho mọi hàng đã chọn" + (nMeasure && nMeasure < sel.length ? ` · Đơn vị, Gộp, Định dạng chỉ áp cho ${nMeasure} Chỉ số` : "")
-      : "Chọn thêm hàng để sửa cùng lúc" });
+      ? vt("Sửa một ô sẽ áp cùng cột cho mọi hàng đã chọn") + (nMeasure && nMeasure < sel.length ? vt(" · Đơn vị, Gộp, Định dạng chỉ áp cho {nMeasure} Chỉ số", { nMeasure }) : "")
+      : vt("Chọn thêm hàng để sửa cùng lúc") });
     bar.createDiv({ cls: "pd-cfgx-sp" });
-    bar.createEl("button", { cls: "pd-cfgx-btn", text: "Bỏ ghi đè" }).onclick = () => {
+    bar.createEl("button", { cls: "pd-cfgx-btn", text: vt("Bỏ ghi đè") }).onclick = () => {
       const drop = new Set(sel);
       this.draft = { ...this.draft, fields: (this.draft.fields ?? []).filter((f) => !drop.has(f.key)) };
       this.paint();
     };
-    bar.createEl("button", { cls: "pd-cfgx-btn", text: "Bỏ chọn" }).onclick = () => this.toggleSelect(sel, false);
+    bar.createEl("button", { cls: "pd-cfgx-btn", text: vt("Bỏ chọn") }).onclick = () => this.toggleSelect(sel, false);
   }
 
   private renderFooter(host: HTMLElement): void {
     const footer = host.createDiv({ cls: "pd-cfgx-ft" });
-    footer.createEl("button", { text: "Huỷ", cls: "pd-cfgx-btn" }).onclick = () => this.close();
+    footer.createEl("button", { text: vt("Huỷ"), cls: "pd-cfgx-btn" }).onclick = () => this.close();
     footer.createDiv({ cls: "pd-cfgx-sp" });
     this.countEl = footer.createSpan({ cls: "pd-se-count" });
-    const saveBtn = footer.createEl("button", { text: "Lưu", cls: "pd-cfgx-btn is-primary" });
+    const saveBtn = footer.createEl("button", { text: vt("Lưu"), cls: "pd-cfgx-btn is-primary" });
     saveBtn.onclick = async () => {
       const ok = await this.onSave(this.collection.id, this.draft);
       if (ok) {
         this.baseline = this.draft;
         this.paint();
-        new Notice("Đã lưu schema");
-      } else new Notice("Không lưu được schema");
+        new Notice(vt("Đã lưu schema"));
+      } else new Notice(vt("Không lưu được schema"));
     };
   }
 }

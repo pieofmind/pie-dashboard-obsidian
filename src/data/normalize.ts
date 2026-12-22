@@ -1,4 +1,5 @@
 import { CollectionItem, CollectionViewConfig, DataSourceKind, RawRecord } from "./source-types";
+import { vt } from "../i18n";
 
 function basename(path: string): string {
   const b = path.split("/").pop() || path;
@@ -17,7 +18,7 @@ export function normalize(
     const title =
       (typeof tp === "string" && tp.trim() ? tp : "") ||
       r.title ||
-      (r.path ? basename(r.path) : "(không tên)");
+      (r.path ? basename(r.path) : vt("(không tên)"));
     const coverKey = view.coverProp || "cover";
     const statusKey = view.statusProp || "status";
     return {

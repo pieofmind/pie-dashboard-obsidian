@@ -6,6 +6,7 @@ import { fillDailyTemplate } from "./home-models";
 import { convertFx, formatNumber, newNoteName, wikiSummaryUrl, type SearchQuery } from "./search-models";
 import { weatherText, type RemoteAsk } from "./search-answers";
 import type { Group } from "./search-sources";
+import { vt } from "../i18n";
 
 // Hình JSON các API ngoài trả về (chỉ những trường đọc tới).
 interface FxJson { rates?: Record<string, number> }
@@ -21,7 +22,7 @@ function loadRates(): Promise<Record<string, number>> {
   if (fxCache && Date.now() - fxCache.at < FX_TTL) return fxCache.rates;
   const rates = httpGetJson("https://open.er-api.com/v6/latest/USD", {}).then((r) => {
     const j = r as FxJson | null;
-    if (!j?.rates) throw new Error("Không đọc được bảng tỷ giá");
+    if (!j?.rates) throw new Error(vt("Không đọc được bảng tỷ giá"));
     return j.rates;
   });
   fxCache = { at: Date.now(), rates };
@@ -29,39 +30,39 @@ function loadRates(): Promise<Record<string, number>> {
   return rates;
 }
 
-export const netMsg = (e: unknown) => (isOffline() ? "Đang bật chế độ không ra mạng (Settings › Pie Dashboard)" : `Lỗi: ${(e as Error)?.message || String(e)}`);
+export const netMsg = (e: unknown) => (isOffline() ? vt("Đang bật chế độ không ra mạng (Settings › Pie Dashboard)") : vt("Lỗi: {v0}", { v0: (e as Error)?.message || String(e) }));
 
 export async function fxWikiGroup(q: SearchQuery, lang: string): Promise<Group> {
   if (q.kind === "fx") {
     const v = convertFx(await loadRates(), q.amount, q.from, q.to);
-    if (v === null) return { title: "Đổi tiền", items: [{ icon: "web", title: `Không có mã tiền ${q.from} hoặc ${q.to}` }] };
-    return { title: "Đổi tiền · open.er-api.com", items: [], calc: { expr: `${formatNumber(q.amount)} ${q.from} =`, value: `${formatNumber(v)} ${q.to}`, raw: Math.round(v * 100) / 100 } };
+    if (v === null) return { title: vt("Đổi tiền"), items: [{ icon: "web", title: vt("Không có mã tiền {from} hoặc {to}", { from: q.from, to: q.to }) }] };
+    return { title: vt("Đổi tiền · open.er-api.com"), items: [], calc: { expr: `${formatNumber(q.amount)} ${q.from} =`, value: `${formatNumber(v)} ${q.to}`, raw: Math.round(v * 100) / 100 } };
   }
   if (q.kind !== "wiki") return { title: "", items: [] };
   const url = wikiSummaryUrl(lang, q.text);
   const j = url ? ((await httpGetJson(url, {})) as WikiJson | null) : null;
   const page = j?.content_urls?.desktop?.page;
-  return { title: "Wikipedia", items: [{ icon: "web", title: j?.title || q.text, snippet: j?.extract || "Không có tóm tắt", verb: "Mở trang", run: page ? () => window.open(page) : undefined }] };
+  return { title: "Wikipedia", items: [{ icon: "web", title: j?.title || q.text, snippet: j?.extract || vt("Không có tóm tắt"), verb: vt("Mở trang"), run: page ? () => window.open(page) : undefined }] };
 }
 
 export async function askGroup(a: RemoteAsk): Promise<Group> {
   if (a.kind === "weather") {
     const geo = (await httpGetJson(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=vi&name=${encodeURIComponent(a.place)}`, {})) as GeoJson | null;
     const p = geo?.results?.[0];
-    if (!p) return { title: "Thời tiết", items: [{ icon: "web", title: `Không tìm thấy nơi "${a.place}"` }] };
+    if (!p) return { title: vt("Thời tiết"), items: [{ icon: "web", title: vt("Không tìm thấy nơi \"{place}\"", { place: a.place }) }] };
     const w = (await httpGetJson(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`, {})) as WeatherJson | null;
     const c = w?.current;
-    if (!c) throw new Error("Không đọc được thời tiết");
+    if (!c) throw new Error(vt("Không đọc được thời tiết"));
     const where = [p.name, p.country].filter(Boolean).join(", ");
-    return { title: "Thời tiết · open-meteo.com", items: [], calc: { expr: `${where} · ${weatherText(c.weather_code)}`, value: `${Math.round(c.temperature_2m)}°C · ẩm ${c.relative_humidity_2m}% · gió ${Math.round(c.wind_speed_10m)} km/h`, raw: c.temperature_2m } };
+    return { title: vt("Thời tiết · open-meteo.com"), items: [], calc: { expr: `${where} · ${weatherText(c.weather_code)}`, value: vt("{v0}°C · ẩm {relative_humidity_2m}% · gió {v2} km/h", { v0: Math.round(c.temperature_2m), relative_humidity_2m: c.relative_humidity_2m, v2: Math.round(c.wind_speed_10m) }), raw: c.temperature_2m } };
   }
   const j = (await httpGetJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=1d&interval=1d`, {})) as ChartJson | null;
   const m = j?.chart?.result?.[0]?.meta;
-  if (!m?.regularMarketPrice) return { title: "Cổ phiếu", items: [{ icon: "web", title: `Không có mã ${a.symbol}`, path: "Cổ phiếu Việt Nam thêm đuôi .VN, ví dụ VNM.VN" }] };
+  if (!m?.regularMarketPrice) return { title: vt("Cổ phiếu"), items: [{ icon: "web", title: vt("Không có mã {symbol}", { symbol: a.symbol }), path: vt("Cổ phiếu Việt Nam thêm đuôi .VN, ví dụ VNM.VN") }] };
   const prev = m.chartPreviousClose ?? m.previousClose;
   const ch = prev ? ((m.regularMarketPrice - prev) / prev) * 100 : null;
   const sign = ch === null ? "" : ` · ${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%`;
-  return { title: "Giá · Yahoo Finance", items: [], calc: { expr: `${m.symbol}${m.longName ? " · " + m.longName : ""}`, value: `${formatNumber(m.regularMarketPrice)} ${m.currency ?? ""}${sign}`, raw: m.regularMarketPrice } };
+  return { title: vt("Giá · Yahoo Finance"), items: [], calc: { expr: `${m.symbol}${m.longName ? " · " + m.longName : ""}`, value: `${formatNumber(m.regularMarketPrice)} ${m.currency ?? ""}${sign}`, raw: m.regularMarketPrice } };
 }
 
 export interface NewNoteCfg { folder?: unknown; template?: unknown; name?: unknown }
@@ -87,11 +88,11 @@ export async function createNote(app: App, cfg: NewNoteCfg, query: string): Prom
     if (tp) {
       const t = app.metadataCache.getFirstLinkpathDest(tp.replace(/\.md$/, ""), "") ?? app.vault.getAbstractFileByPath(normalizePath(tp));
       if (t instanceof TFile) body = fillDailyTemplate(await app.vault.read(t), name, fmt, "YYYY-MM-DD");
-      else new Notice(`Không thấy mẫu "${tp}", tạo note trống`);
+      else new Notice(vt("Không thấy mẫu \"{tp}\", tạo note trống", { tp }));
     }
     return await app.vault.create(path, body);
   } catch (e) {
-    new Notice(`Không tạo được note: ${(e as Error).message}`);
+    new Notice(vt("Không tạo được note: {message}", { message: (e as Error).message }));
     return null;
   }
 }

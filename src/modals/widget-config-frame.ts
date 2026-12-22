@@ -7,14 +7,15 @@ import type { CollectionService } from "../data/collection-service";
 import type { DashboardStore } from "../store";
 import { renderSafely } from "../widgets/widget-error";
 import { renderIconPickerControl } from "./icon-picker";
+import { vt } from "../i18n";
 
 export type ConfigTab = "content" | "style" | "layout";
-export const CONFIG_TABS: Array<[ConfigTab, string, string]> = [["content", "Nội dung", "pencil"], ["style", "Kiểu", "palette"], ["layout", "Bố cục", "layout-grid"]];
+export const CONFIG_TABS: Array<[ConfigTab, string, string]> = [["content", vt("Nội dung"), "pencil"], ["style", vt("Kiểu", undefined, "tab"), "palette"], ["layout", vt("Bố cục"), "layout-grid"]];
 /** Tiêu đề + icon sửa ở đầu cửa sổ → không lặp lại trong các tab. */
 export const HEADER_KEYS = new Set(["title", "icon"]);
 /** Ô bố cục của vỏ thẻ, mọi widget đều có. */
 export const LAYOUT_SHELL_FIELDS: WidgetField[] = [
-  { key: "quiet", label: "Gọn: ẩn nhãn loại và dòng mô tả của thẻ", type: "toggle", group: "layout" },
+  { key: "quiet", label: vt("Gọn: ẩn nhãn loại và dòng mô tả của thẻ"), type: "toggle", group: "layout" },
 ];
 export const tabOf = (f: WidgetField): ConfigTab => (f.group === "style" ? "style" : f.group === "layout" ? "layout" : "content");
 
@@ -24,19 +25,19 @@ export function renderConfigHeader(
   o: { cfg: Record<string, unknown>; def: WidgetDef; onChange: () => void; onClose: () => void }
 ): { setKind: (def: WidgetDef) => void } {
   const hd = host.createDiv({ cls: "pd-cfgx-hd" });
-  const ic = hd.createDiv({ cls: "pd-cfgx-ic", attr: { role: "button", "aria-label": "Đổi icon" } });
+  const ic = hd.createDiv({ cls: "pd-cfgx-ic", attr: { role: "button", "aria-label": vt("Đổi icon") } });
   const paintIcon = () => { ic.empty(); setIcon(ic, `${(o.cfg.icon || o.def.icon || "square") as string}`); };
   paintIcon();
   renderIconPickerControl({ host: ic, trigger: ic, value: `${(o.cfg.icon ?? "") as string}`, onChange: (name) => { o.cfg.icon = name; paintIcon(); o.onChange(); } });
   const tt = hd.createDiv({ cls: "pd-cfgx-tt" });
-  const input = tt.createEl("input", { cls: "pd-cfgx-title", attr: { type: "text", placeholder: o.def.title, "aria-label": "Tiêu đề widget" } });
+  const input = tt.createEl("input", { cls: "pd-cfgx-title", attr: { type: "text", placeholder: o.def.title, "aria-label": vt("Tiêu đề widget") } });
   input.value = typeof o.cfg.title === "string" ? o.cfg.title : o.def.title;
   input.addEventListener("input", () => { o.cfg.title = input.value; o.onChange(); });
   const kind = tt.createDiv({ cls: "pd-cfgx-kind" });
-  const close = hd.createEl("button", { cls: "pd-cfgx-x", attr: { "aria-label": "Đóng" } });
+  const close = hd.createEl("button", { cls: "pd-cfgx-x", attr: { "aria-label": vt("Đóng") } });
   setIcon(close, "x");
   close.onclick = o.onClose;
-  const setKind = (def: WidgetDef) => kind.setText(`${def.title} · bấm tên để đổi, bấm icon để chọn icon khác`);
+  const setKind = (def: WidgetDef) => kind.setText(vt("{title} · bấm tên để đổi, bấm icon để chọn icon khác", { title: def.title }));
   setKind(o.def);
   return { setKind };
 }
@@ -64,7 +65,7 @@ export function mountPreview(
   host: HTMLElement,
   o: { app: App; data?: CollectionService; store?: DashboardStore; def: () => WidgetDef; cfg: () => Record<string, unknown>; size?: { w: number; h: number } }
 ): { refresh: () => void; destroy: () => void } {
-  host.createDiv({ cls: "pd-cfgx-plab", text: "Xem trước" });
+  host.createDiv({ cls: "pd-cfgx-plab", text: vt("Xem trước") });
   const box = host.createDiv({ cls: "pd-cfgx-prevbox" });
   const shell = box.createDiv({ cls: "grid-stack-item-content pd-widget pd-cfgx-prev" });
   let cmp: Component | null = null;
@@ -109,12 +110,12 @@ export function renderConfigFooter(host: HTMLElement, o: { onDelete?: () => void
   if (o.onDelete) {
     const del = ft.createEl("button", { cls: "pd-cfgx-btn is-danger" });
     setIcon(del.createSpan(), "trash-2");
-    del.createSpan({ text: "Xoá widget" });
+    del.createSpan({ text: vt("Xoá widget") });
     del.onclick = o.onDelete;
   }
   ft.createDiv({ cls: "pd-cfgx-sp" });
-  const status = ft.createSpan({ cls: "pd-cfgx-status", text: "Đã lưu tự động" });
-  ft.createEl("button", { cls: "pd-cfgx-btn is-primary", text: "Xong" }).onclick = o.onDone;
+  const status = ft.createSpan({ cls: "pd-cfgx-status", text: vt("Đã lưu tự động") });
+  ft.createEl("button", { cls: "pd-cfgx-btn is-primary", text: vt("Xong") }).onclick = o.onDone;
   return { setStatus: (t) => status.setText(t) };
 }
 

@@ -18,6 +18,7 @@ import { resolveEntitySchema } from "./data/entity-schema";
 import { formatEn } from "./data/format-number";
 import { toLocalYmd } from "./data/local-date";
 import { str } from "./data/json-read";
+import { vt } from "./i18n";
 
 /**
  * #79 — bước 2 (Cấu hình) và bước 3 (Xem trước) của hộp "Kết nối nguồn dữ liệu" cho nguồn API JSON (màn 20 prototype).
@@ -65,7 +66,7 @@ export function exampleCall(d: ApiJsonDraft, now: Date): string {
   const r = monthToDate(now);
   const path = d.path.trim() || "/";
   const q = `${d.dateFrom.trim() || "date_from"}=${formatDateParam(r.from, d.dateFormat, "from")}&${d.dateTo.trim() || "date_to"}=${formatDateParam(r.to, d.dateFormat, "to")}`;
-  return `Ví dụ lần gọi: ${path}${path.includes("?") ? "&" : "?"}${q}`;
+  return vt("Ví dụ lần gọi: {path}{v1}{q}", { path, v1: path.includes("?") ? "&" : "?", q });
 }
 
 /** Lỗi Mảng dòng (đã dò mà mảng không có) — undefined khi chưa biết hoặc đúng. */
@@ -78,14 +79,14 @@ function rowsPathMessage(d: RowsDraft, host: RowsHost): string | undefined {
 
 /** Xem trước bị chặn: chưa có Mảng dòng, hoặc dò rồi mà mảng đó không có. */
 export function rowsBlocked(d: RowsDraft): boolean {
-  return !d.rowsPath.trim() || rowsPathMessage(d, "phản hồi") !== undefined;
+  return !d.rowsPath.trim() || rowsPathMessage(d, "phản hồi") /* i18n-ignore: khoá RowsHost */ !== undefined;
 }
 export const apiJsonBlocked = (d: ApiJsonDraft): boolean => rowsBlocked(d);
 
 const DATE_FORMATS: Array<{ value: ApiJsonDateFormat; label: string }> = [
   { value: "YYYY-MM-DD", label: "YYYY-MM-DD" },
   { value: "DD/MM/YYYY", label: "DD/MM/YYYY" },
-  { value: "unix", label: "Unix giây" },
+  { value: "unix", label: vt("Unix giây") },
 ];
 
 /** Lần gọi của wizard không treo: quá giờ chờ thì báo "Không kết nối được". */
@@ -95,12 +96,12 @@ function withTimeout<T>(p: Promise<T>, config: ApiJsonConfig): Promise<T> {
     try {
       return new URL(String(config.baseUrl)).hostname;
     } catch {
-      return "Nguồn";
+      return vt("Nguồn");
     }
   })();
   const t = new Promise<never>((_, reject) => {
     timer = window.setTimeout(
-      () => reject(new ApiJsonError("Không kết nối được", `${host} không phản hồi sau ${Math.round(REMOTE_FETCH_TIMEOUT_MS / 1000)} giây. Kiểm mạng hoặc URL gốc.`)),
+      () => reject(new ApiJsonError(vt("Không kết nối được"), vt("{host} không phản hồi sau {v1} giây. Kiểm mạng hoặc URL gốc.", { host, v1: Math.round(REMOTE_FETCH_TIMEOUT_MS / 1000) }))),
       REMOTE_FETCH_TIMEOUT_MS
     );
   });
@@ -108,7 +109,7 @@ function withTimeout<T>(p: Promise<T>, config: ApiJsonConfig): Promise<T> {
 }
 
 export const errText = (e: unknown): { title: string; detail: string } =>
-  e instanceof ApiJsonError ? { title: e.title, detail: e.detail } : { title: "Không đọc được nguồn", detail: e instanceof Error ? e.message : String(e) };
+  e instanceof ApiJsonError ? { title: e.title, detail: e.detail } : { title: vt("Không đọc được nguồn"), detail: e instanceof Error ? e.message : String(e) };
 
 export interface ApiJsonStep2Ctx {
   conns: Connection[];
@@ -149,12 +150,12 @@ export interface RowsPickerCtx {
 /** "Chọn mảng dòng" (dò một lần, liệt kê kiểu "Chọn bảng") + ô "Mảng dòng" nhập tay, lỗi ngay dưới ô. */
 export function renderRowsPicker(body: HTMLElement, ctx: RowsPickerCtx): void {
   const d = ctx.draft;
-  const pickWrap = field(body, "Chọn mảng dòng");
+  const pickWrap = field(body, vt("Chọn mảng dòng"));
   const sel = selectInput(pickWrap, { options: [ctx.pending], value: ctx.pending });
   sel.disabled = true;
   const pickHint = hint(pickWrap, ctx.hint);
 
-  const rowsWrap = field(body, "Mảng dòng");
+  const rowsWrap = field(body, vt("Mảng dòng"));
   const rowsIn = textInput(rowsWrap, { value: d.rowsPath, placeholder: "data.items" });
   const rowsSlot = rowsWrap.createDiv();
   const sync = (): void => {
@@ -175,13 +176,13 @@ export function renderRowsPicker(body: HTMLElement, ctx: RowsPickerCtx): void {
     if (!sel.isConnected || !p || p.pending) return;
     sel.empty();
     if (p.error) {
-      sel.createEl("option", { value: "", text: "— Không có danh sách —" });
-      pickHint.setText(`${ctx.failPrefix} ${p.error} Vẫn nhập tay Mảng dòng được.`);
+      sel.createEl("option", { value: "", text: vt("— Không có danh sách —") });
+      pickHint.setText(vt("{failPrefix} {error} Vẫn nhập tay Mảng dòng được.", { failPrefix: ctx.failPrefix, error: p.error }));
       pickHint.addClass("is-err");
     } else {
-      sel.createEl("option", { value: "", text: "— Chọn mảng dòng —" });
+      sel.createEl("option", { value: "", text: vt("— Chọn mảng dòng —") });
       for (const a of p.arrays ?? []) {
-        sel.createEl("option", { value: a.path, text: `${a.path || `(cả ${ctx.host})`} · ${formatEn(a.rows)} dòng · ${formatEn(a.cols)} cột` });
+        sel.createEl("option", { value: a.path, text: vt("{v0} · {v1} dòng · {v2} cột", { v0: a.path || vt("(cả {host})", { host: ctx.host === "file" ? vt("file") : vt("phản hồi") }), v1: formatEn(a.rows), v2: formatEn(a.cols) }) });
       }
       sel.disabled = false;
       sel.value = p.arrays?.some((a) => a.path === d.rowsPath.trim()) ? d.rowsPath.trim() : "";
@@ -222,21 +223,21 @@ export function renderRowsPicker(body: HTMLElement, ctx: RowsPickerCtx): void {
 export function renderApiJsonStep2(body: HTMLElement, ctx: ApiJsonStep2Ctx): void {
   const d = ctx.draft;
   if (!ctx.conns.length) {
-    body.createDiv({ cls: "pd-sw-hint", text: "Chưa có kết nối API JSON. Vào Settings › Pie Dashboard thêm trước." });
+    body.createDiv({ cls: "pd-sw-hint", text: vt("Chưa có kết nối API JSON. Vào Settings › Pie Dashboard thêm trước.") });
     ctx.setBlocked(true);
     return;
   }
-  const connWrap = field(body, "Kết nối");
+  const connWrap = field(body, vt("Kết nối"));
   selectInput(connWrap, {
     options: ctx.conns.map((c) => ({ value: c.id, label: c.label })),
     value: ctx.connectionId,
     onChange: (v) => ctx.onConn(v),
   });
 
-  const pathWrap = field(body, "Đường dẫn");
+  const pathWrap = field(body, vt("Đường dẫn"));
   const pathIn = textInput(pathWrap, { value: d.path, placeholder: "/reports/daily", onInput: (v) => (d.path = v) });
   pathIn.addEventListener("change", () => ctx.rerender()); // gõ xong (rời ô / Enter) → gọi thử Đường dẫn mới
-  hint(pathWrap, "Ghép sau URL gốc của kết nối.");
+  hint(pathWrap, vt("Ghép sau URL gốc của kết nối."));
 
   const resolved = ctx.resolve(ctx.connectionId);
   const config = (resolved?.config ?? {}) as ApiJsonConfig;
@@ -245,18 +246,18 @@ export function renderApiJsonStep2(body: HTMLElement, ctx: ApiJsonStep2Ctx): voi
     draft: d,
     key: JSON.stringify([ctx.connectionId, d.path.trim(), d.dateOn ? [d.dateFrom, d.dateTo, d.dateFormat] : null]),
     list: () => withTimeout(listApiJsonArrays(config, resolved?.secret, { path: d.path, ...(range ? { dateParams: apiJsonSource("", d).dateParams, range } : {}) }), config),
-    host: "phản hồi",
-    pending: "Đang gọi thử…",
-    hint: "Plugin gọi thử Đường dẫn một lần rồi liệt kê các mảng tìm được.",
-    failPrefix: "Không gọi thử được.",
+    host: "phản hồi", // i18n-ignore: khoá RowsHost
+    pending: vt("Đang gọi thử…"),
+    hint: vt("Plugin gọi thử Đường dẫn một lần rồi liệt kê các mảng tìm được."),
+    failPrefix: vt("Không gọi thử được."),
     setBlocked: (b) => ctx.setBlocked(b),
     onChange: () => ctx.onChange(),
   });
 
-  const dateWrap = field(body, "Tham số ngày");
+  const dateWrap = field(body, vt("Tham số ngày"));
   const seg = dateWrap.createDiv("pd-sw-seg");
-  const yes = seg.createEl("button", { cls: `pd-sw-seg-btn${d.dateOn ? " on" : ""}`, text: "Có" });
-  const no = seg.createEl("button", { cls: `pd-sw-seg-btn${d.dateOn ? "" : " on"}`, text: "Không" });
+  const yes = seg.createEl("button", { cls: `pd-sw-seg-btn${d.dateOn ? " on" : ""}`, text: vt("Có") });
+  const no = seg.createEl("button", { cls: `pd-sw-seg-btn${d.dateOn ? "" : " on"}`, text: vt("Không") });
   const setDate = (on: boolean) => () => {
     if (d.dateOn === on) return;
     d.dateOn = on;
@@ -267,14 +268,14 @@ export function renderApiJsonStep2(body: HTMLElement, ctx: ApiJsonStep2Ctx): voi
   hint(
     dateWrap,
     d.dateOn
-      ? "Gửi khoảng ngày theo bộ lọc ngày của Dashboard. Đổi bộ lọc ngày thì gọi lại API (kiểu Marketing)."
-      : "Lấy cả bảng đã gộp về một lần, lọc và cộng trên máy (kiểu Sale). Hợp với bảng vài nghìn dòng."
+      ? vt("Gửi khoảng ngày theo bộ lọc ngày của Dashboard. Đổi bộ lọc ngày thì gọi lại API (kiểu Marketing).")
+      : vt("Lấy cả bảng đã gộp về một lần, lọc và cộng trên máy (kiểu Sale). Hợp với bảng vài nghìn dòng.")
   );
   if (!d.dateOn) return;
 
-  textInput(field(body, "Tham số từ ngày"), { value: d.dateFrom, onInput: (v) => ((d.dateFrom = v), refreshExample()) });
-  textInput(field(body, "Tham số đến ngày"), { value: d.dateTo, onInput: (v) => ((d.dateTo = v), refreshExample()) });
-  const fmtWrap = field(body, "Định dạng ngày");
+  textInput(field(body, vt("Tham số từ ngày")), { value: d.dateFrom, onInput: (v) => ((d.dateFrom = v), refreshExample()) });
+  textInput(field(body, vt("Tham số đến ngày")), { value: d.dateTo, onInput: (v) => ((d.dateTo = v), refreshExample()) });
+  const fmtWrap = field(body, vt("Định dạng ngày"));
   selectInput(fmtWrap, {
     options: DATE_FORMATS,
     value: d.dateFormat,
@@ -285,7 +286,7 @@ export function renderApiJsonStep2(body: HTMLElement, ctx: ApiJsonStep2Ctx): voi
   pathIn.addEventListener("input", refreshExample);
 }
 
-const TYPE_LABEL: Record<PropType, string> = { date: "Ngày", number: "Số", text: "Chữ", boolean: "Đúng/sai", unknown: "Chưa rõ" };
+const TYPE_LABEL: Record<PropType, string> = { date: vt("Ngày"), number: vt("Số"), text: vt("Chữ"), boolean: vt("Đúng/sai"), unknown: vt("Chưa rõ") };
 
 /** Ô xem trước: số in kiểu en, còn lại chuỗi gọn. */
 function cell(v: unknown): string {
@@ -315,7 +316,7 @@ export async function renderApiJsonStep3(body: HTMLElement, ctx: ApiJsonStep3Ctx
   if (!ok) return;
   const note = body.createDiv("pd-sw-hint pd-aj-disk");
   setIcon(note.createSpan("pd-aj-disk-ic"), "clock");
-  note.createSpan({ text: "Lưu bản này xuống đĩa. Lần sau mở Dashboard hiện ngay, làm mới ngầm; mất mạng vẫn dùng bản đã lưu." });
+  note.createSpan({ text: vt("Lưu bản này xuống đĩa. Lần sau mở Dashboard hiện ngay, làm mới ngầm; mất mạng vẫn dùng bản đã lưu.") });
 }
 
 export interface RowsPreviewCtx {
@@ -330,7 +331,7 @@ export async function renderRowsPreview(body: HTMLElement, ctx: RowsPreviewCtx):
   head.createEl("b", { text: "Live preview" });
   const cnt = head.createSpan("pd-sw-cnt");
   const area = body.createDiv("pd-sw-pvarea");
-  area.createDiv({ cls: "pd-sw-loading", text: "Đang tải xem trước…" });
+  area.createDiv({ cls: "pd-sw-loading", text: vt("Đang tải xem trước…") });
   ctx.setBlocked(true);
   const s = ctx.source;
   let res: Awaited<ReturnType<RowsPreviewCtx["load"]>>;
@@ -339,7 +340,7 @@ export async function renderRowsPreview(body: HTMLElement, ctx: RowsPreviewCtx):
   } catch (e) {
     if (!area.isConnected) return false;
     const t = errText(e);
-    cnt.setText("Lỗi");
+    cnt.setText(vt("Lỗi"));
     cnt.addClass("is-err");
     area.empty();
     const st = area.createDiv("pd-sw-state err");
@@ -350,17 +351,17 @@ export async function renderRowsPreview(body: HTMLElement, ctx: RowsPreviewCtx):
   }
   if (!area.isConnected) return false;
   const cols = [...new Set(res.rows.flatMap((r) => Object.keys(r)))];
-  cnt.setText(`${formatEn(res.rows.length)} dòng · ${formatEn(cols.length)} cột · ${formatEn(Math.round(res.bytes / 1024))} KB · ${formatEn(res.ms)} ms`);
+  cnt.setText(vt("{v0} dòng · {v1} cột · {v2} KB · {v3} ms", { v0: formatEn(res.rows.length), v1: formatEn(cols.length), v2: formatEn(Math.round(res.bytes / 1024)), v3: formatEn(res.ms) }));
   area.empty();
   const sample = res.rows.slice(0, 200).map((properties) => ({ properties }) as CollectionItem);
   const types = Object.fromEntries(resolveEntitySchema(undefined, null, sample, s).fields.map((f) => [f.key, f.type])) as Record<string, PropType>;
   const schema = area.createDiv("pd-aj-schema");
   const sh = schema.createDiv("pd-sw-hint pd-aj-schema-h");
-  sh.createEl("b", { text: "Schema suy ra từ dữ liệu" });
-  sh.appendText(" · sửa Vai trò, Kiểu sau ở Sửa schema");
+  sh.createEl("b", { text: vt("Schema suy ra từ dữ liệu") });
+  sh.appendText(vt(" · sửa Vai trò, Kiểu sau ở Sửa schema"));
   const st = schema.createEl("table", { cls: "pd-sw-tbl" });
   const sr = st.createEl("tr");
-  ["Field", "Kiểu", "Mẫu"].forEach((h) => sr.createEl("th", { text: h }));
+  ["Field", vt("Kiểu"), vt("Mẫu")].forEach((h) => sr.createEl("th", { text: h }));
   for (const c of cols) {
     const tr = st.createEl("tr");
     tr.createEl("td").createEl("code", { text: c });

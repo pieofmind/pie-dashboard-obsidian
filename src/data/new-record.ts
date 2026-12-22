@@ -1,4 +1,5 @@
 import type { DataSourceDef } from "./source-types";
+import { vt } from "../i18n";
 
 /* ADR-0009 — plugin được TẠO Bản ghi mới từ note mẫu, không sửa/xoá dữ liệu có sẵn.
    File này là phần THUẦN (không Obsidian/DOM): quyết định có tạo được không, đặt ở đâu,
@@ -41,20 +42,20 @@ export function planNewRecord(source: DataSourceDef, blanks: string[] = []): New
 export function whyNoNewRecord(source: DataSourceDef): string {
   switch (source.kind) {
     case "property":
-      return "Nguồn chưa khai property nào — mở Sửa widget để khai trước.";
+      return vt("Nguồn chưa khai property nào — mở Sửa widget để khai trước.");
     case "task":
-      return "Nguồn là danh sách việc trong note — thêm một dòng việc ngay trong note đó.";
+      return vt("Nguồn là danh sách việc trong note — thêm một dòng việc ngay trong note đó.");
     case "tag":
-      return "Nguồn theo tag — tạo note rồi gắn tag, dashboard chưa tạo hộ được.";
+      return vt("Nguồn theo tag — tạo note rồi gắn tag, dashboard chưa tạo hộ được.");
     case "csv":
     case "mdtable":
     case "jsonfile":
-      return "Nguồn là bảng — thêm dòng ngay trong file bảng.";
+      return vt("Nguồn là bảng — thêm dòng ngay trong file bảng.");
     case "bases":
     case "dataview":
-      return "Nguồn là truy vấn — tạo note hợp truy vấn đó trong vault.";
+      return vt("Nguồn là truy vấn — tạo note hợp truy vấn đó trong vault.");
     default:
-      return "Nguồn nằm ở kho ngoài — thêm bản ghi ngay trong kho đó.";
+      return vt("Nguồn nằm ở kho ngoài — thêm bản ghi ngay trong kho đó.");
   }
 }
 
@@ -75,7 +76,7 @@ export function safeRecordName(raw: string): string {
     .trim()
     .replace(/^\.+/, "")
     .trim();
-  return clean || "Bản ghi mới";
+  return clean || vt("Bản ghi mới");
 }
 
 /** Đường dẫn note mới; `taken` = các đường dẫn đã có (trùng thì thêm " 2", " 3"…). */

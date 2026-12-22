@@ -3,6 +3,7 @@ import { parseFiltersJson } from "./filters-json";
 import type { AppliedEntry } from "./filter-session";
 import type { FilterClause } from "./source-types";
 import type { DateScopeInfo } from "./date-scope";
+import { vt } from "../i18n";
 
 export interface AppliedRow {
   /** own = bộ lọc riêng của Widget (chỉ xem); control = Bộ lọc trên Dashboard; cross = Cross-filter. */
@@ -31,8 +32,8 @@ export function appliedFilterRows(
   return [
     ...parseFiltersJson(ownJson).map((clause): AppliedRow => ({ kind: "own", clause, text: text(clause), removable: false })),
     ...entries.filter((e) => !(date && e.clause.range)).map((e): AppliedRow => ({ kind: e.kind, clause: e.clause, text: text(e.clause), removable: true })),
-    ...(date ? [{ kind: "date" as const, clause: date.clause, text: `Phạm vi ngày (${label(date.prop)}): ${date.text}${date.source === "default" ? " · mặc định" : ""}`, removable: !!date.clause }] : []),
-    ...(metrics ?? []).map((m): AppliedRow => ({ kind: "metric", key: m.key, text: `${m.key === "pick" ? "Chỉ số" : "Thanh trượt chỉ số"}: ${m.text}`, removable: true })),
-    ...(drill ? [{ kind: "drill" as const, text: `Xem chi tiết: ${drill.text}`, removable: drill.removable }] : []),
+    ...(date ? [{ kind: "date" as const, clause: date.clause, text: vt("Phạm vi ngày ({v0}): {text}{v2}", { v0: label(date.prop), text: date.text, v2: date.source === "default" ? vt(" · mặc định") : "" }), removable: !!date.clause }] : []),
+    ...(metrics ?? []).map((m): AppliedRow => ({ kind: "metric", key: m.key, text: `${m.key === "pick" ? vt("Chỉ số") : vt("Thanh trượt chỉ số")}: ${m.text}`, removable: true })),
+    ...(drill ? [{ kind: "drill" as const, text: vt("Xem chi tiết: {text}", { text: drill.text }), removable: drill.removable }] : []),
   ];
 }

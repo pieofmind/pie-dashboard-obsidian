@@ -10,6 +10,7 @@ import { hueRole } from "./chart-models";
 import { chip, h, icon, lifeCard, mono, str } from "./life-kit";
 import { str as toText } from "../data/json-read";
 import { loadBound } from "./bound-rows";
+import { vt, weekdayShort } from "../i18n";
 
 const INSET = "var(--pd-card-2)";
 
@@ -66,10 +67,10 @@ interface GoalRow {
 
 /** Mẫu wGoals của prototype (hiện khi CHƯA cấu hình goalsJson lẫn nguồn). */
 const DEFAULT_GOALS: GoalRow[] = [
-  { label: "Đọc 24 cuốn sách", value: 14, target: 24 },
-  { label: "Chạy 500 km", value: 342, target: 500 },
-  { label: "Tiết kiệm 100tr", value: 68, target: 100 },
-  { label: "Học xong 6 khóa", value: 3, target: 6 },
+  { label: vt("Đọc 24 cuốn sách"), value: 14, target: 24 },
+  { label: vt("Chạy 500 km"), value: 342, target: 500 },
+  { label: vt("Tiết kiệm 100tr"), value: 68, target: 100 },
+  { label: vt("Học xong 6 khóa"), value: 3, target: 6 },
 ].map((g) => ({ ...g, percent: Math.min(g.value / g.target, 1) * 100 }));
 
 /** % thời gian đã qua của năm hiện tại (dòng "Đã qua 63% thời gian của năm" của prototype — tính thật). */
@@ -92,34 +93,34 @@ export const goalTrackerWidget: WidgetDef = {
   type: "goal-tracker",
   title: "Goal Tracker",
   icon: "target",
-  desc: "Tiến độ mục tiêu theo mốc (vd. quý) — nhãn + % + progress bar",
+  desc: vt("Tiến độ mục tiêu theo mốc (vd. quý) — nhãn + % + progress bar"),
   defaultSize: { w: 3, h: 4 },
   category: "personal",
   switchGroup: "special",
   data: LIFE_DATA["goal-tracker"].cap,
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text", placeholder: "Mục tiêu năm 2026" },
+    { key: "title", label: vt("Tiêu đề"), type: "text", placeholder: vt("Mục tiêu năm 2026") },
     {
       key: "goalsJson",
-      label: "Các mục tiêu",
+      label: vt("Các mục tiêu"),
       type: "percent-items",
       itemFields: [
-        { key: "label", label: "Nhãn", type: "text" },
-        { key: "percent", label: "Phần trăm", type: "percent" },
+        { key: "label", label: vt("Nhãn"), type: "text" },
+        { key: "percent", label: vt("Phần trăm"), type: "percent" },
       ],
     },
     // #48 — property giá trị % nằm ở Ô dữ liệu (Chỉ số).
-    { key: "yearLine", label: "Hiện dòng \"Đã qua …% thời gian của năm\"", type: "toggle" },
+    { key: "yearLine", label: vt("Hiện dòng \"Đã qua …% thời gian của năm\""), type: "toggle" },
     ...sourceFields(),
   ],
   render(el, inst, ctx) {
     const c = lifeConfig("goal-tracker", inst.config);
     const body = lifeCard(el, {
-      title: str(c.title, `Mục tiêu năm ${new Date().getFullYear()}`),
+      title: str(c.title, vt("Mục tiêu năm {v0}", { v0: new Date().getFullYear() })),
       icon: "target",
       type: c.yearLine === false || c.yearLine === "false" ? "Goals" : "Yearly goals",
-      sub: c.title ? "" : "Tiến độ các mục tiêu lớn trong năm",
+      sub: c.title ? "" : vt("Tiến độ các mục tiêu lớn trong năm"),
       cls: "pdw-lp-goals",
     });
 
@@ -128,9 +129,9 @@ export const goalTrackerWidget: WidgetDef = {
       // Mục tiêu không theo năm (khoá học, dự án) thì dòng này sai nghĩa → tắt bằng `yearLine: false`.
       if (c.yearLine !== false && c.yearLine !== "false") {
         const elapsed = h(body, "div", "font-size:11px;color:var(--pd-muted);margin-bottom:14px");
-        elapsed.appendText("Đã qua ");
+        elapsed.appendText(vt("Đã qua "));
         h(elapsed, "b", "color:var(--pd-text)", `${yearElapsedPercent()}%`);
-        elapsed.appendText(" thời gian của năm");
+        elapsed.appendText(vt(" thời gian của năm"));
       }
       rows.slice(0, 6).forEach((g, i) => {
         const row = h(body, "div", "margin-bottom:14px");
@@ -162,7 +163,7 @@ export const goalTrackerWidget: WidgetDef = {
       // Đã gắn nguồn mà chưa có mục tiêu nào có valueProp → trạng thái trống (không vẽ số mẫu giả).
       if (!rows.length) {
         body.empty();
-        h(body, "div", "font-size:12px;color:var(--pd-muted);padding:18px 0;text-align:center", `Chưa có mục tiêu nào có property "${valueProp}"`);
+        h(body, "div", "font-size:12px;color:var(--pd-muted);padding:18px 0;text-align:center", vt("Chưa có mục tiêu nào có property \"{valueProp}\"", { valueProp }));
         return;
       }
       paint(rows);
@@ -178,7 +179,7 @@ interface EventRow {
 }
 
 const DEFAULT_EVENTS: EventRow[] = [
-  { text: "Nộp bài OOP", date: sampleDateStr(2) },
+  { text: vt("Nộp bài OOP"), date: sampleDateStr(2) },
   { text: "Meetup with friends", date: sampleDateStr(11) },
   { text: "Night out with friends", date: sampleDateStr(15) },
   { text: "Joy's birthday", date: sampleDateStr(16) },
@@ -199,33 +200,33 @@ export const reminderEventsWidget: WidgetDef = {
   switchGroup: "records",
   title: "Reminder / Events",
   icon: "bell",
-  desc: "Danh sách nhắc việc / sự kiện — nhập tay hoặc bind 1 nguồn vault",
+  desc: vt("Danh sách nhắc việc / sự kiện — nhập tay hoặc bind 1 nguồn vault"),
   defaultSize: { w: 3, h: 3 },
   category: "personal",
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text", placeholder: "Reminder / Events" },
+    { key: "title", label: vt("Tiêu đề"), type: "text", placeholder: "Reminder / Events" },
     {
       key: "eventsJson",
-      label: "Danh sách nhắc việc / sự kiện",
+      label: vt("Danh sách nhắc việc / sự kiện"),
       type: "date-items",
       itemFields: [
-        { key: "text", label: "Nội dung", type: "text" },
-        { key: "date", label: "Ngày", type: "date" },
+        { key: "text", label: vt("Nội dung"), type: "text" },
+        { key: "date", label: vt("Ngày"), type: "date" },
       ],
     },
-    { key: "dateProp", label: "Property ngày (khi bind collection)", type: "property-suggest", placeholder: "date" },
+    { key: "dateProp", label: vt("Property ngày (khi bind collection)"), type: "property-suggest", placeholder: "date" },
     ...sourceFields(),
   ],
   render(el, inst, ctx) {
     const c = inst.config;
     // Thiết kế wReminder (gallery Workspace): card + ô thêm mới + chuông màu theo độ gấp + chip số ngày.
-    const body = lifeCard(el, { title: toText(c.title || "Reminder / Events"), icon: "bell", type: "Nhắc việc", sub: "Nhắc việc + sự kiện sắp tới, gần nhất lên đầu", cls: "pdw-reminder" });
+    const body = lifeCard(el, { title: toText(c.title || "Reminder / Events"), icon: "bell", type: vt("Nhắc việc"), sub: vt("Nhắc việc + sự kiện sắp tới, gần nhất lên đầu"), cls: "pdw-reminder" });
     const list = h(body, "div");
 
     const paint = (rows: EventRow[]) => {
       list.empty();
       if (!rows.length) {
-        h(list, "div", "font-size:12px;color:var(--pd-muted);padding:18px 0;text-align:center", "Chưa có nhắc việc");
+        h(list, "div", "font-size:12px;color:var(--pd-muted);padding:18px 0;text-align:center", vt("Chưa có nhắc việc"));
         return;
       }
       const today = toLocalYmd(new Date());
@@ -241,7 +242,7 @@ export const reminderEventsWidget: WidgetDef = {
         if (day) mono(h(row, "span", "font-size:10.5px;color:var(--pd-faint)", `${day.slice(8, 10)}/${day.slice(5, 7)}`));
         else if (ev.date) mono(h(row, "span", "font-size:10.5px;color:var(--pd-faint)", ev.date));
         const cell = h(row, "span", "min-width:58px;flex:none;display:flex;justify-content:flex-end");
-        if (left !== null) chip(cell, left === 0 ? "Hôm nay" : left < 0 ? `Quá ${-left} ngày` : `${left} ngày`, tone, "white-space:nowrap");
+        if (left !== null) chip(cell, left === 0 ? vt("Hôm nay") : left < 0 ? vt("Quá {v0} ngày", { v0: -left }) : vt("{left} ngày", { left }), tone, "white-space:nowrap");
       });
     };
 
@@ -298,32 +299,32 @@ function parseTiles(input: unknown): TileItem[] {
  *  cũ "4 widget image cạnh nhau" vốn lệch ngang vì w=3/2/3/2 không chia đều 10 cột lưới ngoài. */
 export const tileRowWidget: WidgetDef = {
   type: "tile-row",
-  title: "Hàng ô ảnh (Tile-row)",
+  title: vt("Hàng ô ảnh (Tile-row)"),
   icon: "layout-grid",
-  desc: "N ô ảnh chia đều nhau trong 1 widget — icon+nhãn / ảnh / chân New page",
+  desc: vt("N ô ảnh chia đều nhau trong 1 widget — icon+nhãn / ảnh / chân New page"),
   defaultSize: { w: 10, h: 3 },
   category: "personal",
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề card (để trống = không có đầu card)", type: "text" },
+    { key: "title", label: vt("Tiêu đề card (để trống = không có đầu card)"), type: "text" },
     {
       key: "tilesJson",
-      label: "Các ô ảnh",
+      label: vt("Các ô ảnh"),
       type: "media-items",
       itemFields: [
-        { key: "label", label: "Nhãn", type: "text" },
+        { key: "label", label: vt("Nhãn"), type: "text" },
         { key: "icon", label: "Icon", type: "icon" },
-        { key: "img", label: "Ảnh", type: "vault-image" },
-        { key: "hue", label: "Tông màu", type: "hue" },
+        { key: "img", label: vt("Ảnh"), type: "vault-image" },
+        { key: "hue", label: vt("Tông màu"), type: "hue" },
       ],
     },
-    { key: "footer", label: "Chân mỗi ô", type: "text", placeholder: "New page" },
+    { key: "footer", label: vt("Chân mỗi ô"), type: "text", placeholder: "New page" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
     // Thiết kế wTileRow: card thường; tiêu đề card chỉ hiện khi đặt `title` (template cũ không có).
     const body = c.title
-      ? lifeCard(el, { title: toText(c.title), icon: "layout-grid", type: "Ô nhanh", sub: "", cls: "pdw-tilerow" })
+      ? lifeCard(el, { title: toText(c.title), icon: "layout-grid", type: vt("Ô nhanh"), sub: "", cls: "pdw-tilerow" })
       : (el.addClass("pdw", "pdw-lp", "pdw-tilerow"), el);
     const configured = parseTiles(c.tilesJson);
     const tiles = configured.length ? configured : DEFAULT_TILES;
@@ -359,7 +360,7 @@ export const tileRowWidget: WidgetDef = {
 
 /* ---------- academic-calendar ---------- */
 
-const DOW_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const DOW_LABELS = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
 
 /** Thứ 2 (00:00) của tuần chứa `d`. */
 function startOfWeek(d: Date): Date {
@@ -406,13 +407,13 @@ function sampleAcademicItems(): CollectionItem[] {
     };
   };
   return [
-    mk(0, "Assignment 1", "Computer Science", "Chưa làm"),
-    mk(0, "Assignment 2", "Computer Science", "Xong"),
-    mk(2, "Assignment 3", "OOP", "Xong"),
-    mk(3, "Assignment 4", "Data Structure", "Xong"),
-    mk(3, "Assignment 5", "Data Structure", "Xong"),
-    mk(4, "Assignment 6", "Data Structure", "Chưa làm"),
-    mk(5, "Assignment 7", "Data Structure", "Đang làm"),
+    mk(0, "Assignment 1", "Computer Science", vt("Chưa làm")),
+    mk(0, "Assignment 2", "Computer Science", vt("Xong")),
+    mk(2, "Assignment 3", "OOP", vt("Xong")),
+    mk(3, "Assignment 4", "Data Structure", vt("Xong")),
+    mk(3, "Assignment 5", "Data Structure", vt("Xong")),
+    mk(4, "Assignment 6", "Data Structure", vt("Chưa làm")),
+    mk(5, "Assignment 7", "Data Structure", vt("Đang làm")),
   ];
 }
 
@@ -423,22 +424,22 @@ export const academicCalendarWidget: WidgetDef = {
   switchGroup: "records",
   title: "Academic Calendar",
   icon: "calendar-days",
-  desc: "Lịch tuần 7 cột — assignment/exam theo ngày, bind 1 nguồn vault (dateProp)",
+  desc: vt("Lịch tuần 7 cột — assignment/exam theo ngày, bind 1 nguồn vault (dateProp)"),
   defaultSize: { w: 12, h: 4 },
   category: "data",
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text", placeholder: "Academic-Calendar" },
+    { key: "title", label: vt("Tiêu đề"), type: "text", placeholder: "Academic-Calendar" },
     // S26c — icon section + chip nguồn (đồng bộ collection widget) — Nguyên: "widget này k có icon và chip à?".
-    { key: "icon", label: "Icon (đầu tiêu đề)", type: "icon-pick" },
-    { key: "sourceTag", label: "Chip nguồn — để trống là tự lấy từ Entity", type: "text" },
-    { key: "dateProp", label: "Property ngày", type: "property-suggest", placeholder: "due" },
-    { key: "courseProp", label: "Property phụ (khoá học)", type: "property-suggest", placeholder: "course" },
+    { key: "icon", label: vt("Icon (đầu tiêu đề)"), type: "icon-pick" },
+    { key: "sourceTag", label: vt("Chip nguồn — để trống là tự lấy từ Entity"), type: "text" },
+    { key: "dateProp", label: vt("Property ngày"), type: "property-suggest", placeholder: "due" },
+    { key: "courseProp", label: vt("Property phụ (khoá học)"), type: "property-suggest", placeholder: "course" },
     ...sourceFields(),
   ],
   render(el, inst, ctx) {
     const c = inst.config;
     // Thiết kế wAcademicCal: card + dải tuần + nút ‹ › + 7 cột + chân nguồn (database + mono).
-    const body = lifeCard(el, { title: toText(c.title || "Academic calendar"), icon: (c.icon as string) || "calendar-days", type: "Lịch tuần", sub: "Bài tập theo hạn nộp trong tuần · chip trạng thái", cls: "pdw-acal" });
+    const body = lifeCard(el, { title: toText(c.title || "Academic calendar"), icon: (c.icon as string) || "calendar-days", type: vt("Lịch tuần"), sub: vt("Bài tập theo hạn nộp trong tuần · chip trạng thái"), cls: "pdw-acal" });
     const manualTag = (c.sourceTag as string) || "";
     const dateProp = toText(c.dateProp || "");
 
@@ -451,8 +452,8 @@ export const academicCalendarWidget: WidgetDef = {
       icon(b, ic);
       return b;
     };
-    const prevBtn = navBtn("chevron-left", "Tuần trước");
-    const nextBtn = navBtn("chevron-right", "Tuần sau");
+    const prevBtn = navBtn("chevron-left", vt("Tuần trước"));
+    const nextBtn = navBtn("chevron-right", vt("Tuần sau"));
 
     const grid = h(body, "div", "display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px");
     // Chân nguồn: chip tự suy từ Entity (deriveSourceTag) hoặc sourceTag gõ tay; chưa gắn nguồn thì ẩn.
@@ -558,12 +559,12 @@ function periodFraction(key: string, d: Date): number {
 /** E5b — Progress kỳ: thanh bar 15px (bar trái flex + nhãn phải), live 1s. Khớp mockup sb-prog. */
 export const periodProgressWidget: WidgetDef = {
   type: "period-progress",
-  title: "Tiến độ kỳ (Year/Month/Week)",
+  title: vt("Tiến độ kỳ (Year/Month/Week)"),
   icon: "hourglass",
-  desc: "Thanh % Year / Month / Week — bar trái, nhãn phải, live theo giây",
+  desc: vt("Thanh % Year / Month / Week — bar trái, nhãn phải, live theo giây"),
   defaultSize: { w: 2, h: 2 },
   category: "personal",
-  fields: [{ key: "rows", label: "Hàng (year,month,week,day)", type: "text", placeholder: "year,month,week" }],
+  fields: [{ key: "rows", label: vt("Hàng (year,month,week,day)"), type: "text", placeholder: "year,month,week" }],
   render(el, inst) {
     const c = inst.config;
     el.addClass("pdw", "pdw-period");

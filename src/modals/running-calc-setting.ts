@@ -3,6 +3,7 @@
 import { Setting } from "obsidian";
 import type { DataSpec, RunningCalc } from "../data/source-types";
 import { RUNNING_CALCS, RUNNING_CALC_LABEL } from "../data/running-calc";
+import { vt } from "../i18n";
 
 export interface RunningCalcCtx {
   spec: () => DataSpec;
@@ -14,11 +15,11 @@ export function renderRunningCalc(container: HTMLElement, i: number, ctx: Runnin
   const m = ctx.spec().measures[i];
   if (!m) return;
   new Setting(container)
-    .setName("Phép tính")
-    .setDesc("Tính sau khi gộp, theo thứ tự hàng đang sắp xếp và riêng từng nhóm Breakdown. Dòng \"Khác\" không tham gia. % trên tổng chọn ở phép gộp.")
+    .setName(vt("Phép tính"))
+    .setDesc(vt("Tính sau khi gộp, theo thứ tự hàng đang sắp xếp và riêng từng nhóm Breakdown. Dòng \"Khác\" không tham gia. % trên tổng chọn ở phép gộp."))
     .addDropdown((d) => {
       d.selectEl.addClass("pd-cfg-select");
-      d.addOption("", "Không");
+      d.addOption("", vt("Không"));
       RUNNING_CALCS.forEach((c) => { d.addOption(c, RUNNING_CALC_LABEL[c]); });
       d.setValue(m.calc ?? "").onChange((v) => {
         const spec = ctx.spec();

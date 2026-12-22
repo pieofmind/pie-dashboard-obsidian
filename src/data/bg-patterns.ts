@@ -1,10 +1,11 @@
+import { vt } from "../i18n";
 // Nền SVG trang trí (prototype/bg-layout-v1.html, anh duyệt 20/11): hình tự vẽ, màu chỉ là tên biến CSS
 // (--pdbg-1..3, --pdbg-light, --pdbg-c1..5) nên đổi màu nhấn không phải vẽ lại. Hàm thuần, test trong Node.
 export const BG_PATTERNS = [
-  ["blobs", "Mảng màu"],
-  ["ridges", "Đồi đêm"],
-  ["topo", "Đồng mức"],
-  ["flowers", "Đồi hoa"],
+  ["blobs", vt("Mảng màu")],
+  ["ridges", vt("Đồi đêm")],
+  ["topo", vt("Đồng mức")],
+  ["flowers", vt("Đồi hoa")],
 ] as const;
 export type BgPattern = (typeof BG_PATTERNS)[number][0];
 export const isBgPattern = (v: unknown): v is BgPattern => BG_PATTERNS.some(([k]) => k === v);

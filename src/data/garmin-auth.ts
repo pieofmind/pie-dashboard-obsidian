@@ -1,6 +1,7 @@
 import { httpReq } from "./remote-http";
 import type { RawRecord } from "./source-types";
 import { at } from "./json-read";
+import { vt } from "../i18n";
 
 /** Base URL của Garmin Connect Personal API (bản quốc tế). */
 export const GARMIN_BASE_URL = "https://personal.connectapi.garmin.com";
@@ -43,7 +44,7 @@ export function clearGarminCache(connectionId?: string): void {
 /** Đổi Personal API Key lấy 24h Bearer token từ endpoint chính thức của Garmin. */
 export async function exchangeGarminToken(apiKey: string): Promise<string> {
   const key = apiKey.trim();
-  if (!key) throw new Error("Garmin API: Chưa cấu hình Personal API Key");
+  if (!key) throw new Error(vt("Garmin API: Chưa cấu hình Personal API Key"));
 
   const cached = tokenCache.get(key);
   if (cached && Date.now() < cached.expiresAt) {
@@ -70,7 +71,7 @@ export async function exchangeGarminToken(apiKey: string): Promise<string> {
   }
 
   if (!token) {
-    throw new Error("Garmin API: Không lấy được Bearer token từ phản hồi server");
+    throw new Error(vt("Garmin API: Không lấy được Bearer token từ phản hồi server"));
   }
 
   tokenCache.set(key, {

@@ -1,5 +1,6 @@
 // Helper thuần của CollectionService (tách file cho < 800 dòng): thời hạn không-tiến-triển, khoá nguồn, canonical key.
 import type { DataSourceDef } from "./source-types";
+import { vt } from "../i18n";
 
 /**
  * Chạy `start(poke)` với thời hạn KHÔNG CÓ TIẾN TRIỂN: mỗi lần `poke()` (một trang về) đếm lại từ đầu; im lặng quá `ms`
@@ -12,7 +13,7 @@ export function withIdleTimeout<T>(start: (poke: () => void) => Promise<T>, ms: 
   const idle = new Promise<never>((_, reject) => (stall = reject));
   const poke = (): void => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => stall(new Error(`Nguồn không trả lời sau ${Math.round(ms / 1000)} giây`)), ms);
+    timer = window.setTimeout(() => stall(new Error(vt("Nguồn không trả lời sau {v0} giây", { v0: Math.round(ms / 1000) }))), ms);
   };
   poke();
   return Promise.race([start(poke), idle]).finally(() => window.clearTimeout(timer));
@@ -28,7 +29,7 @@ export function connectionHost(config: Record<string, unknown> | undefined): str
       /* URL hỏng: thử giá trị kế */
     }
   }
-  return "Nguồn";
+  return vt("Nguồn");
 }
 
 /** #79 — nguồn như Entity lưu (bỏ khoảng ngày service gắn lúc tải): trạng thái "Cập nhật lúc" và xoá số đã lưu theo nó. */

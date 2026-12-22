@@ -3,6 +3,7 @@ import { chip, deltaChip, h, mono } from "./life-kit";
 import { svgEl, svgIn } from "./dc-kit";
 import { seriesColor } from "./chart-models";
 import * as M from "./dc-1-models";
+import { vt } from "../i18n";
 
 /* ============================================================
    Data & Charts — thẻ 1–8 (gallery "Widget Gallery (Data & Charts)"):
@@ -20,10 +21,10 @@ function targetLegend(body: HTMLElement, style: string, sw: string, mark: string
   const lg = h(body, "div", style);
   const a = h(lg, "span");
   h(a, "i", sw);
-  a.appendText("Thực tế");
+  a.appendText(vt("Thực tế"));
   const b = h(lg, "span");
   h(b, "i", mark);
-  b.appendText("Mục tiêu");
+  b.appendText(vt("Mục tiêu"));
 }
 
 /** miniSpark() của prototype (76×26, vùng 13% + nét 1.7). */
@@ -58,11 +59,11 @@ export function paintKpiGauges(body: HTMLElement, rows: M.KpiRow[]): void {
     }
     svgEl(s, "text", { x: cx, y: cy - 5, "text-anchor": "middle", "font-size": k.v.length > 6 ? 17 : 20, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--pd-text)", "letter-spacing": -0.8 }, k.v);
     const foot = mono(h(cell, "div", "font-size:10.5px;margin-top:2px;text-align:center;white-space:nowrap"));
-    if (st.pct == null) h(foot, "span", "color:var(--pd-muted)", "— chưa đặt mục tiêu");
+    if (st.pct == null) h(foot, "span", "color:var(--pd-muted)", vt("— chưa đặt mục tiêu"));
     else {
       h(foot, "b", `color:${st.c};font-weight:700`, M.pctLbl(st.pct));
       foot.appendText(" ");
-      h(foot, "span", "color:var(--pd-muted)", `mục tiêu ${k.goal}`);
+      h(foot, "span", "color:var(--pd-muted)", vt("mục tiêu {goal}", { goal: k.goal }));
     }
   });
 }
@@ -83,7 +84,7 @@ export function paintKpiRings(body: HTMLElement, rows: M.KpiRow[]): void {
     svgEl(s, "circle", { cx, cy, r: R, fill: "none", stroke: "var(--pd-hair)", "stroke-width": sw });
     svgEl(s, "circle", { cx, cy, r: R, fill: "none", stroke: st.c, "stroke-width": sw, "stroke-linecap": "round", "stroke-dasharray": `${len.toFixed(1)} ${(C - len).toFixed(1)}`, transform: `rotate(-90 ${cx} ${cy})` });
     svgEl(s, "text", { x: cx, y: cy - 1, "text-anchor": "middle", "font-size": 21, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--pd-text)" }, M.pctLbl(st.pct));
-    svgEl(s, "text", { x: cx, y: cy + 15, "text-anchor": "middle", "font-size": 9.5, fill: "var(--pd-muted)" }, "đạt mục tiêu");
+    svgEl(s, "text", { x: cx, y: cy + 15, "text-anchor": "middle", "font-size": 9.5, fill: "var(--pd-muted)" }, vt("đạt mục tiêu"));
     const cap = h(cell, "div", "text-align:center");
     h(cap, "div", "font-size:12px;font-weight:600", k.label);
     mono(h(cap, "div", "font-size:10.5px;color:var(--pd-muted)", k.goal ? `${k.v} / ${k.goal}` : k.v));
@@ -110,7 +111,7 @@ export function paintActualTarget(body: HTMLElement, rows: M.KpiRow[]): void {
     const bar = h(row, "div", "position:relative;height:14px;background:var(--pd-hair);border-radius:99px;overflow:hidden");
     h(bar, "div", `position:absolute;inset:0 auto 0 0;width:${((r.a / mx) * 100).toFixed(1)}%;background:${st.c};border-radius:99px`);
     const mark = h(row, "div", "position:relative;height:0");
-    h(mark, "div", `position:absolute;left:${((t / mx) * 100).toFixed(1)}%;top:-17px;width:2px;height:20px;background:var(--pd-text);transform:translateX(-1px)`).setAttribute("title", "Mục tiêu");
+    h(mark, "div", `position:absolute;left:${((t / mx) * 100).toFixed(1)}%;top:-17px;width:2px;height:20px;background:var(--pd-text);transform:translateX(-1px)`).setAttribute("title", vt("Mục tiêu"));
   });
   targetLegend(wrap, "display:flex;gap:14px;font-size:10.5px;color:var(--pd-muted);margin-top:4px", "display:inline-block;width:14px;height:8px;border-radius:calc(2 * var(--pd-ru));background:var(--pd-accent);vertical-align:middle;margin-right:5px", "display:inline-block;width:2px;height:12px;background:var(--pd-text);vertical-align:middle;margin-right:6px");
 }
@@ -146,7 +147,7 @@ export function paintTiles(body: HTMLElement, rows: M.KpiRow[]): void {
     const bar = h(cell, "div", "height:6px;background:var(--pd-hair);border-radius:99px;overflow:hidden");
     h(bar, "div", `height:100%;width:${(frac * 100).toFixed(0)}%;background:${st.c};border-radius:99px`);
     const foot = h(cell, "div", "display:flex;justify-content:space-between;align-items:center;font-size:11px");
-    mono(chip(foot, `${M.pctLbl(st.pct)} mục tiêu`, st.c, "font-weight:700"));
+    mono(chip(foot, vt("{v0} mục tiêu", { v0: M.pctLbl(st.pct) }), st.c, "font-weight:700"));
     if (k.delta) mono(h(foot, "span", "color:var(--pd-muted)", `${k.dir === "down" ? "▼" : "▲"} ${k.delta}`));
   });
 }

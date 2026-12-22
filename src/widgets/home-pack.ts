@@ -5,6 +5,7 @@ import { openNote } from "../prefs";
 import { dailyNotePath, dailyParts, fillDailyTemplate, flattenBookmarks, relWhen, splitFrontmatter, toggleTaskLine, type BookmarkItem } from "./home-models";
 import { fileKind } from "./search-models";
 import { ICON } from "./search-sources";
+import { vt } from "../i18n";
 
 const num = (v: unknown, d: number) => (typeof v === "number" && v > 0 ? Math.floor(v) : d);
 
@@ -35,14 +36,14 @@ function empty(el: HTMLElement, icon: string, title: string, text: string): void
 
 export const recentFilesWidget: WidgetDef = {
   type: "recent-files",
-  title: "File gần đây",
+  title: vt("File gần đây"),
   icon: "history",
-  desc: "Các file mở gần nhất trong vault, chia hôm nay và trước đó, bấm để mở lại",
+  desc: vt("Các file mở gần nhất trong vault, chia hôm nay và trước đó, bấm để mở lại"),
   defaultSize: { w: 4, h: 5 },
   category: "personal",
   fields: [
-    { key: "limit", label: "Số file hiện", type: "number", placeholder: "8" },
-    { key: "notesOnly", label: "Chỉ note .md", type: "toggle" },
+    { key: "limit", label: vt("Số file hiện"), type: "number", placeholder: "8" },
+    { key: "notesOnly", label: vt("Chỉ note .md"), type: "toggle" },
   ],
   render(el, inst, ctx) {
     el.addClass("pdw", "pdw-hm");
@@ -52,12 +53,12 @@ export const recentFilesWidget: WidgetDef = {
       .map((p) => app.vault.getAbstractFileByPath(p))
       .filter((f): f is TFile => f instanceof TFile && (inst.config.notesOnly === true ? f.extension === "md" : fileKind(f.path) !== "other"))
       .slice(0, limit);
-    if (!files.length) { empty(el, "history", "Chưa mở file nào", "File anh mở gần đây sẽ hiện ở đây."); return; }
+    if (!files.length) { empty(el, "history", vt("Chưa mở file nào"), vt("File anh mở gần đây sẽ hiện ở đây.")); return; }
     const now = Date.now();
     const today = new Date(now).toDateString();
     const isToday = (f: TFile) => new Date(f.stat.mtime).toDateString() === today;
     const list = el.createDiv({ cls: "pdw-hm-list" });
-    for (const [label, part] of [["Hôm nay", files.filter(isToday)], ["Trước đó", files.filter((f) => !isToday(f))]] as const) {
+    for (const [label, part] of [[vt("Hôm nay"), files.filter(isToday)], [vt("Trước đó"), files.filter((f) => !isToday(f))]] as const) {
       if (!part.length) continue;
       group(list, label);
       for (const f of part) {
@@ -84,29 +85,29 @@ function bookmarkItems(app: App): BookmarkItem[] | null {
 
 export const bookmarksWidget: WidgetDef = {
   type: "bookmarks",
-  title: "Đánh dấu",
+  title: vt("Đánh dấu"),
   icon: "bookmark",
-  desc: "Note, thư mục, link và tìm kiếm đã đánh dấu (Bookmarks của Obsidian), chia theo nhóm",
+  desc: vt("Note, thư mục, link và tìm kiếm đã đánh dấu (Bookmarks của Obsidian), chia theo nhóm"),
   defaultSize: { w: 4, h: 5 },
   category: "personal",
-  integrates: [{ id: "bookmarks", name: "Bookmarks (lõi Obsidian)", required: true }],
-  fields: [{ key: "group", label: "Chỉ nhóm (để trống = tất cả)", type: "text" }],
+  integrates: [{ id: "bookmarks", name: vt("Bookmarks (lõi Obsidian)"), required: true }],
+  fields: [{ key: "group", label: vt("Chỉ nhóm (để trống = tất cả)"), type: "text" }],
   render(el, inst, ctx) {
     el.addClass("pdw", "pdw-hm");
     const app = ctx.app;
     const items = bookmarkItems(app);
-    if (!items) { empty(el, "bookmark", "Bookmarks đang tắt", "Bật plugin lõi Bookmarks trong Cài đặt › Core plugins."); return; }
+    if (!items) { empty(el, "bookmark", vt("Bookmarks đang tắt"), vt("Bật plugin lõi Bookmarks trong Cài đặt › Core plugins.")); return; }
     const want = typeof inst.config.group === "string" ? inst.config.group.trim() : "";
     const rows = flattenBookmarks(items).filter((r) => !want || r.group === want);
     if (!rows.length) {
-      empty(el, "bookmark", want ? `Nhóm "${want}" chưa có mục nào` : "Chưa đánh dấu note nào", 'Bấm biểu tượng dấu trang ở góc note, hoặc gõ lệnh "Bookmark…". Note sẽ hiện ở đây.');
+      empty(el, "bookmark", want ? vt("Nhóm \"{want}\" chưa có mục nào", { want }) : vt("Chưa đánh dấu note nào"), vt("Bấm biểu tượng dấu trang ở góc note, hoặc gõ lệnh \"Bookmark…\". Note sẽ hiện ở đây."));
     } else {
       const list = el.createDiv({ cls: "pdw-hm-list" });
       let last: string | undefined = "\u0000";
       for (const r of rows) {
         if (r.group !== last) { last = r.group; if (r.group) group(list, r.group, "folder"); }
         const k = r.kind === "url" ? "web" : r.kind === "search" ? "tag" : r.kind === "folder" ? "folder" : fileKind(r.target);
-        const sub = r.kind === "url" ? r.target.replace(/^https?:\/\//, "").replace(/\/$/, "") : r.kind === "search" ? "tìm kiếm đã lưu" : r.kind === "folder" ? "thư mục" : r.target.includes("/") ? r.target.slice(0, r.target.lastIndexOf("/")) : "/";
+        const sub = r.kind === "url" ? r.target.replace(/^https?:\/\//, "").replace(/\/$/, "") : r.kind === "search" ? vt("tìm kiếm đã lưu") : r.kind === "folder" ? vt("thư mục") : r.target.includes("/") ? r.target.slice(0, r.target.lastIndexOf("/")) : "/";
         item(list, k, r.label, sub, null, () => {
           if (r.kind === "url") window.open(r.target);
           else if (r.kind === "search") corePlugin<{ openGlobalSearch?: (q: string) => void }>(app, "global-search")?.instance?.openGlobalSearch?.(r.target);
@@ -137,16 +138,16 @@ async function createDaily(app: App, path: string, title: string, opts: DailyOpt
   return app.vault.create(path, tpl + extra);
 }
 
-const DOW = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const DOW = [vt("Chủ nhật"), vt("Thứ Hai"), vt("Thứ Ba"), vt("Thứ Tư"), vt("Thứ Năm"), vt("Thứ Sáu"), vt("Thứ Bảy")];
 
 export const dailyNoteWidget: WidgetDef = {
   type: "daily-note",
-  title: "Note hôm nay",
+  title: vt("Note hôm nay"),
   icon: "calendar-check",
-  desc: "Note hằng ngày ngay trên dashboard: tick việc, ghi nhanh, xem ngày khác, sửa tại chỗ",
+  desc: vt("Note hằng ngày ngay trên dashboard: tick việc, ghi nhanh, xem ngày khác, sửa tại chỗ"),
   defaultSize: { w: 4, h: 7 },
   category: "personal",
-  integrates: [{ id: "daily-notes", name: "Daily notes (lõi Obsidian)" }],
+  integrates: [{ id: "daily-notes", name: vt("Daily notes (lõi Obsidian)") }],
   render(el, _inst, ctx) {
     el.addClass("pdw", "pdw-hm", "pdw-dn");
     const app = ctx.app;
@@ -162,7 +163,7 @@ export const dailyNoteWidget: WidgetDef = {
     const body = el.createDiv({ cls: "pdw-dn-body" });
     const quick = el.createEl("label", { cls: "pdw-dn-quick" });
     setIcon(quick.createSpan(), "plus");
-    const qin = quick.createEl("input", { type: "text", attr: { placeholder: "Thêm việc hoặc ghi nhanh, Enter để lưu", "aria-label": "Thêm việc" } });
+    const qin = quick.createEl("input", { type: "text", attr: { placeholder: vt("Thêm việc hoặc ghi nhanh, Enter để lưu"), "aria-label": vt("Thêm việc") } });
 
     const day = () => window.moment().startOf("day").add(offset, "days");
     const pathOf = () => normalizePath(dailyNotePath(opts.folder, day().format(opts.format)));
@@ -173,19 +174,19 @@ export const dailyNoteWidget: WidgetDef = {
       b.onclick = fn;
       return b;
     };
-    const editBtn = iconBtn(acts, "pencil", "Sửa tại chỗ", () => void (editing ? draw() : showEdit()));
-    iconBtn(acts, "external-link", "Mở note", () => { const f = fileOf(); if (f) openNote(app, f.path); });
+    const editBtn = iconBtn(acts, "pencil", vt("Sửa tại chỗ"), () => void (editing ? draw() : showEdit()));
+    iconBtn(acts, "external-link", vt("Mở note"), () => { const f = fileOf(); if (f) openNote(app, f.path); });
 
     const drawHead = () => {
       head.empty();
       const d = day();
       head.createEl("b", { text: `${DOW[d.day()]}, ${d.date()}` });
-      head.createSpan({ text: `tháng ${d.month() + 1}` });
+      head.createSpan({ text: vt("tháng {v0}", { v0: d.month() + 1 }) });
       const nav = head.createDiv({ cls: "pdw-dn-nav" });
-      iconBtn(nav, "chevron-left", "Ngày trước", () => { offset--; void draw(); });
-      const t = nav.createEl("button", { cls: "pdw-dn-today", text: "Hôm nay" });
+      iconBtn(nav, "chevron-left", vt("Ngày trước"), () => { offset--; void draw(); });
+      const t = nav.createEl("button", { cls: "pdw-dn-today", text: vt("Hôm nay") });
       t.onclick = () => { offset = 0; void draw(); };
-      iconBtn(nav, "chevron-right", "Ngày sau", () => { offset++; void draw(); });
+      iconBtn(nav, "chevron-right", vt("Ngày sau"), () => { offset++; void draw(); });
     };
 
     const draw = async () => {
@@ -198,11 +199,11 @@ export const dailyNoteWidget: WidgetDef = {
       if (!file) {
         const e = body.createDiv({ cls: "pdw-hm-empty" });
         setIcon(e.createDiv({ cls: "pdw-hm-em" }), "calendar-plus");
-        e.createEl("b", { text: offset === 0 ? "Chưa có note hôm nay" : "Ngày này chưa có note" });
-        const b = e.createEl("button", { cls: "pdw-dn-create", text: "Tạo note" });
+        e.createEl("b", { text: offset === 0 ? vt("Chưa có note hôm nay") : vt("Ngày này chưa có note") });
+        const b = e.createEl("button", { cls: "pdw-dn-create", text: vt("Tạo note") });
         b.onclick = async () => {
           try { await createDaily(app, pathOf(), day().format(opts.format), opts); void draw(); }
-          catch (err) { new Notice(`Không tạo được note: ${(err as Error).message}`); }
+          catch (err) { new Notice(vt("Không tạo được note: {message}", { message: (err as Error).message })); }
         };
         return;
       }
@@ -212,7 +213,7 @@ export const dailyNoteWidget: WidgetDef = {
         const done = tasks.filter((t) => t.done).length;
         const prog = body.createDiv({ cls: "pdw-dn-prog" });
         prog.createDiv({ cls: "pdw-dn-bar" }).createEl("i").style.width = `${(done / tasks.length) * 100}%`;
-        prog.createSpan({ text: `${done}/${tasks.length} việc` });
+        prog.createSpan({ text: vt("{done}/{length} việc", { done, length: tasks.length }) });
         for (const t of tasks) {
           const row = body.createDiv({ cls: "pdw-dn-task" + (t.done ? " is-done" : ""), attr: { role: "checkbox", "aria-checked": String(t.done), tabindex: "0" } });
           row.createSpan({ cls: "pdw-dn-cb" });
@@ -226,10 +227,10 @@ export const dailyNoteWidget: WidgetDef = {
         }
       }
       if (notes) {
-        body.createEl("h5", { text: "Ghi chú" });
+        body.createEl("h5", { text: vt("Ghi chú") });
         await MarkdownRenderer.render(app, notes, body.createDiv({ cls: "pdw-dn-notes markdown-rendered" }), file.path, ctx.component);
       }
-      if (!tasks.length && !notes) body.createDiv({ cls: "pdw-dn-blank", text: "Note trống. Gõ vào ô bên dưới để thêm việc." });
+      if (!tasks.length && !notes) body.createDiv({ cls: "pdw-dn-blank", text: vt("Note trống. Gõ vào ô bên dưới để thêm việc.") });
     };
 
     const showEdit = async () => {
@@ -238,14 +239,14 @@ export const dailyNoteWidget: WidgetDef = {
       editing = true;
       setIcon(editBtn, "eye");
       body.empty();
-      const ta = body.createEl("textarea", { cls: "pdw-daily-edit", attr: { "aria-label": "Nội dung note", spellcheck: "false" } });
+      const ta = body.createEl("textarea", { cls: "pdw-daily-edit", attr: { "aria-label": vt("Nội dung note"), spellcheck: "false" } });
       ta.value = lastSaved = await app.vault.read(file);
       ta.focus();
       const save = () => {
         window.clearTimeout(saveT);
         if (ta.value === lastSaved) return;
         lastSaved = ta.value;
-        pending = app.vault.modify(file, ta.value).catch((e) => { new Notice(`Không lưu được note: ${(e as Error).message}`); });
+        pending = app.vault.modify(file, ta.value).catch((e) => { new Notice(vt("Không lưu được note: {message}", { message: (e as Error).message })); });
       };
       ta.oninput = () => { window.clearTimeout(saveT); saveT = window.setTimeout(save, 600); };
       ta.onblur = save;
@@ -260,7 +261,7 @@ export const dailyNoteWidget: WidgetDef = {
         if (file) await app.vault.process(file, (s) => s.replace(/\n*$/, "\n") + line + "\n");
         else await createDaily(app, pathOf(), day().format(opts.format), opts, `${line}\n`);
         if (!file) void draw();
-      } catch (err) { new Notice(`Không ghi được: ${(err as Error).message}`); }
+      } catch (err) { new Notice(vt("Không ghi được: {message}", { message: (err as Error).message })); }
     };
 
     ctx.component.registerEvent(app.vault.on("modify", (f) => { if (f.path === pathOf() && !editing) void draw(); }));

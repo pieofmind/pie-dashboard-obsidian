@@ -2,6 +2,7 @@ import type { ConnectionType, ConnResolver, ConnPersist, ResourceOption } from "
 import type { DataSourceAdapter, GoogleCalendarSource, RawRecord } from "./source-types";
 import { GOOGLE_CALENDAR_SCOPE, googleAccessFor, googleGetJson, parseBundle } from "./google-auth";
 import { at } from "./json-read";
+import { vt } from "../i18n";
 
 /**
  * Connector Google Calendar (chỉ đọc). Sự kiện của MỘT lịch trong cửa sổ [hôm nay − daysBack, hôm nay + daysAhead]
@@ -54,7 +55,7 @@ export function eventsToRaw(events: CalEvent[], calendarName: string): RawRecord
     const start = e.start?.dateTime ?? e.start?.date ?? "";
     const end = e.end?.dateTime ?? e.end?.date ?? "";
     out.push({
-      title: e.summary?.trim() || "(không tên)",
+      title: e.summary?.trim() || vt("(không tên)"),
       frontmatter: {
         start,
         end: allDay ? prevDay(end) : end,
@@ -106,7 +107,7 @@ export function makeGoogleCalendarAdapter(
     },
     async query(_app, source) {
       const s = source as GoogleCalendarSource;
-      if (!s.calendarId) throw new Error(`${SERVICE}: chưa cấu hình — chọn lịch trong widget`);
+      if (!s.calendarId) throw new Error(vt("{SERVICE}: chưa cấu hình — chọn lịch trong widget", { SERVICE }));
       const config = resolve(s.connectionId)?.config ?? {};
       const now = deps.now ? deps.now() : Date.now();
       const timeMin = rfc3339(now - days(config.daysBack, 30) * 86_400_000);
@@ -163,7 +164,7 @@ export const googleCalendarConnectionType: ConnectionType = {
   accountType: "google",
   configFields: [],
   secretFields: [],
-  resourceFields: [{ key: "calendarId", label: "Lịch", type: "text", placeholder: "primary" }],
+  resourceFields: [{ key: "calendarId", label: vt("Lịch"), type: "text", placeholder: "primary" }],
   listResources: listGoogleCalendars,
   makeAdapter: makeGoogleCalendarAdapter,
 };

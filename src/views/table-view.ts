@@ -5,6 +5,7 @@ import { inferredType, renderPropertyValue } from "./property-renderers";
 import { h } from "../widgets/life-kit";
 import { cellRole, columnRange } from "../data/cond-format";
 import { roleVar } from "../widgets/chart-models";
+import { vt } from "../i18n";
 
 const COL_BLOCKLIST = new Set(["position", "aliases", "cssclasses", "tags", "title"]);
 
@@ -32,7 +33,7 @@ export function renderTable(
   const tbl = h(wrap, "table", "width:100%;border-collapse:collapse;line-height:inherit;font-size:12px", undefined, "pdw-tt-table pdw-coll-table");
   const trh = h(tbl.createEl("thead"), "tr", "color:var(--pd-faint);font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.06em");
   const th = (t: string, align = "left") => h(trh, "th", `text-align:${align};padding:0 10px 9px 0;font-weight:500;border:0;color:inherit;font-size:inherit;letter-spacing:inherit`, t);
-  th(view.propLabels?.title ?? "Tên");
+  th(view.propLabels?.title ?? vt("Tên"));
   cols.forEach((c) => th(view.propLabels?.[c] ?? c, right.has(c) ? "right" : "left"));
   // #65 — khoảng giá trị cho cột có Thang màu theo giá trị (heatmap), tính trên các hàng đang hiện.
   const ranges = Object.fromEntries(cols.filter((c) => view.propRules?.[c]?.some((r) => r.op === "scale")).map((c) => [c, columnRange(items.map((it) => it.properties[c]))]));

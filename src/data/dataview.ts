@@ -1,5 +1,6 @@
 import { App } from "obsidian";
 import { DataSourceAdapter, DataviewSource, RawRecord } from "./source-types";
+import { vt } from "../i18n";
 
 /** Trang Dataview (chỉ phần adapter đọc); Dataview không có kiểu nên mọi field là `unknown`. */
 interface DvFile {
@@ -26,7 +27,7 @@ export const dataviewAdapter: DataSourceAdapter = {
   async query(app, source) {
     const s = source as DataviewSource;
     const dv = getDv(app);
-    if (!dv) throw new Error("Dataview chưa cài/bật");
+    if (!dv) throw new Error(vt("Dataview chưa cài/bật"));
     const out: RawRecord[] = [];
     for (const p of dv.pages(s.query || "")) {
       const file = p.file;

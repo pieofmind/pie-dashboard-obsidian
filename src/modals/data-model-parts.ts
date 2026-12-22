@@ -3,6 +3,7 @@ import { setIcon } from "obsidian";
 import type { RichText } from "../data/relation-model";
 import type { MatchStats, RelationDef } from "../data/relations";
 import type { RelationHealth, RelationSuggestion } from "../data/relation-model";
+import { vt } from "../i18n";
 
 export type RelState = "ok" | "drift" | "suggest" | "multi";
 
@@ -19,10 +20,10 @@ export interface RelItem {
 
 /** Nhãn + lớp màu của 4 trạng thái (prototype DMST). */
 export const REL_STATE: Record<RelState, [string, string]> = {
-  ok: ["Hoạt động", "ok"],
-  drift: ["Lệch", "warn"],
-  suggest: ["Gợi ý", "accent"],
-  multi: ["Không dùng được", "bad"],
+  ok: [vt("Hoạt động"), "ok"],
+  drift: [vt("Lệch"), "warn"],
+  suggest: [vt("Gợi ý"), "accent"],
+  multi: [vt("Không dùng được"), "bad"],
 };
 
 export function chip(parent: HTMLElement, st: RelState): HTMLElement {
@@ -45,7 +46,7 @@ export function icon(parent: HTMLElement, name: string, cls?: string): HTMLEleme
 }
 
 /** Nhãn Field: "title" = tên note. */
-export const fieldLabel = (f: string): string => (f === "title" ? "Tên note" : f);
+export const fieldLabel = (f: string): string => (f === "title" ? vt("Tên note") : f);
 
 /** Bảng nhãn–giá trị `<dl>` của panel Thuộc tính. */
 export function kv(parent: HTMLElement, rows: Array<[string, string] | false>): void {

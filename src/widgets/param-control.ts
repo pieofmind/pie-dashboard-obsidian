@@ -5,26 +5,27 @@ import type { WidgetDef } from "../registry";
 import { PARAM_MAX_TEXT, rangeText, readParamDef, validateParamValue } from "../data/parameters";
 import { formatEn } from "../data/format-number";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 const show = (v: number | string): string => (typeof v === "number" ? formatEn(v) : v);
 
 export const paramControlWidget: WidgetDef = {
   type: "filter-param",
-  title: "Bộ lọc: Parameter",
+  title: vt("Bộ lọc: Parameter"),
   icon: "sliders-horizontal",
-  desc: "Người xem đặt giá trị dùng trong trường tính toán [@tên]",
+  desc: vt("Người xem đặt giá trị dùng trong trường tính toán [@tên]"),
   defaultSize: { w: 3, h: 1 },
   category: "data",
   fields: [
-    { key: "label", label: "Nhãn", type: "text", placeholder: "CPL mục tiêu" },
-    { key: "paramName", label: "Tên Parameter (gõ [@tên] trong biểu thức)", type: "text", placeholder: "CPL mục tiêu" },
-    { key: "paramType", label: "Kiểu", type: "select", options: ["number", "text"], optionLabels: { number: "Số", text: "Chữ" } },
-    { key: "paramControl", label: "Dạng control", type: "select", options: ["input", "slider", "list"], optionLabels: { input: "Ô nhập", slider: "Thanh trượt", list: "Danh sách" } },
-    { key: "paramDefault", label: "Giá trị mặc định", type: "text", placeholder: "50" },
-    { key: "paramMin", label: "Nhỏ nhất", type: "number" },
-    { key: "paramMax", label: "Lớn nhất", type: "number" },
-    { key: "paramStep", label: "Bước", type: "number" },
-    { key: "paramOptions", label: "Danh sách giá trị (cách nhau dấu phẩy)", type: "text", placeholder: "20, 50, 100" },
+    { key: "label", label: vt("Nhãn"), type: "text", placeholder: vt("CPL mục tiêu") },
+    { key: "paramName", label: vt("Tên Parameter (gõ [@tên] trong biểu thức)"), type: "text", placeholder: vt("CPL mục tiêu") },
+    { key: "paramType", label: vt("Kiểu"), type: "select", options: ["number", "text"], optionLabels: { number: vt("Số"), text: vt("Chữ") } },
+    { key: "paramControl", label: vt("Dạng control"), type: "select", options: ["input", "slider", "list"], optionLabels: { input: vt("Ô nhập"), slider: vt("Thanh trượt"), list: vt("Danh sách") } },
+    { key: "paramDefault", label: vt("Giá trị mặc định"), type: "text", placeholder: "50" },
+    { key: "paramMin", label: vt("Nhỏ nhất"), type: "number" },
+    { key: "paramMax", label: vt("Lớn nhất"), type: "number" },
+    { key: "paramStep", label: vt("Bước"), type: "number" },
+    { key: "paramOptions", label: vt("Danh sách giá trị (cách nhau dấu phẩy)"), type: "text", placeholder: "20, 50, 100" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -44,7 +45,7 @@ export const paramControlWidget: WidgetDef = {
       const v = validateParamValue(def, raw);
       if (v !== undefined) return ctx.setParam?.(def.name, v);
       hint ??= el.createDiv({ cls: "pdw-empty" });
-      hint.setText(def.type === "number" ? `Nhập số${rangeText(def)}.` : `Tối đa ${PARAM_MAX_TEXT} ký tự.`);
+      hint.setText(def.type === "number" ? vt("Nhập số{v0}.", { v0: rangeText(def) }) : vt("Tối đa {PARAM_MAX_TEXT} ký tự.", { PARAM_MAX_TEXT }));
     };
 
     if (def.control === "list") {

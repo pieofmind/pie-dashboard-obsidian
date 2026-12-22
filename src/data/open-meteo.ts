@@ -4,6 +4,7 @@
 
 import { httpGetJson } from "./remote-http";
 import { asObj, at } from "./json-read";
+import { vt } from "../i18n";
 
 /** Một ngày dự báo. */
 export interface WeatherDay {
@@ -26,15 +27,15 @@ export interface WeatherReport {
 
 /** Mã thời tiết WMO → nhãn tiếng Việt + icon lucide + có phải nắng (tô màu amber như prototype). */
 export function describeWeather(code: number): { label: string; icon: string; sunny: boolean } {
-  if (code === 0) return { label: "Trời quang", icon: "sun", sunny: true };
-  if (code === 1 || code === 2) return { label: "Mây rải rác", icon: "cloud-sun", sunny: true };
-  if (code === 3) return { label: "Nhiều mây", icon: "cloud", sunny: false };
-  if (code === 45 || code === 48) return { label: "Sương mù", icon: "cloud-fog", sunny: false };
-  if (code >= 51 && code <= 57) return { label: "Mưa phùn", icon: "cloud-drizzle", sunny: false };
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { label: "Mưa", icon: "cloud-rain", sunny: false };
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: "Tuyết", icon: "cloud-snow", sunny: false };
-  if (code >= 95) return { label: "Dông", icon: "cloud-lightning", sunny: false };
-  return { label: "Không rõ", icon: "cloud", sunny: false };
+  if (code === 0) return { label: vt("Trời quang"), icon: "sun", sunny: true };
+  if (code === 1 || code === 2) return { label: vt("Mây rải rác"), icon: "cloud-sun", sunny: true };
+  if (code === 3) return { label: vt("Nhiều mây"), icon: "cloud", sunny: false };
+  if (code === 45 || code === 48) return { label: vt("Sương mù"), icon: "cloud-fog", sunny: false };
+  if (code >= 51 && code <= 57) return { label: vt("Mưa phùn"), icon: "cloud-drizzle", sunny: false };
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { label: vt("Mưa"), icon: "cloud-rain", sunny: false };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: vt("Tuyết"), icon: "cloud-snow", sunny: false };
+  if (code >= 95) return { label: vt("Dông"), icon: "cloud-lightning", sunny: false };
+  return { label: vt("Không rõ"), icon: "cloud", sunny: false };
 }
 
 /** URL tìm toạ độ theo tên thành phố. */
@@ -57,7 +58,7 @@ export function parseGeocode(json: unknown, city: string): { lat: number; lon: n
   const hit: unknown = Array.isArray(results) ? results[0] : undefined;
   const lat = Number(at(hit, "latitude"));
   const lon = Number(at(hit, "longitude"));
-  if (!hit || !Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error(`Không tìm thấy địa điểm "${city}"`);
+  if (!hit || !Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error(vt("Không tìm thấy địa điểm \"{city}\"", { city }));
   const name: unknown = at(hit, "name") || city;
   return { lat, lon, name: String(name) };
 }
@@ -66,7 +67,7 @@ export function parseGeocode(json: unknown, city: string): { lat: number; lon: n
 export function parseForecast(json: unknown, place: string): WeatherReport {
   const cur = at(json, "current");
   const n = (v: unknown) => Number(v);
-  if (!cur || !Number.isFinite(n(at(cur, "temperature_2m")))) throw new Error("Open-Meteo trả dữ liệu thiếu");
+  if (!cur || !Number.isFinite(n(at(cur, "temperature_2m")))) throw new Error(vt("Open-Meteo trả dữ liệu thiếu"));
   const d = asObj(at(json, "daily"));
   const dates: unknown[] = Array.isArray(d.time) ? d.time : [];
   const days = dates.map((date, i) => ({

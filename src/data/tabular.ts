@@ -2,6 +2,7 @@
 // Module THUẦN: KHÔNG import "obsidian" — csv.ts (và adapter file khác sau này) đọc file qua vault
 // API rồi gọi các hàm ở đây để parse nội dung + đổ vào RawRecord.
 import type { RawRecord } from "./source-types";
+import { vt } from "../i18n";
 
 /** Bảng đã parse: hàng 1 = header, các hàng sau = rows (key theo header). */
 export interface Tabular {
@@ -273,7 +274,7 @@ export function tabularToRaw(t: Tabular, extra: Record<string, unknown> = { file
     for (const [k, v] of Object.entries(input)) row[k] = typeof v === "string" && normalize ? normalizeCell(v) : v;
     const v = row[titleKey];
     const title =
-      typeof v === "string" && v.trim() ? v : v !== undefined && v !== null && v !== "" ? `${v as string}` : "(không tên)";
+      typeof v === "string" && v.trim() ? v : v !== undefined && v !== null && v !== "" ? `${v as string}` : vt("(không tên)");
     return { title, frontmatter: row, extra };
   });
 }

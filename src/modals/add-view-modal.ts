@@ -5,6 +5,7 @@ import { CollectionDef, EntitySchema, SavedViewDef } from "../types";
 import { inferFamily, isWidgetFamilyCompatible } from "../data/entity-schema";
 import { nonEmpty } from "../config-fields";
 import { renderViewFormFields, buildViewConfigFromDraft } from "./view-form";
+import { vt } from "../i18n";
 
 export class AddViewModal extends PdModal {
   private draft: Record<string, string> = {
@@ -36,24 +37,24 @@ export class AddViewModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-config-modal");
-    contentEl.createEl("h3", { text: "Thêm View" });
+    contentEl.createEl("h3", { text: vt("Thêm View") });
     if (!this.eligibleCollections.length) {
-      contentEl.createDiv({ cls: "pd-config-hint", text: "Chưa có entity nào phù hợp. Tạo Entity trước." });
-      new Setting(contentEl).addButton((b) => b.setButtonText("Đóng").onClick(() => this.close()));
+      contentEl.createDiv({ cls: "pd-config-hint", text: vt("Chưa có entity nào phù hợp. Tạo Entity trước.") });
+      new Setting(contentEl).addButton((b) => b.setButtonText(vt("Đóng")).onClick(() => this.close()));
       return;
     }
 
     renderViewFormFields(contentEl, this.draft, this.eligibleCollections, "editable");
 
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Tạo view").setCta().onClick(() => this.save()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Tạo view")).setCta().onClick(() => this.save()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private save(): void {
     const collection = this.eligibleCollections.find((c) => c.id === this.draft.collectionId);
     if (!collection) {
-      new Notice("Cần chọn entity");
+      new Notice(vt("Cần chọn entity"));
       return;
     }
     const result = buildViewConfigFromDraft(this.draft);

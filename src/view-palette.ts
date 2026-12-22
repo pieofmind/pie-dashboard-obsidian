@@ -7,16 +7,17 @@ import type { DashboardView } from "./view";
 import { closeAllPopovers } from "./view-switcher";
 import { openSavedViewPicker } from "./view-data-menu";
 import { addWidget } from "./view-layout";
+import { vt } from "./i18n";
 
 /** Preview palette: widget cần mục người dùng tự nhập thì cho mục mẫu (CHỈ trong preview, không ghi đâu). */
 const PREVIEW_CONFIG: Record<string, Record<string, unknown>> = {
-  kpi: { label: "Doanh thu tháng", value: "1.24B", trend: "▲ 18%", accent: "blue" },
+  kpi: { label: vt("Doanh thu tháng"), value: "1.24B", trend: "▲ 18%", accent: "blue" },
   "link-list": {
-    title: "Lối tắt",
+    title: vt("Lối tắt"),
     items: [
-      { label: "Việc hôm nay", icon: "check-square" },
-      { label: "Ghi chú mới", icon: "pencil" },
-      { label: "Dự án", icon: "folder" },
+      { label: vt("Việc hôm nay"), icon: "check-square" },
+      { label: vt("Ghi chú mới"), icon: "pencil" },
+      { label: vt("Dự án"), icon: "folder" },
     ],
   },
 };
@@ -92,14 +93,14 @@ export function renderPaletteContent(dv: DashboardView, panel: HTMLElement): voi
   panel.onclick = (e) => { if (e.target === panel) closePalette(dv); };
   const win = panel.createDiv({ cls: "pd-wp-win" });
   const head = win.createDiv({ cls: "pd-wp-head" });
-  head.createEl("b", { text: "Thêm widget" });
-  const close = head.createEl("button", { cls: "pd-wp-close", attr: { "aria-label": "Đóng" } });
+  head.createEl("b", { text: vt("Thêm widget") });
+  const close = head.createEl("button", { cls: "pd-wp-close", attr: { "aria-label": vt("Đóng") } });
   setIcon(close, "x");
   close.onclick = () => closePalette(dv);
 
   const search = win.createDiv({ cls: "pd-wp-search" });
   setIcon(search.createSpan({ cls: "pd-wp-search-ic" }), "search");
-  const input = search.createEl("input", { attr: { type: "text", placeholder: "Tìm widget… (vd: lịch, KPI, ảnh)", spellcheck: "false" } });
+  const input = search.createEl("input", { attr: { type: "text", placeholder: vt("Tìm widget… (vd: lịch, KPI, ảnh)"), spellcheck: "false" } });
   input.value = dv.paletteQuery;
 
   const bodyEl = win.createDiv({ cls: "pd-wp-body" });
@@ -115,14 +116,14 @@ export function renderPaletteContent(dv: DashboardView, panel: HTMLElement): voi
   const foot = rail.createDiv({ cls: "pd-wp-foot" });
   const packLink = foot.createEl("button", { cls: "pd-wp-footlink" });
   setIcon(packLink.createSpan(), "package");
-  packLink.createSpan({ text: "Gói dựng sẵn…" });
+  packLink.createSpan({ text: vt("Gói dựng sẵn…") });
   packLink.onclick = () => {
     closePalette(dv);
     (dv.app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById("pie-dashboard:install-pack");
   };
   const savedViewLink = foot.createEl("button", { cls: "pd-wp-footlink" });
   setIcon(savedViewLink.createSpan(), "database");
-  savedViewLink.createSpan({ text: "Từ view đã lưu…" });
+  savedViewLink.createSpan({ text: vt("Từ view đã lưu…") });
   savedViewLink.onclick = () => {
     closePalette(dv);
     openSavedViewPicker(dv);
@@ -140,7 +141,7 @@ export function paletteHits(dv: DashboardView): WidgetDef[] {
 export function renderPaletteRail(dv: DashboardView, rail: HTMLElement, grid: HTMLElement, pv: HTMLElement): void {
   rail.querySelectorAll(":scope > .pd-wp-cat").forEach((el) => el.remove());
   const hits = paletteHits(dv);
-  const groups: ReadonlyArray<readonly [PaletteCategory, string, string]> = [["all", "Tất cả", "layout-grid"], ...WIDGET_GROUPS];
+  const groups: ReadonlyArray<readonly [PaletteCategory, string, string]> = [["all", vt("Tất cả"), "layout-grid"], ...WIDGET_GROUPS];
   groups.slice().reverse().forEach(([k, label, icon]) => {
     const b = createEl("button", { cls: "pd-wp-cat" + (dv.paletteCat === k ? " is-on" : "") });
     setIcon(b.createSpan({ cls: "pd-wp-cat-ic" }), icon);
@@ -168,7 +169,7 @@ export function renderPaletteGrid(dv: DashboardView, grid: HTMLElement, pv: HTML
     const rows = grid.createDiv({ cls: "pd-wp-grid" });
     defs.forEach((def) => renderPaletteCard(dv, rows, def, pv));
   }
-  if (!any) grid.createDiv({ cls: "pd-wp-empty", text: `Không có widget nào khớp “${dv.paletteQuery}”.` });
+  if (!any) grid.createDiv({ cls: "pd-wp-empty", text: vt("Không có widget nào khớp “{paletteQuery}”.", { paletteQuery: dv.paletteQuery }) });
 }
 
 export function renderPaletteCard(dv: DashboardView, grid: HTMLElement, def: WidgetDef, pv: HTMLElement): void {
@@ -183,7 +184,7 @@ export function renderPaletteCard(dv: DashboardView, grid: HTMLElement, def: Wid
     if (needsSource(def)) {
       const b = row.createSpan({ cls: "pd-wp-badge" });
       setIcon(b.createSpan(), "plug");
-      b.appendText("Cần nguồn dữ liệu");
+      b.appendText(vt("Cần nguồn dữ liệu"));
     }
     badges.forEach((b) => row.createSpan({ cls: "pd-wp-badge" + (b.warn ? " is-warn" : ""), text: b.text }));
   }
@@ -201,8 +202,8 @@ export function showPalettePreview(dv: DashboardView, card: HTMLElement, def: Wi
   resetPalettePreviews(dv);
   pv.empty();
   const cap = pv.createDiv({ cls: "pd-wp-pv-cap" });
-  cap.createSpan({ text: "Xem trước · dữ liệu mẫu" });
-  cap.createSpan({ text: `cỡ mặc định ${def.defaultSize.w} × ${def.defaultSize.h}` });
+  cap.createSpan({ text: vt("Xem trước · dữ liệu mẫu") });
+  cap.createSpan({ text: vt("cỡ mặc định {w} × {h}", { w: def.defaultSize.w, h: def.defaultSize.h }) });
   const prev = pv.createDiv({ cls: "pd-wp-prev" });
   const r = card.getBoundingClientRect();
   const host = pv.parentElement!.getBoundingClientRect();

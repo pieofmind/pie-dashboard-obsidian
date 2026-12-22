@@ -6,6 +6,7 @@ import { renderWidgetError } from "./widget-error";
 import { h, icon, lifeCard, mono, pad2, str } from "./life-kit";
 import { spotifyEmbedUrl } from "./spotify-embed";
 import { str as toText } from "../data/json-read";
+import { vt, weekdayShort, lang } from "../i18n";
 
 /* ============================================================
    Life media pack — Trình phát nhạc, Tiếng ồn trắng, Thời tiết
@@ -47,25 +48,25 @@ function fmtTime(sec: number): string {
 /** F1. Trình phát nhạc — playlist file audio vault/URL. */
 export const musicPlayerWidget: WidgetDef = {
   type: "life-music",
-  title: "Trình phát nhạc",
+  title: vt("Trình phát nhạc"),
   icon: "music",
-  desc: "Phát playlist file audio trong vault hoặc URL khi làm việc",
+  desc: vt("Phát playlist file audio trong vault hoặc URL khi làm việc"),
   defaultSize: { w: 4, h: 4 },
   category: "personal",
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text", placeholder: "Trình phát nhạc" },
-    { key: "spotify", label: "Link Spotify (playlist / album / bài) — có link thì nhúng Spotify", type: "text", placeholder: "https://open.spotify.com/playlist/…" },
+    { key: "title", label: vt("Tiêu đề"), type: "text", placeholder: vt("Trình phát nhạc") },
+    { key: "spotify", label: vt("Link Spotify (playlist / album / bài) — có link thì nhúng Spotify"), type: "text", placeholder: "https://open.spotify.com/playlist/…" },
     {
       key: "tracks",
-      label: "Danh sách bài",
+      label: vt("Danh sách bài"),
       type: "media-items",
       itemFields: [
-        { key: "label", label: "Tên bài", type: "text" },
+        { key: "label", label: vt("Tên bài"), type: "text" },
         { key: "src", label: "File audio / URL", type: "text" },
       ],
     },
-    { key: "artist", label: "Nghệ sĩ / nguồn", type: "text", placeholder: "Chillhop Radio" },
+    { key: "artist", label: vt("Nghệ sĩ / nguồn"), type: "text", placeholder: "Chillhop Radio" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
@@ -73,7 +74,7 @@ export const musicPlayerWidget: WidgetDef = {
       .map((r) => ({ src: toText(r.src).trim(), label: toText(r.label).trim() }))
       .filter((t) => t.src);
     const embed = guardUrl(spotifyEmbedUrl(c.spotify));
-    const body = lifeCard(el, { title: str(c.title, "Trình phát nhạc"), icon: "music", type: embed ? "Spotify" : "Nghe nhạc", sub: embed ? "" : "Phát file nhạc trong vault, hoặc dán link Spotify", cls: "pdw-lp-music" });
+    const body = lifeCard(el, { title: str(c.title, vt("Trình phát nhạc")), icon: "music", type: embed ? "Spotify" : vt("Nghe nhạc"), sub: embed ? "" : vt("Phát file nhạc trong vault, hoặc dán link Spotify"), cls: "pdw-lp-music" });
     if (embed) {
       // Trình phát chính chủ của Spotify: chưa đăng nhập Spotify trong khung thì mỗi bài nghe thử 30 giây.
       body.createEl("iframe", {
@@ -87,7 +88,7 @@ export const musicPlayerWidget: WidgetDef = {
     icon(art, "music");
     const meta = h(top, "div", "min-width:0");
     const titleEl = h(meta, "div", "font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis");
-    h(meta, "div", "font-size:11.5px;color:var(--pd-muted);margin-top:2px", str(c.artist, tracks.length ? "Thư viện của bạn" : "Chillhop Radio"));
+    h(meta, "div", "font-size:11.5px;color:var(--pd-muted);margin-top:2px", str(c.artist, tracks.length ? vt("Thư viện của bạn") : "Chillhop Radio"));
     // Chưa gán bài → dòng trạng thái màu mờ (không giả "đang phát").
     const tone = tracks.length ? "var(--pd-accent)" : "var(--pd-faint)";
     const status = h(meta, "div", `display:inline-flex;align-items:center;gap:5px;font-size:10px;color:${tone};margin-top:6px`);
@@ -107,21 +108,21 @@ export const musicPlayerWidget: WidgetDef = {
     const play = h(controls, "button", "width:48px;height:48px;border-radius:99px;background:var(--pd-accent);border:none;color:#fff;cursor:pointer;display:grid;place-items:center");
     const next = h(controls, "button", "background:none;border:none;color:var(--pd-muted);cursor:pointer;box-shadow:none");
     icon(next, "skip-forward");
-    prev.setAttribute("aria-label", "Bài trước");
-    next.setAttribute("aria-label", "Bài sau");
+    prev.setAttribute("aria-label", vt("Bài trước"));
+    next.setAttribute("aria-label", vt("Bài sau"));
 
     const setPlayIcon = (playing: boolean) => {
       play.empty();
       icon(play, playing ? "pause" : "play");
-      play.setAttribute("aria-label", playing ? "Tạm dừng" : "Phát");
+      play.setAttribute("aria-label", playing ? vt("Tạm dừng") : vt("Phát"));
     };
     setPlayIcon(false);
 
     if (!tracks.length) {
       // Chưa gán bài: giữ đúng mẫu prototype, nhưng dòng trạng thái nói thật (không giả "đang phát").
       titleEl.setText("Lofi Study Beats");
-      statusText.setText("Chưa gán file audio — thêm trong Sửa widget");
-      const hint = () => new Notice("Trình phát nhạc: chưa có bài — thêm file audio trong Sửa widget.");
+      statusText.setText(vt("Chưa gán file audio — thêm trong Sửa widget"));
+      const hint = () => new Notice(vt("Trình phát nhạc: chưa có bài — thêm file audio trong Sửa widget."));
       play.onclick = hint;
       return;
     }
@@ -144,10 +145,10 @@ export const musicPlayerWidget: WidgetDef = {
     };
     const fail = (err: unknown) => {
       console.warn("[PieDashboard] music play failed", err);
-      statusText.setText("Không phát được file này");
+      statusText.setText(vt("Không phát được file này"));
       setPlayIcon(false);
     };
-    const paintStatus = () => statusText.setText(audio.paused ? "Tạm dừng · file trong vault" : "Đang phát · file trong vault");
+    const paintStatus = () => statusText.setText(audio.paused ? vt("Tạm dừng · file trong vault") : vt("Đang phát · file trong vault"));
     audio.addEventListener("timeupdate", () => {
       const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
       seek(pct);
@@ -177,29 +178,29 @@ export const musicPlayerWidget: WidgetDef = {
 };
 
 const DEFAULT_NOISES = [
-  { label: "Mưa rơi", icon: "droplet" },
-  { label: "Sóng biển", icon: "waves" },
-  { label: "Quán cafe", icon: "coffee" },
-  { label: "Rừng cây", icon: "trees" },
+  { label: vt("Mưa rơi"), icon: "droplet" },
+  { label: vt("Sóng biển"), icon: "waves" },
+  { label: vt("Quán cafe"), icon: "coffee" },
+  { label: vt("Rừng cây"), icon: "trees" },
 ];
 
 /** F2. Tiếng ồn trắng — 4 ô, mỗi ô phát lặp 1 file audio, thanh âm lượng thật. */
 export const whiteNoiseWidget: WidgetDef = {
   type: "life-noise",
-  title: "Tiếng ồn trắng",
+  title: vt("Tiếng ồn trắng"),
   icon: "wind",
-  desc: "Âm thanh môi trường giúp tập trung (file audio vault/URL, phát lặp)",
+  desc: vt("Âm thanh môi trường giúp tập trung (file audio vault/URL, phát lặp)"),
   defaultSize: { w: 4, h: 4 },
   category: "personal",
   hugContent: true,
   fields: [
-    { key: "title", label: "Tiêu đề", type: "text" },
+    { key: "title", label: vt("Tiêu đề"), type: "text" },
     {
       key: "sounds",
-      label: "Các ô âm thanh (tối đa 4)",
+      label: vt("Các ô âm thanh (tối đa 4)"),
       type: "media-items",
       itemFields: [
-        { key: "label", label: "Tên", type: "text" },
+        { key: "label", label: vt("Tên"), type: "text" },
         { key: "icon", label: "Icon", type: "icon" },
         { key: "src", label: "File audio / URL", type: "text" },
       ],
@@ -209,11 +210,11 @@ export const whiteNoiseWidget: WidgetDef = {
     const c = inst.config;
     const configured = parseRows(c.sounds).slice(0, 4);
     const sounds = (configured.length ? configured : DEFAULT_NOISES).map((r, i) => ({
-      label: toText(r.label).trim() || DEFAULT_NOISES[i]?.label || `Âm ${i + 1}`,
+      label: toText(r.label).trim() || DEFAULT_NOISES[i]?.label || vt("Âm {v0}", { v0: i + 1 }),
       icon: toText(r.icon).trim() || DEFAULT_NOISES[i]?.icon || "volume-2",
       src: toText((r as Record<string, unknown>).src).trim(),
     }));
-    const body = lifeCard(el, { title: str(c.title, "Tiếng ồn trắng"), icon: "wind", type: "Tiếng ồn trắng", sub: "Âm thanh môi trường giúp tập trung", cls: "pdw-lp-noise" });
+    const body = lifeCard(el, { title: str(c.title, vt("Tiếng ồn trắng")), icon: "wind", type: vt("Tiếng ồn trắng"), sub: vt("Âm thanh môi trường giúp tập trung"), cls: "pdw-lp-noise" });
     const grid = h(body, "div", "display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px");
     const audio = new Audio();
     audio.loop = true;
@@ -244,13 +245,13 @@ export const whiteNoiseWidget: WidgetDef = {
       const src = sounds[active].src;
       if (!src) {
         audio.pause();
-        new Notice(`Tiếng ồn trắng: ô "${sounds[active].label}" chưa gán file audio — thêm trong Sửa widget.`);
+        new Notice(vt("Tiếng ồn trắng: ô \"{label}\" chưa gán file audio — thêm trong Sửa widget.", { label: sounds[active].label }));
         return;
       }
       audio.src = resolveAudio(ctx.app, src);
       void audio.play().catch((err) => {
         console.warn("[PieDashboard] noise play failed", err);
-        new Notice(`Tiếng ồn trắng: không phát được "${sounds[active].label}".`);
+        new Notice(vt("Tiếng ồn trắng: không phát được \"{label}\".", { label: sounds[active].label }));
       });
     };
     // min-height = cao input range mặc định của trình duyệt (16px + margin 2px) — Obsidian ép range còn 4px.
@@ -261,7 +262,7 @@ export const whiteNoiseWidget: WidgetDef = {
     range.min = "0";
     range.max = "100";
     range.value = "60";
-    range.setAttribute("aria-label", "Âm lượng");
+    range.setAttribute("aria-label", vt("Âm lượng"));
     range.oninput = () => (audio.volume = Number(range.value) / 100);
     return () => {
       audio.pause();
@@ -272,8 +273,10 @@ export const whiteNoiseWidget: WidgetDef = {
 };
 
 const VI_WEEKDAY = ["CN", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7"];
+/** `d` = Date#getDay(); vi giữ dạng "Th2". */
+const dayName = (d: number): string => (lang() === "vi" ? VI_WEEKDAY[d] : weekdayShort((d + 6) % 7));
 const SAMPLE_WEATHER: WeatherReport = {
-  place: "Hà Nội",
+  place: vt("Hà Nội"),
   temp: 28,
   feels: 30,
   humidity: 72,
@@ -285,17 +288,17 @@ const SAMPLE_WEATHER: WeatherReport = {
 /** U4. Thời tiết — Open-Meteo theo thành phố (gửi tên thành phố tới open-meteo.com), cache 30 phút. */
 export const weatherWidget: WidgetDef = {
   type: "life-weather",
-  title: "Thời tiết",
+  title: vt("Thời tiết"),
   icon: "cloud",
-  desc: "Thời tiết hiện tại + 4 ngày tới (Open-Meteo — tên thành phố được gửi tới open-meteo.com)",
+  desc: vt("Thời tiết hiện tại + 4 ngày tới (Open-Meteo — tên thành phố được gửi tới open-meteo.com)"),
   defaultSize: { w: 4, h: 3 },
   category: "personal",
   hugContent: true,
-  fields: [{ key: "title", label: "Tiêu đề", type: "text" }, { key: "city", label: "Thành phố", type: "text", placeholder: "Hà Nội" }],
+  fields: [{ key: "title", label: vt("Tiêu đề"), type: "text" }, { key: "city", label: vt("Thành phố"), type: "text", placeholder: vt("Hà Nội") }],
   render(el, inst) {
     const c = inst.config;
     const city = str(c.city, "");
-    const body = lifeCard(el, { title: str(c.title, "Thời tiết"), icon: "cloud", type: "Thời tiết", sub: "Dự báo hiện tại + 4 ngày tới", cls: "pdw-lp-weather" });
+    const body = lifeCard(el, { title: str(c.title, vt("Thời tiết")), icon: "cloud", type: vt("Thời tiết"), sub: vt("Dự báo hiện tại + 4 ngày tới"), cls: "pdw-lp-weather" });
     const paint = (w: WeatherReport, sample: boolean) => {
       body.empty();
       const now = describeWeather(w.code);
@@ -310,16 +313,16 @@ export const weatherWidget: WidgetDef = {
         row.appendText(`${label} `);
         mono(h(row, "b", "color:var(--pd-text)", value));
       };
-      stat("Cảm giác", `${Math.round(w.feels)}°`);
-      stat("Ẩm", `${Math.round(w.humidity)}%`);
-      stat("Gió", `${Math.round(w.wind)}km/h`);
+      stat(vt("Cảm giác"), `${Math.round(w.feels)}°`);
+      stat(vt("Ẩm"), `${Math.round(w.humidity)}%`);
+      stat(vt("Gió"), `${Math.round(w.wind)}km/h`);
       const row = h(body, "div", "display:flex;gap:6px;padding-top:14px;border-top:1px solid var(--pd-hair)");
       const days = sample
-        ? [["Th5", "sun", 30], ["Th6", "cloud", 28], ["Th7", "cloud", 27], ["CN", "sun", 31]].map(([l, ic, t]) => ({ l: String(l), icon: String(ic), sunny: ic === "sun", t: Number(t) }))
+        ? [[dayName(4), "sun", 30], [dayName(5), "cloud", 28], [dayName(6), "cloud", 27], [dayName(0), "sun", 31]].map(([l, ic, t]) => ({ l: String(l), icon: String(ic), sunny: ic === "sun", t: Number(t) }))
         : w.days.slice(1, 5).map((d) => {
             const [y, m, dd] = d.date.split("-").map(Number);
             const desc = describeWeather(d.code);
-            return { l: VI_WEEKDAY[new Date(y, m - 1, dd).getDay()], icon: desc.icon, sunny: desc.sunny, t: d.max };
+            return { l: dayName(new Date(y, m - 1, dd).getDay()), icon: desc.icon, sunny: desc.sunny, t: d.max };
           });
       days.forEach((d) => {
         const cell = h(row, "div", "flex:1;text-align:center");
@@ -334,7 +337,7 @@ export const weatherWidget: WidgetDef = {
       return;
     }
     let cancelled = false;
-    h(body, "div", "font-size:12px;color:var(--pd-muted)", "Đang lấy thời tiết…");
+    h(body, "div", "font-size:12px;color:var(--pd-muted)", vt("Đang lấy thời tiết…"));
     loadWeather(city)
       .then((w) => !cancelled && paint(w, false))
       .catch((err) => {

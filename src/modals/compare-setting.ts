@@ -6,6 +6,7 @@ import {
   COMPARE_MODE_LABEL, COMPARE_PERIOD_LABEL, COMPARE_PERIODS, compareQuery, effectiveCompare,
   type CompareMode, type ComparePeriod, type CompareSetting,
 } from "../data/compare-period";
+import { vt } from "../i18n";
 
 export interface CompareSettingCtx {
   spec: () => DataSpec;
@@ -23,19 +24,19 @@ export function renderCompareSetting(container: HTMLElement, ctx: CompareSetting
   const spec = ctx.spec();
   const own = spec.compare;
   const dash = ctx.dashboard ?? { mode: "off", period: "month" };
-  const row = new Setting(container).setName("So sánh");
-  if (!ctx.hasDateField) row.setDesc("So sánh không dùng được · Entity không có Field ngày");
-  else if (own) row.setDesc("Widget này đang ghi đè cài đặt của dashboard.");
+  const row = new Setting(container).setName(vt("So sánh"));
+  if (!ctx.hasDateField) row.setDesc(vt("So sánh không dùng được · Entity không có Field ngày"));
+  else if (own) row.setDesc(vt("Widget này đang ghi đè cài đặt của dashboard."));
   else {
     const f = createFragment();
-    f.appendText("Dashboard đang so: ");
+    f.appendText(vt("Dashboard đang so: "));
     f.createEl("b", { text: COMPARE_MODE_LABEL[dash.mode] + (dash.mode === "off" ? "" : ` · ${COMPARE_PERIOD_LABEL[dash.period]}`) });
-    f.appendText(". Đổi ở Cài đặt dashboard để áp cho mọi widget.");
+    f.appendText(vt(". Đổi ở Cài đặt dashboard để áp cho mọi widget."));
     row.setDesc(f);
   }
   row.addDropdown((d) => {
     d.selectEl.addClass("pd-cfg-select");
-    d.addOption(FOLLOW, "Theo dashboard");
+    d.addOption(FOLLOW, vt("Theo dashboard"));
     (["off", "previous", "yoy"] as CompareMode[]).forEach((m) => { d.addOption(m, COMPARE_MODE_LABEL[m]); });
     d.setValue(own ?? FOLLOW).setDisabled(!ctx.hasDateField).onChange((v) => {
       const { compare: _c, comparePeriod: _p, ...rest } = ctx.spec();
@@ -49,8 +50,8 @@ export function renderCompareSetting(container: HTMLElement, ctx: CompareSetting
   const now = new Date();
   const q = compareQuery([], eff, now, "date");
   new Setting(container)
-    .setName("Kỳ")
-    .setDesc(`Tính từ hôm nay (${now.getDate()}/${now.getMonth() + 1}); kỳ đang dở so cùng số ngày: ${q.currentText} ${q.priorText}.`)
+    .setName(vt("Kỳ"))
+    .setDesc(vt("Tính từ hôm nay ({v0}/{v1}); kỳ đang dở so cùng số ngày: {currentText} {priorText}.", { v0: now.getDate(), v1: now.getMonth() + 1, currentText: q.currentText, priorText: q.priorText }))
     .addDropdown((d) => {
       COMPARE_PERIODS.forEach((p) => { d.addOption(p, COMPARE_PERIOD_LABEL[p]); });
       d.setValue(eff.period).onChange((v) => {

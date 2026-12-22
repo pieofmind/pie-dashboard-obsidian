@@ -12,31 +12,32 @@ import { addMeasure, iconFor, panelModel, removeMeasure, setBreakdown, setColumn
 import { AGG_LABEL, TYPE_SAMPLE_LIMIT } from "./labels";
 import { relFieldLabel, renderAddExprMeasure, renderExprMeasure, renderRelationDimHint } from "./relation-field-picker";
 import type { WidgetConfigHost } from "./widget-config-host";
+import { vt } from "../i18n";
 
-const GRANULARITY_LABEL: Record<DateGranularity, string> = { day: "Ngày", week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm" };
+const GRANULARITY_LABEL: Record<DateGranularity, string> = { day: vt("Ngày"), week: vt("Tuần"), month: vt("Tháng"), quarter: vt("Quý"), year: vt("Năm") };
 
 export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): void {
   const cap = h.def.data!;
   h.ensureFieldTypes();
   reconcileAggs(h, cap);
   const model = panelModel(cap, h.currentSpec(), h.fieldTypes);
-  container.createDiv({ cls: "pd-config-section-label", text: "Dữ liệu" });
+  container.createDiv({ cls: "pd-config-section-label", text: vt("Dữ liệu") });
   if (h.fieldTypesError) {
     container
       .createDiv({ cls: "pd-config-hint is-err" })
-      .setText(`Chưa suy được kiểu field (${h.fieldTypesError}) — icon hiện "?" và mọi phép tính đều chọn được.`);
+      .setText(vt("Chưa suy được kiểu field ({fieldTypesError}) — icon hiện \"?\" và mọi phép tính đều chọn được.", { fieldTypesError: h.fieldTypesError }));
   } else if (h.fieldTypes) {
     // S15.3: kiểu suy từ MẪU (TYPE_SAMPLE_LIMIT dòng đầu), không phải toàn bộ dữ liệu — field
     // hiếm/thêm muộn có thể chưa xuất hiện đủ trong mẫu, người dùng cần biết đây là suy đoán.
     container
       .createDiv({ cls: "pd-config-hint" })
-      .setText(`Kiểu field suy từ ${TYPE_SAMPLE_LIMIT} dòng mẫu đầu, không phải toàn bộ dữ liệu.`);
+      .setText(vt("Kiểu field suy từ {TYPE_SAMPLE_LIMIT} dòng mẫu đầu, không phải toàn bộ dữ liệu.", { TYPE_SAMPLE_LIMIT }));
   }
 
   if (model.dimension) {
     const dim = model.dimension;
-    const setting = new Setting(container).setName("Phương diện");
-    addFieldChip(setting, "dim", dim.icon ?? iconFor(undefined), relFieldLabel(h.store, dim.prop) || "Chọn field…"); if (h.store && typeof h.cfg.collectionId === "string") renderRelationDimHint(setting, h.store, h.cfg.collectionId, dim.prop, (k) => { h.applySpec(setDimension(h.currentSpec(), k, undefined), true); h.changed(); });
+    const setting = new Setting(container).setName(vt("Phương diện"));
+    addFieldChip(setting, "dim", dim.icon ?? iconFor(undefined), relFieldLabel(h.store, dim.prop) || vt("Chọn field…")); if (h.store && typeof h.cfg.collectionId === "string") renderRelationDimHint(setting, h.store, h.cfg.collectionId, dim.prop, (k) => { h.applySpec(setDimension(h.currentSpec(), k, undefined), true); h.changed(); });
     const dimInput = h.addPropertyInput(setting, dim.prop, "status", (v) =>
       h.applySpec(setDimension(h.currentSpec(), v, dim.granularity))
     );
@@ -75,7 +76,7 @@ export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): vo
   }
 
   model.measures.forEach((m, i) => { if (renderExprMeasure(container, i, { store: h.store, spec: () => h.currentSpec(), apply: (n, re) => { h.applySpec(n, re); h.changed(); } })) return; // #63 AC1
-    const setting = new Setting(container).setName(m.slotName ?? "Chỉ số");
+    const setting = new Setting(container).setName(m.slotName ?? vt("Chỉ số"));
     // Chưa biết kiểu field (chưa nạp xong / field lạ) → availableAggs = đủ 8 phép, không khoá.
     const aggs = m.availableAggs ?? MEASURE_AGGS;
     // AC5 (S17.6) — unit CHỈ hiện trên chip (siêu dữ liệu hiển thị), KHÔNG đổi tập aggs/phép
@@ -92,7 +93,7 @@ export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): vo
     const measureInput = h.addPropertyInput(
       setting,
       m.prop ?? "",
-      m.agg === "count" ? "(không bắt buộc)" : "amount",
+      m.agg === "count" ? vt("(không bắt buộc)") : "amount",
       // #34 — phép gộp mặc định theo gộp của Field (Entity), người dùng vẫn đổi được ngay sau.
       (v) => h.applySpec(setMeasure(h.currentSpec(), i, h.fieldAggs?.[v] ? { prop: v, agg: h.fieldAggs[v] } : { prop: v }))
     );
@@ -108,7 +109,7 @@ export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): vo
     });
     if (model.measures.length > cap.measures[0]) {
       setting.addExtraButton((b) =>
-        b.setIcon("trash").setTooltip("Xoá chỉ số").onClick(() => h.applySpec(removeMeasure(h.currentSpec(), i, cap), true))
+        b.setIcon("trash").setTooltip(vt("Xoá chỉ số")).onClick(() => h.applySpec(removeMeasure(h.currentSpec(), i, cap), true))
       );
     } if ("switchGroup" in h.def) renderRunningCalc(container, i, { spec: () => h.currentSpec(), apply: (n) => h.applySpec(n, true) }); // #60
   });
@@ -121,41 +122,41 @@ export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): vo
     container
       .createDiv({ cls: "pd-config-hint is-err" })
       .setText(
-        `Các chỉ số đang khác đơn vị (${unitConflict.join(", ")}) — không tự quy đổi được (AD-12), sửa lại cùng đơn vị hoặc bớt bớt trước khi lưu.`
+        vt("Các chỉ số đang khác đơn vị ({v0}) — không tự quy đổi được (AD-12), sửa lại cùng đơn vị hoặc bớt bớt trước khi lưu.", { v0: unitConflict.join(", ") })
       );
   }
 
   if (model.canAddMeasure) { renderAddExprMeasure(container, { store: h.store, spec: () => h.currentSpec(), apply: (n, re) => { h.applySpec(n, re); h.changed(); } });
     new Setting(container).addButton((b) =>
-      b.setButtonText("+ Thêm chỉ số").onClick(() => h.applySpec(addMeasure(h.currentSpec(), cap), true))
+      b.setButtonText(vt("+ Thêm chỉ số")).onClick(() => h.applySpec(addMeasure(h.currentSpec(), cap), true))
     );
   }
 
   if ("switchGroup" in h.def) renderMetricOptionsSetting(container, { cfg: h.cfg, rerender: () => h.renderBody() });
 
   if (model.breakdown) {
-    const setting = new Setting(container).setName("Chi tiết theo (breakdown)");
+    const setting = new Setting(container).setName(vt("Chi tiết theo (breakdown)"));
     addFieldChip(
       setting,
       "dim",
       model.breakdown.icon ?? iconFor(undefined),
-      model.breakdown.prop || "Chọn field…"
+      model.breakdown.prop || vt("Chọn field…")
     );
     h.addPropertyInput(setting, model.breakdown.prop, "priority", (v) =>
       h.applySpec(setBreakdown(h.currentSpec(), v || undefined))
     );
   }
 
-  const col = model.column, colSet = col && new Setting(container).setName("Cột (ma trận)"); // #38 Ma trận
-  if (col && colSet) { addFieldChip(colSet, "dim", col.icon ?? iconFor(undefined), col.prop || "Chọn field…"); h.addPropertyInput(colSet, col.prop, "priority", (v) => h.applySpec(setColumn(h.currentSpec(), v || undefined))); }
+  const col = model.column, colSet = col && new Setting(container).setName(vt("Cột (ma trận)")); // #38 Ma trận
+  if (col && colSet) { addFieldChip(colSet, "dim", col.icon ?? iconFor(undefined), col.prop || vt("Chọn field…")); h.addPropertyInput(colSet, col.prop, "priority", (v) => h.applySpec(setColumn(h.currentSpec(), v || undefined))); }
   if (model.dimension?.showGranularity) renderDateRangeControl(h, container);
 
   const spec = h.currentSpec();
   const isDateDim = !!spec.dimension?.granularity;
-  const sortSetting = new Setting(container).setName("Sắp xếp");
+  const sortSetting = new Setting(container).setName(vt("Sắp xếp"));
   sortSetting.addDropdown((d) => {
-    d.addOption("measure", "Theo chỉ số");
-    d.addOption("dimension", "Theo phương diện");
+    d.addOption("measure", vt("Theo chỉ số"));
+    d.addOption("dimension", vt("Theo phương diện"));
     d.setValue(spec.sort?.by ?? (isDateDim ? "dimension" : "measure")).onChange((v) => {
       const cur = h.currentSpec();
       const dir = cur.sort?.dir ?? (isDateDim ? "asc" : "desc");
@@ -163,8 +164,8 @@ export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): vo
     });
   });
   sortSetting.addDropdown((d) => {
-    d.addOption("desc", "Giảm dần");
-    d.addOption("asc", "Tăng dần");
+    d.addOption("desc", vt("Giảm dần"));
+    d.addOption("asc", vt("Tăng dần"));
     d.setValue(spec.sort?.dir ?? (isDateDim ? "asc" : "desc")).onChange((v) => {
       const cur = h.currentSpec();
       const by = cur.sort?.by ?? (isDateDim ? "dimension" : "measure");
@@ -174,8 +175,8 @@ export function renderDataPanel(h: WidgetConfigHost, container: HTMLElement): vo
   });
 
   new Setting(container)
-    .setName("Hiện nhóm rỗng")
-    .setDesc("Mặc định ẩn nhóm không có giá trị số (không áp dụng cho phép Đếm).")
+    .setName(vt("Hiện nhóm rỗng"))
+    .setDesc(vt("Mặc định ẩn nhóm không có giá trị số (không áp dụng cho phép Đếm)."))
     .addToggle((t) =>
       t.setValue(!!spec.showEmpty).onChange((v) => h.applySpec(setShowEmpty(h.currentSpec(), v)))
     );
@@ -198,10 +199,10 @@ function renderDateRangeControl(h: WidgetConfigHost, container: HTMLElement): vo
   const range = h.currentSpec().dateRange;
   const isAll = !!range && "all" in range;
   const last = range && "last" in range ? range : { last: 30, unit: "day" as "day" | "week" | "month" };
-  const setting = new Setting(container).setName("Khoảng thời gian");
+  const setting = new Setting(container).setName(vt("Khoảng thời gian"));
   setting.addDropdown((d) => {
-    d.addOption("last", "N gần nhất");
-    d.addOption("all", "Tất cả");
+    d.addOption("last", vt("N gần nhất"));
+    d.addOption("all", vt("Tất cả"));
     d.setValue(isAll ? "all" : "last").onChange((v) =>
       h.applySpec(setDateRange(h.currentSpec(), v === "all" ? { all: true } : { ...last }), true)
     );
@@ -239,7 +240,7 @@ function addFieldChip(
   setting.controlEl.addClass("pd-fchip-ctl");
   const chip = setting.controlEl.createEl("button", {
     cls: `pd-fchip pd-fchip-${role}`,
-    attr: { type: "button", "aria-label": "Đổi field" },
+    attr: { type: "button", "aria-label": vt("Đổi field") },
   });
   if (badge) chip.createSpan({ cls: "pd-fchip-badge", text: badge });
   setIcon(chip.createSpan({ cls: "pd-fchip-ic" }), icon);

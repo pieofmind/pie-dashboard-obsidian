@@ -8,6 +8,7 @@ import { dashboardEntityIds } from "../data/dashboard-entities";
 import { referencedEntityIds } from "../data/relation-model";
 import { describeCollectionSource } from "../data/source-summary";
 import { inferFamily } from "../data/entity-schema";
+import { vt } from "../i18n";
 
 /** Phần store ô Nguồn cần đọc (DashboardStore thật thoả). */
 export interface EntitySourceStore {
@@ -32,7 +33,7 @@ export interface EntitySourceCtx {
   onPick: (id: string) => void;
 }
 
-const famOf = (c: CollectionDef) => ((c.schema?.family ?? inferFamily(c.source)) === "document" ? "Note" : "Bảng");
+const famOf = (c: CollectionDef) => ((c.schema?.family ?? inferFamily(c.source)) === "document" ? "Note" : vt("Bảng"));
 const iconOf = (c: CollectionDef) => (famOf(c) === "Note" ? "file-text" : "table");
 const titleOf = (w: WidgetInstance) => (typeof w.config?.title === "string" && w.config.title ? w.config.title : w.type);
 
@@ -49,8 +50,8 @@ function usageRow(c: CollectionDef, d: DashboardDef, rels: RelationDef[], views:
     names.push(titleOf(w));
     for (const r of rels) if (r.toEntity === c.id && own.includes(r.fromEntity)) via.add(`${name(r.fromEntity)} → ${name(r.toEntity)}`);
   }
-  if (!names.length) return { c, tag: "Chưa dùng", tip: "Chưa có widget nào dùng", used: false };
-  return { c, tag: `Widget dùng: ${names.length}`, tip: names.join(", ") + (via.size ? ` · qua Quan hệ ${[...via].join(", ")}` : ""), used: true };
+  if (!names.length) return { c, tag: vt("Chưa dùng"), tip: vt("Chưa có widget nào dùng"), used: false };
+  return { c, tag: vt("Widget dùng: {length}", { length: names.length }), tip: names.join(", ") + (via.size ? vt(" · qua Quan hệ {v0}", { v0: [...via].join(", ") }) : ""), used: true };
 }
 
 /** Dựng dữ liệu ô Nguồn từ store + cfg của widget. */
@@ -64,7 +65,7 @@ export function entitySourceCtx(store: EntitySourceStore, cfg: Record<string, un
   const members = d ? all.filter((c) => ids.has(c.id)).map((c) => usageRow(c, d, rels, views, nameOf)) : [];
   const others = all.filter((c) => !ids.has(c.id)).map((c): Row => {
     const used = store.getAll().filter((x) => x.id !== d?.id && dashboardEntityIds(x, rels, views).has(c.id)).map((x) => x.name);
-    return { c, tag: used.length ? `Dùng ở: ${used.join(", ")}` : "Chưa dashboard nào dùng", tip: "", used: !!used.length };
+    return { c, tag: used.length ? vt("Dùng ở: {v0}", { v0: used.join(", ") }) : vt("Chưa dashboard nào dùng"), tip: "", used: !!used.length };
   });
   const selected = all.find((c) => c.id === cfg.collectionId);
   const isOther = !!selected && !ids.has(selected.id);
@@ -99,25 +100,25 @@ function row(list: HTMLElement, r: Row, ctx: EntitySourceCtx, other: boolean): v
 
 function paintPop(pop: HTMLElement, ctx: EntitySourceCtx, st: { more: boolean; q: string }): void {
   pop.empty();
-  const q = pop.createEl("input", { cls: "pd-cfg-in pd-esrc-q", attr: { type: "text", placeholder: "Tìm Entity…" } });
+  const q = pop.createEl("input", { cls: "pd-cfg-in pd-esrc-q", attr: { type: "text", placeholder: vt("Tìm Entity…") } });
   q.value = st.q;
   const list = pop.createDiv();
   const match = (r: Row) => !st.q.trim() || r.c.name.toLowerCase().includes(st.q.trim().toLowerCase());
   const paintList = () => {
     list.empty();
     const head = list.createDiv({ cls: "pd-esrc-gh" });
-    head.createSpan({ text: "Entity của dashboard này" });
+    head.createSpan({ text: vt("Entity của dashboard này") });
     head.createSpan({ text: String(ctx.members.length) });
     ctx.members.filter(match).forEach((r) => row(list, r, ctx, false));
     // Dashboard chưa có Entity nào, hoặc đang tìm → Entity khác mở luôn.
     const open = st.more || !ctx.members.length || !!st.q.trim();
     const more = list.createEl("button", { cls: "pd-esrc-more", attr: { type: "button", "aria-expanded": String(open) } });
     more.createSpan({ text: open ? "▾" : "▸" });
-    more.appendText(` Entity khác · ${ctx.others.length}`);
+    more.appendText(vt(" Entity khác · {length}", { length: ctx.others.length }));
     more.onclick = () => { st.more = !open; paintList(); };
     if (!open) return;
     ctx.others.filter(match).forEach((r) => row(list, r, ctx, true));
-    list.createDiv({ cls: "pd-cfg-hint pd-esrc-hint2", text: `Chọn Entity khác sẽ gắn nó vào ${ctx.dashboardName} khi lưu widget.` });
+    list.createDiv({ cls: "pd-cfg-hint pd-esrc-hint2", text: vt("Chọn Entity khác sẽ gắn nó vào {dashboardName} khi lưu widget.", { dashboardName: ctx.dashboardName }) });
   };
   // bodyEl nghe `input` để tự lưu — gõ tìm không phải sửa widget.
   q.addEventListener("input", (e) => { e.stopPropagation(); st.q = q.value; paintList(); });
@@ -129,26 +130,26 @@ function note(field: HTMLElement, ctx: EntitySourceCtx): void {
   const n = field.createDiv({ cls: "pd-esrc-note" });
   setIcon(n.createSpan({ cls: "pd-esrc-note-ic" }), "link");
   const t = n.createSpan();
-  t.appendText("Lưu widget sẽ gắn ");
+  t.appendText(vt("Lưu widget sẽ gắn "));
   t.createEl("b", { text: ctx.selected.name });
-  t.appendText(" vào ");
+  t.appendText(vt(" vào "));
   t.createEl("b", { text: ctx.dashboardName });
-  t.appendText(". Entity vẫn dùng chung, không sao chép.");
+  t.appendText(vt(". Entity vẫn dùng chung, không sao chép."));
   if (!ctx.rels.length) return;
-  t.appendText(" Quan hệ có sẵn ");
+  t.appendText(vt(" Quan hệ có sẵn "));
   t.createEl("b", { text: ctx.rels.join(", ") });
-  t.appendText(" sẽ hiện ở tab Dashboard.");
+  t.appendText(vt(" sẽ hiện ở tab Dashboard."));
 }
 
 /** Vẽ ô Nguồn; `before` có (thẻ tóm tắt nguồn) thì đặt ô ngay trước nó. Chưa có nguồn → bộ chọn mở sẵn. */
 export function renderEntitySourceField(host: HTMLElement, before: HTMLElement | null, ctx: EntitySourceCtx): void {
-  const { field } = fieldShell(host, "Nguồn", "pd-esrc");
+  const { field } = fieldShell(host, vt("Nguồn"), "pd-esrc");
   before?.before(field);
-  fieldHint(field, "Entity của dashboard này xếp trước.");
+  fieldHint(field, vt("Entity của dashboard này xếp trước."));
   const cur = field.createDiv({ cls: "pd-cfg-in pd-esrc-cur", attr: { role: "button", tabindex: "0" } });
   setIcon(cur.createSpan({ cls: "pd-esrc-ic" }), ctx.selected ? iconOf(ctx.selected) : "database");
-  cur.createSpan({ cls: "pd-esrc-nm", text: ctx.selected?.name ?? "Chọn Entity…" });
-  if (ctx.selected) cur.createSpan({ cls: "pd-wp-badge", text: ctx.isOther ? "Entity khác" : "Dashboard này" });
+  cur.createSpan({ cls: "pd-esrc-nm", text: ctx.selected?.name ?? vt("Chọn Entity…") });
+  if (ctx.selected) cur.createSpan({ cls: "pd-wp-badge", text: ctx.isOther ? vt("Entity khác") : vt("Dashboard này") });
   setIcon(cur.createSpan({ cls: "pd-esrc-chev" }), "chevron-down");
   const st = { more: false, q: "" };
   let pop: HTMLElement | null = null;

@@ -6,6 +6,7 @@ import { dashboardEntityIds } from "./data/dashboard-entities";
 import type { DataSourceDef } from "./data/source-types";
 import type { DashboardDef, SavedViewDef } from "./types";
 import type { RelationDef } from "./data/relations";
+import { vt } from "./i18n";
 
 export type FreshLineState = { kind: "open" | "fresh" | "off"; at: number } | null;
 
@@ -58,16 +59,16 @@ function renderLine(host: HTMLElement, state: FreshLineState, onRefresh: () => v
   const text = line.createSpan({ cls: "pd-fresh-text" });
   const at = clockText(state.at);
   if (off) {
-    text.createEl("b", { cls: "pd-fresh-off-b", text: "Ngoại tuyến." });
-    text.createSpan({ text: ` Đang dùng số đã lưu lúc ${at}.` });
+    text.createEl("b", { cls: "pd-fresh-off-b", text: vt("Ngoại tuyến.") });
+    text.createSpan({ text: vt(" Đang dùng số đã lưu lúc {at}.", { at }) });
   } else if (state.kind === "open") {
-    text.createSpan({ text: `Dữ liệu cập nhật lúc ${at} · ` });
+    text.createSpan({ text: vt("Dữ liệu cập nhật lúc {at} · ", { at }) });
     setIcon(text.createSpan({ cls: "pd-fresh-spin" }), "refresh-cw");
-    text.createSpan({ text: "đang làm mới ngầm…" });
+    text.createSpan({ text: vt("đang làm mới ngầm…") });
   } else {
-    text.createSpan({ text: `Dữ liệu cập nhật lúc ${at}` });
+    text.createSpan({ text: vt("Dữ liệu cập nhật lúc {at}", { at }) });
   }
-  const btn = line.createEl("button", { cls: "pd-fresh-btn mod-muted", text: off ? "Thử lại" : "Làm mới ngay" });
+  const btn = line.createEl("button", { cls: "pd-fresh-btn mod-muted", text: off ? vt("Thử lại") : vt("Làm mới ngay") });
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     onRefresh();

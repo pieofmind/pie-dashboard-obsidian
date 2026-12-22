@@ -4,6 +4,7 @@ import { bgStyle } from "../data/dashboard-bg";
 import { guardUrl } from "../data/net-gate";
 import { applyThemeSurface } from "../themes";
 import type { DashboardThemeConfig } from "../types";
+import { vt } from "../i18n";
 
 export interface PreviewFacts {
   stats: Array<[label: string, value: number]>;
@@ -36,6 +37,6 @@ export function renderPreview(host: HTMLElement, theme: DashboardThemeConfig, fa
   list.createDiv({ cls: "pds-pv-k", text: "Dashboard" });
   for (const n of facts.names.slice(0, 3)) list.createDiv({ cls: "pds-pv-li", text: n });
   const ring = cardOf();
-  ring.createDiv({ cls: "pds-pv-k", text: "Màu nhấn" });
+  ring.createDiv({ cls: "pds-pv-k", text: vt("Màu nhấn") });
   ring.createDiv({ cls: "pds-pv-donut" });
 }

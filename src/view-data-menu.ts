@@ -22,6 +22,7 @@ import type { DashboardView } from "./view";
 import { closeAllPopovers, positionPopoverNearAnchor } from "./view-switcher";
 import { addWidget, addWidgetEl, deleteWidget, saveLayout } from "./view-layout";
 import { rerenderWidget } from "./view-widget-data";
+import { vt } from "./i18n";
 
 /** Icon rail theo kind nguồn dữ liệu — khớp SOURCE_CARDS trong source-wizard.ts. */
 const COLLECTION_KIND_ICON: Record<string, string> = {
@@ -57,7 +58,7 @@ export function closeDataMenu(dv: DashboardView): void {
 /** Nội dung popover Dữ liệu: 4 action nhanh + tối đa 8 dòng collection (icon kind + tên + số view dùng). */
 export function renderDataMenuContent(dv: DashboardView, pop: HTMLElement): void {
   pop.empty();
-  pop.createDiv({ cls: "pd-pop-head", text: "Dữ liệu" });
+  pop.createDiv({ cls: "pd-pop-head", text: vt("Dữ liệu") });
 
   const actions = pop.createDiv({ cls: "pd-dm-actions" });
   const action = (icon: string, label: string, onClick: () => void, desc?: string) => {
@@ -72,20 +73,20 @@ export function renderDataMenuContent(dv: DashboardView, pop: HTMLElement): void
       onClick();
     };
   };
-  action("plug", "Kết nối nguồn dữ liệu", () => openSourceWizard(dv), "Thư mục, tag, task, CSV, NocoDB…");
-  action("database", "Thêm Entity", () => openAddEntity(dv), "Một loại bản ghi dùng chung");
-  action("panel-top", "Thêm View", () => openAddView(dv), "Cách xem đã lưu của Entity");
-  action("database-backup", "Quản lý dữ liệu…", () => openDataManager(dv));
-  action("layout-dashboard", "Dữ liệu của dashboard này…", () => openDataManagerScoped(dv));
+  action("plug", vt("Kết nối nguồn dữ liệu"), () => openSourceWizard(dv), vt("Thư mục, tag, task, CSV, NocoDB…"));
+  action("database", vt("Thêm Entity"), () => openAddEntity(dv), vt("Một loại bản ghi dùng chung"));
+  action("panel-top", vt("Thêm View"), () => openAddView(dv), vt("Cách xem đã lưu của Entity"));
+  action("database-backup", vt("Quản lý dữ liệu…"), () => openDataManager(dv));
+  action("layout-dashboard", vt("Dữ liệu của dashboard này…"), () => openDataManagerScoped(dv));
 
   const collections = dv.store.getCollections();
   if (!collections.length) {
-    pop.createDiv({ cls: "pd-pop-empty", text: "Chưa có nguồn dữ liệu nào" });
+    pop.createDiv({ cls: "pd-pop-empty", text: vt("Chưa có nguồn dữ liệu nào") });
     return;
   }
   const views = dv.store.getViews();
   const sec = pop.createDiv({ cls: "pd-ap-sec pd-dm-list" });
-  sec.createDiv({ cls: "pd-ap-lbl", text: "Nguồn dữ liệu" });
+  sec.createDiv({ cls: "pd-ap-lbl", text: vt("Nguồn dữ liệu") });
   const MAX_ROWS = 8;
   collections.slice(0, MAX_ROWS).forEach((c) => {
     const count = views.filter((v) => v.collectionId === c.id).length;
@@ -101,7 +102,7 @@ export function renderDataMenuContent(dv: DashboardView, pop: HTMLElement): void
     };
   });
   if (collections.length > MAX_ROWS) {
-    sec.createDiv({ cls: "pd-dm-more", text: `…và ${collections.length - MAX_ROWS} nữa` });
+    sec.createDiv({ cls: "pd-dm-more", text: vt("…và {v0} nữa", { v0: collections.length - MAX_ROWS }) });
   }
 }
 
@@ -138,7 +139,7 @@ export async function addCollectionWidgetFromSavedView(dv: DashboardView, viewId
     },
   };
   await dv.store.addWidget(active.id, inst);
-  new Notice(`Đã thêm widget từ view: ${collection?.name || "Entity"} / ${view.name}`);
+  new Notice(vt("Đã thêm widget từ view: {v0} / {name}", { v0: collection?.name || "Entity", name: view.name }));
   addWidgetEl(dv, inst);
   await saveLayout(dv);
 }
@@ -164,7 +165,7 @@ export async function addKpiWidgetFromSavedView(dv: DashboardView, viewId: strin
     },
   };
   await dv.store.addWidget(active.id, inst);
-  new Notice(`Đã thêm KPI từ view: ${collection?.name || "Entity"} / ${view.name}`);
+  new Notice(vt("Đã thêm KPI từ view: {v0} / {name}", { v0: collection?.name || "Entity", name: view.name }));
   addWidgetEl(dv, inst);
   await saveLayout(dv);
 }
@@ -183,9 +184,9 @@ export function openSourceWizard(dv: DashboardView): void {
         source,
       };
       await dv.store.addCollection(def);
-      new Notice(`Đã kết nối nguồn: ${name}`);
+      new Notice(vt("Đã kết nối nguồn: {name}", { name }));
     } catch (err) {
-      new Notice(`Không tạo được nguồn: ${err instanceof Error ? err.message : String(err)}`);
+      new Notice(vt("Không tạo được nguồn: {v0}", { v0: err instanceof Error ? err.message : String(err) }));
     }
   }).open();
 }
@@ -193,7 +194,7 @@ export function openSourceWizard(dv: DashboardView): void {
 export function openAddEntity(dv: DashboardView): void {
   new AddEntityModal(dv.app, async (def) => {
     await dv.store.addCollection(def);
-    new Notice(`Đã tạo entity: ${def.name}`);
+    new Notice(vt("Đã tạo entity: {name}", { name: def.name }));
   }).open();
 }
 
@@ -220,7 +221,7 @@ export function openAddView(dv: DashboardView): void {
       },
     };
     await dv.store.addWidget(active.id, inst);
-    new Notice(`Đã tạo view: ${collection?.name || "Entity"} / ${def.name}`);
+    new Notice(vt("Đã tạo view: {v0} / {name}", { v0: collection?.name || "Entity", name: def.name }));
     dv.renderAll();
   }, dv.registry.get("collection")?.data?.families).open();
 }
@@ -300,14 +301,14 @@ export function openSaveTemplate(dv: DashboardView): void {
   if (!active) return;
   new SaveTemplateModal(dv.app, active.name, async (name, desc) => {
     const saved = await dv.store.saveActiveAsTemplate(name, desc);
-    if (saved) new Notice(`Đã lưu template: ${saved.name}`);
+    if (saved) new Notice(vt("Đã lưu template: {name}", { name: saved.name }));
   }).open();
 }
 
 export function openImportDashboard(dv: DashboardView): void {
   new ImportDashboardModal(dv.app, async (dashboard) => {
     const imported = await dv.store.importDashboard(dashboard);
-    new Notice(`Đã import dashboard: ${imported.name}`);
+    new Notice(vt("Đã import dashboard: {name}", { name: imported.name }));
     dv.renderAll();
   }).open();
 }
@@ -318,18 +319,18 @@ export async function exportActiveDashboard(dv: DashboardView): Promise<void> {
   const text = JSON.stringify(exported, null, 2);
   try {
     await navigator.clipboard.writeText(text);
-    new Notice("Đã copy dashboard JSON vào clipboard");
+    new Notice(vt("Đã copy dashboard JSON vào clipboard"));
   } catch {
     const file = `Pie Dashboard - ${exported.name.replace(/[\\/:*?"<>|]/g, "-")}.json`;
     await dv.app.vault.adapter.write(file, text);
-    new Notice(`Không copy được clipboard; đã lưu ${file}`);
+    new Notice(vt("Không copy được clipboard; đã lưu {file}", { file }));
   }
 }
 
 export function openImportTemplate(dv: DashboardView): void {
   new ImportTemplateModal(dv.app, async (template) => {
     await dv.store.importTemplate(template);
-    new Notice(`Đã import template: ${template.name}`);
+    new Notice(vt("Đã import template: {name}", { name: template.name }));
     dv.renderAll();
   }).open();
 }
@@ -340,11 +341,11 @@ export async function exportActiveTemplate(dv: DashboardView): Promise<void> {
   const text = JSON.stringify(exported, null, 2);
   try {
     await navigator.clipboard.writeText(text);
-    new Notice("Đã copy template JSON vào clipboard");
+    new Notice(vt("Đã copy template JSON vào clipboard"));
   } catch {
     const file = `Pie Dashboard Template - ${exported.name.replace(/[\\/:*?"<>|]/g, "-")}.json`;
     await dv.app.vault.adapter.write(file, text);
-    new Notice(`Không copy được clipboard; đã lưu ${file}`);
+    new Notice(vt("Không copy được clipboard; đã lưu {file}", { file }));
   }
 }
 

@@ -3,8 +3,9 @@ import { CollectionItem, CollectionViewConfig } from "../data/source-types";
 import { openItem } from "./open-item";
 import { h, icon, mono } from "../widgets/life-kit";
 import { roleVar } from "../widgets/chart-models";
+import { vt, weekdayShort } from "../i18n";
 
-const DOW = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const DOW = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
 const MLAB = "font-size:9.5px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--pd-faint)";
 // done → ok, trễ/rủi ro → bad (nghĩa thật); chờ duyệt → warn; còn lại → Nhấn.
 const TONE: Record<string, string> = { blue: roleVar("accent"), green: "var(--pd-ok)", amber: "var(--pd-warn)", red: "var(--pd-bad)" };
@@ -49,11 +50,11 @@ export function renderCalendar(
     agenda.empty();
 
     const head = h(board, "div", "display:flex;align-items:center;justify-content:space-between;margin-bottom:8px", undefined, "pdw-calx-head");
-    h(head, "b", "font-size:13px", `Tháng ${state.month + 1}, ${state.year}`, "pdw-calx-title");
+    h(head, "b", "font-size:13px", vt("Tháng {v0}, {year}", { v0: state.month + 1, year: state.year }), "pdw-calx-title");
     const nav = h(head, "span", "display:flex;align-items:center;gap:4px", undefined, "pdw-calx-headgroup");
     const isCurrent = state.year === today.getFullYear() && state.month === today.getMonth();
     if (!isCurrent) {
-      const reset = h(nav, "button", "height:auto;padding:0 6px 0 0;border:0;background:none;box-shadow:none;font-size:10.5px;color:var(--pd-faint);cursor:pointer;margin:0", "Hôm nay", "pdw-calx-today");
+      const reset = h(nav, "button", "height:auto;padding:0 6px 0 0;border:0;background:none;box-shadow:none;font-size:10.5px;color:var(--pd-faint);cursor:pointer;margin:0", vt("Hôm nay"), "pdw-calx-today");
       reset.onclick = () => {
         state.year = today.getFullYear();
         state.month = today.getMonth();
@@ -61,7 +62,7 @@ export function renderCalendar(
         render();
       };
     }
-    navBtn(nav, "chevron-left", "Tháng trước", () => {
+    navBtn(nav, "chevron-left", vt("Tháng trước"), () => {
       if (state.month === 0) {
         state.month = 11;
         state.year -= 1;
@@ -69,7 +70,7 @@ export function renderCalendar(
       state.selectedDay = 1;
       render();
     });
-    navBtn(nav, "chevron-right", "Tháng sau", () => {
+    navBtn(nav, "chevron-right", vt("Tháng sau"), () => {
       if (state.month === 11) {
         state.month = 0;
         state.year += 1;
@@ -132,9 +133,9 @@ export function renderCalendar(
       .sort((a, b) => a[0] - b[0])
       .flatMap(([d, list]) => list.map((it) => ({ d, it })))
       .slice(0, 5);
-    h(agenda, "div", `${MLAB};margin:12px 0 2px`, "Sắp tới", "pdw-calx-agenda-label");
+    h(agenda, "div", `${MLAB};margin:12px 0 2px`, vt("Sắp tới"), "pdw-calx-agenda-label");
     if (!upcoming.length) {
-      h(agenda, "div", "font-size:11px;color:var(--pd-faint);padding:7px 0;border-top:1px solid var(--pd-hair)", "Không có sự kiện", "pdw-empty");
+      h(agenda, "div", "font-size:11px;color:var(--pd-faint);padding:7px 0;border-top:1px solid var(--pd-hair)", vt("Không có sự kiện"), "pdw-empty");
       return;
     }
     const list = h(agenda, "div", "display:block", undefined, "pdw-calx-agenda-list");

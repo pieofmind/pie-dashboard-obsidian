@@ -2,6 +2,7 @@
 import { setIcon } from "obsidian";
 import { ICON_CATALOG, isKnownIcon, searchIcons } from "../widgets/icon-catalog";
 import { scopePopupToTheme } from "../themes";
+import { vt } from "../i18n";
 
 /**
  * S14.19 — bộ chọn icon lucide DÙNG CHUNG cho 4 field cấp widget (registry.ts, type="icon-pick":
@@ -36,14 +37,14 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
     wrap = trigger = o.trigger;
   } else {
     wrap = o.host.createDiv({ cls: "pd-iconpick" });
-    trigger = wrap.createDiv({ cls: "pd-iconpick-trigger", attr: { role: "button", "aria-label": "Chọn icon" } });
+    trigger = wrap.createDiv({ cls: "pd-iconpick-trigger", attr: { role: "button", "aria-label": vt("Chọn icon") } });
     const preview = trigger.createDiv({ cls: "pd-iconpick-preview" });
     const nameEl = trigger.createSpan({ cls: "pd-iconpick-name" });
     setIcon(trigger.createDiv({ cls: "pd-iconpick-chev" }), "chevron-down");
     paintTrigger = () => {
       preview.empty();
       setIcon(preview, current || "circle-dashed");
-      nameEl.setText(current || "— chọn icon —");
+      nameEl.setText(current || vt("— chọn icon —"));
       nameEl.toggleClass("is-empty", !current);
     };
     paintTrigger();
@@ -114,7 +115,7 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
 
     const search = panel.createDiv({ cls: "pd-iconpick-search" });
     setIcon(search.createSpan({ cls: "pd-iconpick-search-ic" }), "search");
-    const input = search.createEl("input", { attr: { type: "text", placeholder: "Tìm icon…" } });
+    const input = search.createEl("input", { attr: { type: "text", placeholder: vt("Tìm icon…") } });
 
     const grid = panel.createDiv({ cls: "pd-iconpick-grid" });
     const paintGrid = (query: string) => {
@@ -123,13 +124,13 @@ export function renderIconPickerControl(o: IconPickerOpts): void {
       // Icon lạ (dữ liệu cũ, không có trong catalog) — hiện riêng để không mất, vẫn chọn lại được.
       if (current && !isKnownIcon(current) && !q) {
         const custom = grid.createDiv({ cls: "pd-iconpick-group" });
-        custom.createDiv({ cls: "pd-iconpick-grouplbl", text: "ĐANG DÙNG (tuỳ chỉnh)" });
+        custom.createDiv({ cls: "pd-iconpick-grouplbl", text: vt("ĐANG DÙNG (tuỳ chỉnh)") });
         addCell(custom.createDiv({ cls: "pd-iconpick-cells" }), current);
       }
       if (q) {
         const matches = searchIcons(q);
         if (!matches.length) {
-          grid.createDiv({ cls: "pd-iconpick-empty", text: `Không tìm thấy icon khớp "${query}"` });
+          grid.createDiv({ cls: "pd-iconpick-empty", text: vt("Không tìm thấy icon khớp \"{query}\"", { query }) });
           return;
         }
         const group = grid.createDiv({ cls: "pd-iconpick-group" });

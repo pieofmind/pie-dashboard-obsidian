@@ -8,6 +8,7 @@ import { DC_AGGS, type CollectionItem } from "../data/source-types";
 import { addDays, itemDay, lastMonths, readNum } from "../data/day-series";
 import { groupLabel } from "../data/aggregate";
 import { formatCompact, formatEn } from "../data/format-number";
+import { monthShort } from "../i18n";
 
 /** Dùng CHUNG danh sách phép tính của dc-* (source-types) — cấm chép bản sao (guard verify:agg-registry). */
 export type ComboAgg = (typeof DC_AGGS)[number];
@@ -91,7 +92,7 @@ function bucketKey(day: string, g: ComboGranularity): string {
 
 /** Danh sách khoá kỳ (cũ → mới) + nhãn hiển thị. */
 export function periodKeys(today: string, g: ComboGranularity, n: number): { key: string; label: string }[] {
-  if (g === "month") return lastMonths(today, n).map((k) => ({ key: k, label: `T${Number(k.slice(5))}` }));
+  if (g === "month") return lastMonths(today, n).map((k) => ({ key: k, label: monthShort(Number(k.slice(5))) }));
   const last = g === "week" ? mondayOf(today) : today;
   const step = g === "week" ? 7 : 1;
   return Array.from({ length: n }, (_, i) => {

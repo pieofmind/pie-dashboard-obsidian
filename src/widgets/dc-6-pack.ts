@@ -6,6 +6,7 @@ import { chip, h, lifeCard, titleOr, mono, str } from "./life-kit";
 import { linkAction } from "./link-action";
 import { INSET, MLAB, bindItems, dcFields, empty, propField, svgEl, svgIn } from "./dc-kit";
 import * as M from "./dc-6-models";
+import { vt } from "../i18n";
 
 /* ============================================================
    Data & Charts — thẻ 40–45 của gallery (wSunburst/wSlicer/wSankey/
@@ -51,12 +52,12 @@ export function paintSunburst(body: HTMLElement, groups: (M.SunGroup & { fill: s
 /* ---------- 41. Slicer (lọc thật cả dashboard) ---------- */
 interface SlicerView { chipLabel: string; chips: string[]; checkLabel: string; checks: string[]; dateLabel: string; state: M.SlicerState; rangeText: string }
 const SAMPLE_SLICER: SlicerView = {
-  chipLabel: "Khu vực",
-  chips: ["Miền Bắc", "Miền Trung", "Miền Nam"],
-  checkLabel: "Kênh bán",
-  checks: ["Trực tiếp", "Online", "Đại lý"],
-  dateLabel: "Khoảng ngày",
-  state: { chips: ["Miền Nam"], checks: ["Trực tiếp", "Online"], days: null },
+  chipLabel: vt("Khu vực"),
+  chips: [vt("Miền Bắc"), vt("Miền Trung"), vt("Miền Nam")],
+  checkLabel: vt("Kênh bán"),
+  checks: [vt("Trực tiếp"), "Online", vt("Đại lý")],
+  dateLabel: vt("Khoảng ngày"),
+  state: { chips: [vt("Miền Nam")], checks: [vt("Trực tiếp"), "Online"], days: null },
   rangeText: "01/07 → 09/07",
 };
 const eyebrow = (p: HTMLElement, t: string) => h(p, "div", `${MLAB};margin-bottom:7px`, t);
@@ -82,7 +83,7 @@ function paintSlicer(body: HTMLElement, v: SlicerView, set?: (s: M.SlicerState) 
     const sec = h(wrap, "div");
     eyebrow(sec, v.chipLabel);
     const row = h(sec, "div", "display:flex;gap:7px;flex-wrap:wrap");
-    chipBtn(row, "Tất cả", !v.state.chips.length || !set, set && (() => set({ ...v.state, chips: [] })));
+    chipBtn(row, vt("Tất cả"), !v.state.chips.length || !set, set && (() => set({ ...v.state, chips: [] })));
     v.chips.forEach((x) => chipBtn(row, x, v.state.chips.includes(x), set && (() => set({ ...v.state, chips: toggle(v.state.chips, x) }))));
   }
   if (v.checks.length) {
@@ -107,16 +108,16 @@ function paintSlicer(body: HTMLElement, v: SlicerView, set?: (s: M.SlicerState) 
 }
 function slicerLive(body: HTMLElement, c: Record<string, unknown>, ctx: WidgetCtx, ownerId: string, items: Parameters<typeof M.distinctOf>[0]): void {
   const o = { chipProp: str(c.chipProp, "region"), checkProp: str(c.checkProp, "channel"), dateProp: str(c.rangeDateProp, "date") };
-  if (!o.chipProp && !o.checkProp && !o.dateProp) return empty(body, "Chọn property để lọc trong Sửa widget");
+  if (!o.chipProp && !o.checkProp && !o.dateProp) return empty(body, vt("Chọn property để lọc trong Sửa widget"));
   const today = todayLocalYmd();
   const view = (state: M.SlicerState): SlicerView => ({
     chipLabel: str(c.chipLabel, o.chipProp),
     chips: o.chipProp ? M.distinctOf(items, o.chipProp) : [],
     checkLabel: str(c.checkLabel, o.checkProp),
     checks: o.checkProp ? M.distinctOf(items, o.checkProp) : [],
-    dateLabel: o.dateProp ? str(c.dateLabel, "Khoảng ngày") : "",
+    dateLabel: o.dateProp ? str(c.dateLabel, vt("Khoảng ngày")) : "",
     state,
-    rangeText: state.days === null ? "Tất cả ngày" : `${M.ddmm(M.addDaysYmd(today, -(state.days - 1)))} → ${M.ddmm(today)}`,
+    rangeText: state.days === null ? vt("Tất cả ngày") : `${M.ddmm(M.addDaysYmd(today, -(state.days - 1)))} → ${M.ddmm(today)}`,
   });
   const set = (s: M.SlicerState) => {
     ctx.setFilterGroup?.(ownerId, M.slicerClauses(s, o, today));
@@ -127,23 +128,23 @@ function slicerLive(body: HTMLElement, c: Record<string, unknown>, ctx: WidgetCt
 // Cách lọc "multi" của Kiểu `filter` (control-pack.ts) — không đăng ký riêng.
 export const slicerWidget: WidgetDef = {
   type: "filter",
-  title: "Bộ lọc dữ liệu (Slicer)",
+  title: vt("Bộ lọc dữ liệu (Slicer)"),
   icon: "sliders",
-  desc: "Lọc cả dashboard: chip (chọn nhiều) + checkbox theo 2 property, thanh trượt N ngày gần nhất theo property ngày. Giá trị lấy từ nguồn đã gắn.",
+  desc: vt("Lọc cả dashboard: chip (chọn nhiều) + checkbox theo 2 property, thanh trượt N ngày gần nhất theo property ngày. Giá trị lấy từ nguồn đã gắn."),
   defaultSize: { w: 4, h: 4 },
   category: "data",
   hugContent: true,
   fields: dcFields([
-    propField("chipProp", "Property lọc dạng chip", "region"),
-    { key: "chipLabel", label: "Nhãn nhóm chip", type: "text", placeholder: "Khu vực" },
-    propField("checkProp", "Property lọc dạng checkbox", "channel"),
-    { key: "checkLabel", label: "Nhãn nhóm checkbox", type: "text", placeholder: "Kênh bán" },
-    propField("rangeDateProp", "Property ngày cho thanh trượt", "date"),
-    { key: "dateLabel", label: "Nhãn khoảng ngày", type: "text", placeholder: "Khoảng ngày" },
+    propField("chipProp", vt("Property lọc dạng chip"), "region"),
+    { key: "chipLabel", label: vt("Nhãn nhóm chip"), type: "text", placeholder: vt("Khu vực") },
+    propField("checkProp", vt("Property lọc dạng checkbox"), "channel"),
+    { key: "checkLabel", label: vt("Nhãn nhóm checkbox"), type: "text", placeholder: vt("Kênh bán") },
+    propField("rangeDateProp", vt("Property ngày cho thanh trượt"), "date"),
+    { key: "dateLabel", label: vt("Nhãn khoảng ngày"), type: "text", placeholder: vt("Khoảng ngày") },
   ], false),
   render(el, inst, ctx) {
     const c = inst.config;
-    const body = lifeCard(el, { title: titleOr(inst, "Bộ lọc dữ liệu"), icon: "sliders", type: "Slicer", sub: "Lọc báo cáo: chip, checkbox, khoảng ngày, thanh trượt", cls: "pdw-dc-slicer" });
+    const body = lifeCard(el, { title: titleOr(inst, vt("Bộ lọc dữ liệu")), icon: "sliders", type: "Slicer", sub: vt("Lọc báo cáo: chip, checkbox, khoảng ngày, thanh trượt"), cls: "pdw-dc-slicer" });
     return bindItems(body, "filter", c, ctx, () => paintSlicer(body, SAMPLE_SLICER), (items) => slicerLive(body, c, ctx, ctx.widgetId ?? inst.id, items));
   },
 };
@@ -202,8 +203,8 @@ export function paintNarrative(body: HTMLElement, segs: M.Seg[]): void {
     else h(box, "b", `color:${g.k === "hl" ? "var(--pd-accent)" : "var(--pd-text)"}`, g.s);
   });
   const foot = h(body, "div", "display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10.5px;color:var(--pd-faint)");
-  h(foot, "span", "display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;color:var(--pd-accent);font-weight:700", "✦ Tự tóm tắt từ dữ liệu");
-  foot.appendText(" cập nhật theo dữ liệu mới nhất");
+  h(foot, "span", "display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;color:var(--pd-accent);font-weight:700", vt("✦ Tự tóm tắt từ dữ liệu"));
+  foot.appendText(vt(" cập nhật theo dữ liệu mới nhất"));
 }
 /* ---------- 44. Hành động nhúng (lệnh / note / URL) ---------- */
 type Act = Exclude<ReturnType<typeof linkAction>, { kind: "none" }>;
@@ -216,7 +217,7 @@ function runAct(app: App, act: Act): void {
 async function logLine(app: App, path: string, verdict: string, note: string): Promise<void> {
   const p = path.endsWith(".md") ? path : `${path}.md`;
   const f = app.vault.getAbstractFileByPath(p);
-  if (!(f instanceof TFile)) throw new Error(`Không thấy note nhật ký "${p}"`);
+  if (!(f instanceof TFile)) throw new Error(vt("Không thấy note nhật ký \"{p}\"", { p }));
   const d = new Date();
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   await app.vault.append(f, `\n- ${stamp} · ${verdict} · ${note.replace(/\s+/g, " ").trim()}`);
@@ -225,24 +226,24 @@ function paintAction(body: HTMLElement, c: Record<string, unknown>, app: App | n
   const wrap = h(body, "div", "display:flex;flex-direction:column;gap:12px");
   const box = h(wrap, "div", `display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:${INSET};border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm)`);
   const tx = h(box, "div");
-  h(tx, "div", "font-size:12.5px;font-weight:600", str(c.actTitle, "Duyệt chi phí Q3"));
+  h(tx, "div", "font-size:12.5px;font-weight:600", str(c.actTitle, vt("Duyệt chi phí Q3")));
   h(tx, "div", "font-size:11px;color:var(--pd-muted);margin-top:2px", str(c.actDetail, "₫142.500.000 · Marketing"));
   const status = h(box, "span", "white-space:nowrap");
   const setStatus = (text: string, color: string) => {
     status.empty();
     chip(status, text, color, "font-weight:700");
   };
-  setStatus(str(c.actStatus, "Chờ duyệt"), "var(--pd-warn)");
+  setStatus(str(c.actStatus, vt("Chờ duyệt")), "var(--pd-warn)");
   const live = !!app;
   const showNote = !live || !!str(c.logNote, "");
   const ta = showNote ? h(wrap, "textarea", `width:100%;box-sizing:border-box;resize:none;height:52px;font-family:inherit;font-size:12px;padding:9px 11px;background:${INSET};border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm);color:var(--pd-text)`) : null;
-  if (ta) ta.placeholder = "Ghi chú duyệt (tuỳ chọn)…";
+  if (ta) ta.placeholder = vt("Ghi chú duyệt (tuỳ chọn)…");
   const row = h(wrap, "div", "display:flex;gap:9px");
-  const ok = h(row, "button", "flex:1;font-size:12.5px;font-weight:600;padding:9px;border-radius:var(--pd-radius-sm);border:none;background:var(--pd-accent);color:var(--text-on-accent,#fff);cursor:pointer;height:auto;line-height:normal", str(c.approveLabel, "✓ Duyệt & gửi email"));
-  const no = h(row, "button", "font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:var(--pd-radius-sm);border:1px solid var(--pd-card-border);background:transparent;color:var(--pd-muted);cursor:pointer;height:auto;box-shadow:none;line-height:normal", str(c.rejectLabel, "Từ chối"));
-  h(wrap, "div", "font-size:10px;color:var(--pd-faint);text-align:center", "⚡ Chạy lệnh Obsidian · mở note · mở URL ngay trên dashboard");
+  const ok = h(row, "button", "flex:1;font-size:12.5px;font-weight:600;padding:9px;border-radius:var(--pd-radius-sm);border:none;background:var(--pd-accent);color:var(--text-on-accent,#fff);cursor:pointer;height:auto;line-height:normal", str(c.approveLabel, vt("✓ Duyệt & gửi email")));
+  const no = h(row, "button", "font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:var(--pd-radius-sm);border:1px solid var(--pd-card-border);background:transparent;color:var(--pd-muted);cursor:pointer;height:auto;box-shadow:none;line-height:normal", str(c.rejectLabel, vt("Từ chối")));
+  h(wrap, "div", "font-size:10px;color:var(--pd-faint);text-align:center", vt("⚡ Chạy lệnh Obsidian · mở note · mở URL ngay trên dashboard"));
   const fire = (prefix: "approve" | "reject", verdict: string, color: string) => async () => {
-    if (!app) return void new Notice("Hành động nhúng: gắn lệnh / note / URL trong Sửa widget.");
+    if (!app) return void new Notice(vt("Hành động nhúng: gắn lệnh / note / URL trong Sửa widget."));
     const act = linkAction({ note: c[`${prefix}Note`] as string | undefined, command: c[`${prefix}Command`] as string | undefined, url: c[`${prefix}Url`] as string | undefined });
     try {
       if (ta && ta.value.trim()) await logLine(app, str(c.logNote, ""), verdict, ta.value);
@@ -250,37 +251,37 @@ function paintAction(body: HTMLElement, c: Record<string, unknown>, app: App | n
       setStatus(verdict, color);
       if (ta) ta.value = "";
     } catch (err) {
-      new Notice(`Hành động nhúng: ${(err as Error).message}`);
+      new Notice(vt("Hành động nhúng: {message}", { message: (err as Error).message }));
     }
   };
-  ok.onclick = fire("approve", "Đã duyệt", "var(--pd-ok)");
-  no.onclick = fire("reject", "Đã từ chối", "var(--pd-bad)");
+  ok.onclick = fire("approve", vt("Đã duyệt"), "var(--pd-ok)");
+  no.onclick = fire("reject", vt("Đã từ chối"), "var(--pd-bad)");
 }
 const actFields = (p: "approve" | "reject", who: string): WidgetField[] => [
-  { key: `${p}Label`, label: `Nhãn nút ${who}`, type: "text", placeholder: p === "approve" ? "✓ Duyệt" : "Từ chối" },
-  { key: `${p}Command`, label: `Lệnh Obsidian khi ${who} (id)`, type: "text", placeholder: "daily-notes" },
-  { key: `${p}Note`, label: `…hoặc mở note khi ${who}`, type: "file-suggest", suggestExt: "md" },
-  { key: `${p}Url`, label: `…hoặc mở URL khi ${who} (http/https)`, type: "text", placeholder: "https://" },
+  { key: `${p}Label`, label: vt("Nhãn nút {who}", { who }), type: "text", placeholder: p === "approve" ? vt("✓ Duyệt") : vt("Từ chối") },
+  { key: `${p}Command`, label: vt("Lệnh Obsidian khi {who} (id)", { who }), type: "text", placeholder: "daily-notes" },
+  { key: `${p}Note`, label: vt("…hoặc mở note khi {who}", { who }), type: "file-suggest", suggestExt: "md" },
+  { key: `${p}Url`, label: vt("…hoặc mở URL khi {who} (http/https)", { who }), type: "text", placeholder: "https://" },
 ];
 export const actionWidget: WidgetDef = {
   type: "dc-action",
-  title: "Hành động nhúng",
+  title: vt("Hành động nhúng"),
   icon: "mouse-pointer",
-  desc: "2 nút chạy lệnh Obsidian / mở note / mở URL theo cấu hình; ghi chú (nếu đặt note nhật ký) được nối vào note đó kèm giờ và kết quả.",
+  desc: vt("2 nút chạy lệnh Obsidian / mở note / mở URL theo cấu hình; ghi chú (nếu đặt note nhật ký) được nối vào note đó kèm giờ và kết quả."),
   defaultSize: { w: 4, h: 3 },
   category: "data",
   hugContent: true,
   fields: [
-    { key: "actTitle", label: "Tiêu đề việc", type: "text", placeholder: "Duyệt chi phí Q3" },
-    { key: "actDetail", label: "Dòng chi tiết", type: "text", placeholder: "₫142.500.000 · Marketing" },
-    { key: "actStatus", label: "Trạng thái ban đầu", type: "text", placeholder: "Chờ duyệt" },
-    ...actFields("approve", "duyệt"),
-    ...actFields("reject", "từ chối"),
-    { key: "logNote", label: "Note nhật ký (hiện ô ghi chú, nối dòng khi bấm)", type: "file-suggest", suggestExt: "md" },
+    { key: "actTitle", label: vt("Tiêu đề việc"), type: "text", placeholder: vt("Duyệt chi phí Q3") },
+    { key: "actDetail", label: vt("Dòng chi tiết"), type: "text", placeholder: "₫142.500.000 · Marketing" },
+    { key: "actStatus", label: vt("Trạng thái ban đầu"), type: "text", placeholder: vt("Chờ duyệt") },
+    ...actFields("approve", vt("duyệt")),
+    ...actFields("reject", vt("từ chối")),
+    { key: "logNote", label: vt("Note nhật ký (hiện ô ghi chú, nối dòng khi bấm)"), type: "file-suggest", suggestExt: "md" },
   ],
   render(el, inst, ctx) {
     const c = inst.config;
-    const body = lifeCard(el, { title: titleOr(inst, "Hành động nhúng"), icon: "mouse-pointer", type: "Hành động", sub: "Chạy lệnh, mở note hoặc URL ngay trên dashboard", cls: "pdw-dc-action" });
+    const body = lifeCard(el, { title: titleOr(inst, vt("Hành động nhúng")), icon: "mouse-pointer", type: vt("Hành động"), sub: vt("Chạy lệnh, mở note hoặc URL ngay trên dashboard"), cls: "pdw-dc-action" });
     const configured = ["approve", "reject"].some((p) => linkAction({ note: c[`${p}Note`] as string | undefined, command: c[`${p}Command`] as string | undefined, url: c[`${p}Url`] as string | undefined }).kind !== "none") || !!str(c.logNote, "");
     paintAction(body, c, configured ? ctx.app : null);
   },

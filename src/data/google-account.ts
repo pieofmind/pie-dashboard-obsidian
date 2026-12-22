@@ -1,5 +1,6 @@
 import type { ConnectionType } from "./connection-types";
 import { GOOGLE_ALL_SCOPES, makeAuthorize } from "./google-auth";
+import { vt } from "../i18n";
 
 /**
  * Kết nối 'google' = MỘT tài khoản Google: Client ID riêng của kết nối + đăng nhập một lần xin đủ ba quyền chỉ đọc.
@@ -11,9 +12,9 @@ export const googleConnectionType: ConnectionType = {
   label: "Google",
   icon: "sheet",
   configFields: [
-    { key: "clientId", label: "OAuth Client ID (loại Desktop app)", type: "text" },
+    { key: "clientId", label: vt("OAuth Client ID (loại Desktop app)"), type: "text" },
     { key: "clientSecret", label: "OAuth Client Secret", type: "password" },
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 300 },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 300 },
   ],
   secretFields: [],
   resourceFields: [],

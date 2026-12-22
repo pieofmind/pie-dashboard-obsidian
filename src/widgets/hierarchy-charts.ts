@@ -14,11 +14,12 @@ import * as M6 from "./dc-6-models";
 import { paintTreemap } from "./dc-4-pack";
 import { money, paintDecomp, vi } from "./dc-5-pack";
 import { paintSunburst } from "./dc-6-pack";
+import { vt } from "../i18n";
 
 type Config = Record<string, unknown>;
-const TITLE: WidgetField = { key: "title", label: "Tiêu đề (trống = tiêu đề mặc định)", type: "text" };
-const QUIET: WidgetField = { key: "quiet", label: "Gọn: ẩn nhãn loại và dòng mô tả", type: "toggle" };
-const NESTED = { dimensions: 1 as const, measures: [1, 1] as [number, number], supportsBreakdown: true, dimensionKind: "any" as const, measureNames: ["Giá trị"] };
+const TITLE: WidgetField = { key: "title", label: vt("Tiêu đề (trống = tiêu đề mặc định)"), type: "text" };
+const QUIET: WidgetField = { key: "quiet", label: vt("Gọn: ẩn nhãn loại và dòng mô tả"), type: "toggle" };
+const NESTED = { dimensions: 1 as const, measures: [1, 1] as [number, number], supportsBreakdown: true, dimensionKind: "any" as const, measureNames: [vt("Giá trị")] };
 const SAMPLE_ROW: AggRow[] = [{ dimension: "__all__", values: [1] }];
 const titleOf = (c: Config, fb: string) => str(c.title, fb);
 const empty = <T>(ctx: ChartModelCtx): ModelResult<T> => ({ kind: "empty", reason: ctx.itemCount ? "allNull" : "noRows" });
@@ -48,9 +49,9 @@ type Rect = M4.TreeRect & { fill: string };
 
 export const treemapChart: ChartDef<{ rects: Rect[] }> = {
   type: "dc-treemap",
-  title: "Cơ cấu phân cấp",
+  title: vt("Cơ cấu phân cấp"),
   icon: "layout-dashboard",
-  desc: "Ô chữ nhật theo tỉ trọng: Phương diện = nhóm cha, Breakdown = nhóm con (tuỳ chọn), Chỉ số = giá trị (12 ô lớn nhất)",
+  desc: vt("Ô chữ nhật theo tỉ trọng: Phương diện = nhóm cha, Breakdown = nhóm con (tuỳ chọn), Chỉ số = giá trị (12 ô lớn nhất)"),
   defaultSize: { w: 4, h: 3 },
   group: "charts",
   data: NESTED,
@@ -77,7 +78,7 @@ export const treemapChart: ChartDef<{ rects: Rect[] }> = {
     return { kind: "ok", model: { rects } };
   },
   paint(el, m, io) {
-    paintTreemap(lifeCard(el, { title: titleOf(io.config, "Cơ cấu phân cấp"), icon: "layout-dashboard", type: "Bản đồ cây", sub: "Ô chữ nhật lồng theo tỉ trọng", cls: "pdw-dc-treemap" }), m.rects);
+    paintTreemap(lifeCard(el, { title: titleOf(io.config, vt("Cơ cấu phân cấp")), icon: "layout-dashboard", type: vt("Bản đồ cây"), sub: vt("Ô chữ nhật lồng theo tỉ trọng"), cls: "pdw-dc-treemap" }), m.rects);
   },
 };
 
@@ -86,9 +87,9 @@ type Group = M6.SunGroup & { fill: string };
 
 export const sunburstChart: ChartDef<{ groups: Group[] }> = {
   type: "dc-sunburst",
-  title: "Tỉ trọng phân cấp (Sunburst)",
+  title: vt("Tỉ trọng phân cấp (Sunburst)"),
   icon: "sun",
-  desc: "Vòng trong = Phương diện (cha), vòng ngoài = Breakdown (con), Chỉ số = giá trị; 5 nhóm cha lớn nhất, phần dư gộp \"Khác\"",
+  desc: vt("Vòng trong = Phương diện (cha), vòng ngoài = Breakdown (con), Chỉ số = giá trị; 5 nhóm cha lớn nhất, phần dư gộp \"Khác\""),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: NESTED,
@@ -118,29 +119,29 @@ export const sunburstChart: ChartDef<{ groups: Group[] }> = {
     const top = groups.slice(0, 5);
     if (groups.length > 5) {
       const rest = groups.slice(5);
-      top.push({ n: "Khác", sum: rest.reduce((a, g) => a + g.sum, 0), ch: rest.map((g) => [g.n, g.sum] as [string, number]) });
+      top.push({ n: vt("Khác"), sum: rest.reduce((a, g) => a + g.sum, 0), ch: rest.map((g) => [g.n, g.sum] as [string, number]) });
     }
     return { kind: "ok", model: { groups: paint(top.map((g) => ({ n: g.n, v: Math.round((g.sum / total) * 100), ch: g.ch }))) } };
   },
   paint(el, m, io) {
-    paintSunburst(lifeCard(el, { title: titleOf(io.config, "Tỉ trọng doanh thu phân cấp"), icon: "sun", type: "Vòng phân cấp", sub: "Danh mục cha → con theo vòng tròn đồng tâm", cls: "pdw-dc-sunburst" }), m.groups);
+    paintSunburst(lifeCard(el, { title: titleOf(io.config, vt("Tỉ trọng doanh thu phân cấp")), icon: "sun", type: vt("Vòng phân cấp"), sub: vt("Danh mục cha → con theo vòng tròn đồng tâm"), cls: "pdw-dc-sunburst" }), m.groups);
   },
 };
 
 /* ---------- Cây phân tích (decomp) ---------- */
 export const decompChart: ChartDef<M5.DecompModel & { sample?: boolean }> = {
   type: "dc-decomp",
-  title: "Cây phân tích",
+  title: vt("Cây phân tích"),
   icon: "git-branch",
-  desc: "Phân rã Chỉ số theo tầng: gốc = tổng, nhánh = Phương diện (5 nhánh lớn nhất) + % so tổng",
+  desc: vt("Phân rã Chỉ số theo tầng: gốc = tổng, nhánh = Phương diện (5 nhánh lớn nhất) + % so tổng"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
-  data: { dimensions: 1, measures: [1, 1], dimensionKind: "any", measureNames: ["Giá trị"] },
+  data: { dimensions: 1, measures: [1, 1], dimensionKind: "any", measureNames: [vt("Giá trị")] },
   fields: [
     TITLE,
     QUIET,
-    { key: "rootLabel", label: "Nhãn gốc", type: "text", placeholder: "Tổng doanh thu", group: "style" },
-    { key: "format", label: "Định dạng số", type: "select", options: ["vnd", "số"], optionLabels: { vnd: "Tiền (₫)", số: "Số" }, group: "style" },
+    { key: "rootLabel", label: vt("Nhãn gốc"), type: "text", placeholder: vt("Tổng doanh thu"), group: "style" },
+    { key: "format", label: vt("Định dạng số"), type: "select", options: ["vnd", "số"] /* i18n-ignore: giá trị lưu trong cấu hình */, optionLabels: { vnd: vt("Tiền (₫)"), số: vt("Số") }, group: "style" },
   ],
   sample: SAMPLE_ROW,
   defaultSpec: () => ({ dimension: { prop: "region" }, measures: [{ agg: "sum", prop: "revenue" }] }),
@@ -153,11 +154,11 @@ export const decompChart: ChartDef<M5.DecompModel & { sample?: boolean }> = {
       .map((r) => ({ label: labelOf(r), value: r.values[0] as number, pct: total ? Math.round(((r.values[0] as number) / total) * 100) : 0 }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
-    return { kind: "ok", model: { root: str(ctx.config.rootLabel, "Tổng doanh thu"), total, children } };
+    return { kind: "ok", model: { root: str(ctx.config.rootLabel, vt("Tổng doanh thu")), total, children } };
   },
   paint(el, m, io) {
-    const body = lifeCard(el, { title: titleOf(io.config, "Cây phân tích"), icon: "git-branch", type: "Cây phân rã", sub: "Phân rã chỉ số theo tầng", cls: "pdw-dc-decomp" });
-    paintDecomp(body, m, m.sample ? fmtVnd : io.config.format === "số" ? vi : money);
+    const body = lifeCard(el, { title: titleOf(io.config, vt("Cây phân tích")), icon: "git-branch", type: vt("Cây phân rã"), sub: vt("Phân rã chỉ số theo tầng"), cls: "pdw-dc-decomp" });
+    paintDecomp(body, m, m.sample ? fmtVnd : io.config.format === "số" ? vi : money); // i18n-ignore: giá trị lưu trong cấu hình
   },
 };
 

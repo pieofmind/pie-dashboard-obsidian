@@ -2,6 +2,7 @@ import type { ConnectionType, ConnResolver, ResourceOption } from "./connection-
 import type { PartialEntitySchema } from "./entity-schema";
 import { DataSourceAdapter, RawRecord, SupabaseSource } from "./source-types";
 import { httpGetJson, HttpStatusError, pickTitle } from "./remote-http";
+import { vt } from "../i18n";
 
 /** Field chưa hoà — trùng shape phần tử `PartialEntitySchema.fields` (không export type riêng ở entity-schema.ts). */
 type PublishedField = NonNullable<PartialEntitySchema["fields"]>[number];
@@ -131,7 +132,7 @@ export function makeSupabaseAdapter(resolve: ConnResolver): DataSourceAdapter {
       const config = (r?.config ?? {}) as SupabaseConfig;
       const baseUrl = config.baseUrl ? normalizeBaseUrl(config.baseUrl) : "";
       if (!baseUrl || !r?.secret || !s.table) {
-        throw new Error("Supabase: connection chưa cấu hình/thiếu key");
+        throw new Error(vt("Supabase: connection chưa cấu hình/thiếu key"));
       }
       const headers = authHeaders(r.secret);
       // Phân trang bằng limit/offset (KHÁC Airtable dùng cursor mờ) — PostgREST trả THẲNG mảng
@@ -145,7 +146,7 @@ export function makeSupabaseAdapter(resolve: ConnResolver): DataSourceAdapter {
           body = await httpGetJson(rowsUrl(baseUrl, s.table, take, offset), headers);
         } catch (e) {
           if (e instanceof HttpStatusError) {
-            throw new Error(`Supabase ${e.status}: lỗi khi tải bản ghi (kiểm tra baseUrl/table/quyền key)`);
+            throw new Error(vt("Supabase {status}: lỗi khi tải bản ghi (kiểm tra baseUrl/table/quyền key)", { status: e.status }));
           }
           throw e;
         }
@@ -184,7 +185,7 @@ export function makeSupabaseAdapter(resolve: ConnResolver): DataSourceAdapter {
         if (e instanceof HttpStatusError) {
           if (isOpenApiBlocked(e.status)) return { fields: [] };
           // 5xx/lỗi khác → NÉM để UI hiện lỗi, KHÔNG nuốt thành {fields:[]} (đó là lỗi thật).
-          throw new Error(`Supabase ${e.status}: không đọc được schema bảng (kiểm tra baseUrl/quyền)`);
+          throw new Error(vt("Supabase {status}: không đọc được schema bảng (kiểm tra baseUrl/quyền)", { status: e.status }));
         }
         throw e;
       }
@@ -215,7 +216,7 @@ export async function listSupabaseTables(ctx: {
   } catch (e) {
     if (e instanceof HttpStatusError) {
       if (isOpenApiBlocked(e.status)) return [];
-      throw new Error(`Supabase ${e.status}: không liệt kê được (kiểm tra baseUrl/quyền)`);
+      throw new Error(vt("Supabase {status}: không liệt kê được (kiểm tra baseUrl/quyền)", { status: e.status }));
     }
     throw e;
   }
@@ -230,10 +231,10 @@ export const supabaseConnectionType: ConnectionType = {
   icon: "database",
   configFields: [
     { key: "baseUrl", label: "REST URL", type: "text", placeholder: "https://xxxx.supabase.co/rest/v1" },
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 300 },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 300 },
   ],
   secretFields: [{ key: "apiKey", label: "API Key (anon/service)", type: "password" }],
-  resourceFields: [{ key: "table", label: "Bảng", type: "text" }],
+  resourceFields: [{ key: "table", label: vt("Bảng"), type: "text" }],
   listResources: listSupabaseTables,
   makeAdapter: makeSupabaseAdapter,
 };

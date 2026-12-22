@@ -4,15 +4,16 @@ import { BG_DEFAULTS, PATTERN_DEFAULTS, bgStyle, DashboardBackground } from "./d
 import { BG_PATTERNS, bgPatternSvg } from "./data/bg-patterns";
 import { guardUrl } from "./data/net-gate";
 import { ImageSuggestModal } from "./modals/image-suggest-modal";
+import { vt } from "./i18n";
 
 type Key = "opacity" | "blur" | "cardOpacity" | "cardBlur";
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const px = (v: number) => `${v}px`;
 const SLIDERS: Array<[Key, string, number, number, number, (v: number) => string]> = [
-  ["opacity", "Độ hiện ảnh", 0, 1, 0.05, pct],
-  ["blur", "Độ mờ ảnh", 0, 20, 1, px],
-  ["cardOpacity", "Độ đặc thẻ", 0.2, 1, 0.05, pct],
-  ["cardBlur", "Độ mờ sau thẻ", 0, 20, 1, px],
+  ["opacity", vt("Độ hiện ảnh"), 0, 1, 0.05, pct],
+  ["blur", vt("Độ mờ ảnh"), 0, 20, 1, px],
+  ["cardOpacity", vt("Độ đặc thẻ"), 0.2, 1, 0.05, pct],
+  ["cardBlur", vt("Độ mờ sau thẻ"), 0, 20, 1, px],
 ];
 
 export function renderBgControls(
@@ -23,7 +24,7 @@ export function renderBgControls(
   onPatch: (bg: DashboardBackground | undefined) => void
 ): void {
   const sec = parent.createDiv({ cls: "pd-ap-sec pd-ap-bg" });
-  sec.createDiv({ cls: "pd-ap-lbl", text: "Nền" });
+  sec.createDiv({ cls: "pd-ap-lbl", text: vt("Nền") });
   const bg = bgStyle(current);
   const placement = current?.placement;
   const pick = () => new ImageSuggestModal(app, (src) => onPatch({ ...BG_DEFAULTS, placement, src })).open();
@@ -35,8 +36,8 @@ export function renderBgControls(
     t.onclick = fn;
     return t;
   };
-  setIcon(tile("Không", !bg, () => onPatch(undefined)).createSpan({ cls: "pd-bgc-tile-ic" }), "ban");
-  setIcon(tile("Ảnh", !!bg && !bg.pattern, pick).createSpan({ cls: "pd-bgc-tile-ic" }), "image");
+  setIcon(tile(vt("Không"), !bg, () => onPatch(undefined)).createSpan({ cls: "pd-bgc-tile-ic" }), "ban");
+  setIcon(tile(vt("Ảnh"), !!bg && !bg.pattern, pick).createSpan({ cls: "pd-bgc-tile-ic" }), "image");
   for (const [key, label] of BG_PATTERNS) {
     const t = tile(label, bg?.pattern === key, () => onPatch({ ...PATTERN_DEFAULTS, placement, src: "", pattern: key }));
     const art = t.createDiv({ cls: "pd-bg is-pattern pd-bgc-tile-art" });
@@ -45,14 +46,14 @@ export function renderBgControls(
   if (!bg) return;
 
   const where = sec.createDiv({ cls: "pd-bgc-seg" });
-  for (const [v, label] of [["full", "Cả trang"], ["banner", "Dải trên"]] as const) {
+  for (const [v, label] of [["full", vt("Cả trang")], ["banner", vt("Dải trên")]] as const) {
     const b = where.createEl("button", { text: label, cls: (bg.placement ?? "full") === v ? "pd-bgc-seg-btn is-on" : "pd-bgc-seg-btn" });
     b.onclick = () => onPatch({ ...bg, placement: v === "banner" ? "banner" : undefined });
   }
 
   if (bg.pattern) {
-    const [key, label, min, max, step, fmt] = SLIDERS[0];
-    renderSlider(sec, label.replace("ảnh", "nền"), bg[key], min, max, step, fmt, (v) => onPatch({ ...bg, [key]: v }));
+    const [key, , min, max, step, fmt] = SLIDERS[0];
+    renderSlider(sec, vt("Độ hiện nền"), bg[key], min, max, step, fmt, (v) => onPatch({ ...bg, [key]: v }));
     return;
   }
   const thumb = sec.createDiv({ cls: "pd-bgc-thumb" });
@@ -65,8 +66,8 @@ export function renderBgControls(
     setIcon(b, icon);
     b.onclick = fn;
   };
-  iconBtn("replace", "Đổi ảnh", pick);
-  iconBtn("trash-2", "Bỏ ảnh nền", () => onPatch(undefined));
+  iconBtn("replace", vt("Đổi ảnh"), pick);
+  iconBtn("trash-2", vt("Bỏ ảnh nền"), () => onPatch(undefined));
   for (const [key, label, min, max, step, fmt] of SLIDERS) {
     renderSlider(sec, label, bg[key], min, max, step, fmt, (v) => onPatch({ ...bg, [key]: v }));
   }

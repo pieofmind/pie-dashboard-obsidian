@@ -12,6 +12,7 @@ import { currentParams, dispatchFilter, openAppliedFilters, removeFilter, resetI
 import { openConfig } from "./view-data-menu";
 import { labelSlot } from "./view-appearance";
 import { dashData, decorateTitle, paintCrossRowOf, paintRowsNote, patchWidgetConfig, rerenderWidget } from "./view-widget-data";
+import { vt } from "./i18n";
 
 export async function addWidget(dv: DashboardView, type: string): Promise<void> {
   const def = dv.registry.get(type);
@@ -61,13 +62,13 @@ export function addWidgetEl(dv: DashboardView, inst: WidgetInstance): void {
   // Nút edit/del tạo SAU (position:absolute) để không bị đo nhầm.
   const body: HTMLElement = content.createDiv({ cls: "pd-widget-body" });
   if (dv.editMode) {
-    const edit = content.createDiv({ cls: "pd-widget-edit", attr: { "aria-label": "Sửa widget" } });
+    const edit = content.createDiv({ cls: "pd-widget-edit", attr: { "aria-label": vt("Sửa widget") } });
     setIcon(edit, "settings-2");
     edit.onclick = (e) => {
       e.stopPropagation();
       openConfig(dv, inst);
     };
-    const del = content.createDiv({ cls: "pd-widget-del", attr: { "aria-label": "Xoá widget" } });
+    const del = content.createDiv({ cls: "pd-widget-del", attr: { "aria-label": vt("Xoá widget") } });
     setIcon(del, "x");
     del.onclick = async (e) => {
       e.stopPropagation();
@@ -192,10 +193,10 @@ export async function runHistory(dv: DashboardView, action: "undo" | "redo"): Pr
     await flushLayoutSave(dv);
     const moved = action === "undo" ? await dv.store.undoWidgets(active.id) : await dv.store.redoWidgets(active.id);
     if (moved) dv.renderAll();
-    else new Notice(action === "undo" ? "Không còn bước nào để hoàn tác" : "Không còn bước nào để làm lại");
+    else new Notice(action === "undo" ? vt("Không còn bước nào để hoàn tác") : vt("Không còn bước nào để làm lại"));
   } catch (err) {
-    console.error("[PieDashboard] hoàn tác/làm lại lỗi", err);
-    new Notice("Không hoàn tác được, xem console");
+    console.error(vt("[PieDashboard] hoàn tác/làm lại lỗi"), err);
+    new Notice(vt("Không hoàn tác được, xem console"));
   }
 }
 

@@ -1,6 +1,7 @@
 // Hộp xác nhận dùng chung thay cho `window.confirm` (bot duyệt Obsidian cấm no-alert).
 import { App } from "obsidian";
 import { PdModal } from "../pd-modal";
+import { vt } from "../i18n";
 
 export interface ConfirmOpts {
   /** Chữ nút đồng ý; mặc định "OK". */
@@ -21,7 +22,7 @@ export class ConfirmModal extends PdModal {
     contentEl.addClass("pd-config-modal");
     for (const line of this.message.split("\n")) contentEl.createEl("p", { text: line });
     const btns = contentEl.createDiv({ cls: "modal-button-container" });
-    btns.createEl("button", { text: "Huỷ" }).onclick = () => this.close();
+    btns.createEl("button", { text: vt("Huỷ") }).onclick = () => this.close();
     const ok = btns.createEl("button", { cls: this.opts.warning ? "mod-warning" : "mod-cta", text: this.opts.okText ?? "OK" });
     ok.onclick = () => {
       this.ok = true;

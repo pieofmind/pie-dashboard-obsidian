@@ -2,6 +2,7 @@
 import { App, Notice, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { DashboardDef } from "../types";
+import { vt } from "../i18n";
 
 export class DashboardManagerModal extends PdModal {
   constructor(
@@ -27,11 +28,11 @@ export class DashboardManagerModal extends PdModal {
         .setDesc(dashboard.locked ? "locked" : "editable")
         .addText((t) => t.setValue(dashboard.name).onChange((v) => (draft = v)))
         .addButton((b) =>
-          b.setButtonText("Lưu").onClick(async () => {
+          b.setButtonText(vt("Lưu")).onClick(async () => {
             const ok = await this.onRename(dashboard.id, draft);
-            if (!ok) new Notice("Tên dashboard không hợp lệ");
+            if (!ok) new Notice(vt("Tên dashboard không hợp lệ"));
             else {
-              new Notice("Đã lưu dashboard");
+              new Notice(vt("Đã lưu dashboard"));
               this.onRefresh();
             }
           })
@@ -39,20 +40,20 @@ export class DashboardManagerModal extends PdModal {
         .addExtraButton((b) =>
           b.setIcon("copy").setTooltip("Duplicate dashboard").onClick(async () => {
             const duplicated = await this.onDuplicate(dashboard.id);
-            if (!duplicated) new Notice("Không thể duplicate dashboard");
+            if (!duplicated) new Notice(vt("Không thể duplicate dashboard"));
             else {
-              new Notice(`Đã duplicate: ${duplicated.name}`);
+              new Notice(vt("Đã duplicate: {name}", { name: duplicated.name }));
               this.close();
               this.onRefresh();
             }
           })
         )
         .addExtraButton((b) =>
-          b.setIcon("trash-2").setTooltip("Xoá dashboard").onClick(async () => {
+          b.setIcon("trash-2").setTooltip(vt("Xoá dashboard")).onClick(async () => {
             const ok = await this.onDelete(dashboard.id);
-            if (!ok) new Notice("Không thể xoá dashboard này");
+            if (!ok) new Notice(vt("Không thể xoá dashboard này"));
             else {
-              new Notice("Đã xoá dashboard");
+              new Notice(vt("Đã xoá dashboard"));
               this.close();
               this.onRefresh();
             }

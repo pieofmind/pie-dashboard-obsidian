@@ -4,9 +4,10 @@ import { formatEn } from "../data/format-number";
 import type { RollupInfo } from "../data/collection-service";
 import { pinLast } from "./rows-note";
 import { drawIcon } from "./rollup-cards";
+import { vt } from "../i18n";
 
 export function rollupNoteText(info: RollupInfo): string {
-  return `(${formatEn(info.rawRows)} dòng thô, ${formatEn(info.rollupRows)} dòng gộp).`;
+  return vt("({v0} dòng thô, {v1} dòng gộp).", { v0: formatEn(info.rawRows), v1: formatEn(info.rollupRows) });
 }
 
 /** Vẽ ghi chú, giữ nó ở cuối thân sau mỗi lần widget vẽ lại. `onHint` = bấm "Nhanh hơn: …". Trả hàm gỡ. */
@@ -14,10 +15,10 @@ export function renderRollupNote(body: HTMLElement, info: RollupInfo, onHint: ()
   const note = body.createDiv({ cls: "pd-rollup-note" });
   drawIcon(note.createSpan({ cls: "pd-rollup-note-ic" }), "pd-rollup-note-svg", "layers");
   const text = note.createSpan({ cls: "pd-rollup-note-text" });
-  text.appendText("Tính từ ");
-  text.createEl("b", { text: "bảng tổng hợp" });
+  text.appendText(vt("Tính từ "));
+  text.createEl("b", { text: vt("bảng tổng hợp") });
   text.appendText(` ${rollupNoteText(info)} `);
-  const hint = text.createEl("a", { cls: "pd-rollup-note-hint", text: "Nhanh hơn: tạo bảng tổng hợp ở nguồn", attr: { href: "#" } });
+  const hint = text.createEl("a", { cls: "pd-rollup-note-hint", text: vt("Nhanh hơn: tạo bảng tổng hợp ở nguồn"), attr: { href: "#" } });
   hint.onclick = (e) => {
     e.preventDefault();
     e.stopPropagation();

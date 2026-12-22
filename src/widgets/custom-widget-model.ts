@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // Phần thuần của widget Tuỳ chỉnh (không import obsidian) — đọc JSON khối, dựng CSS cho iframe hộp cát.
 
 export type Block =
@@ -10,12 +11,12 @@ export type Block =
 /** Đọc JSON người dùng → danh sách khối. Nhận `{blocks:[…]}`, mảng, hoặc một khối. Lỗi → ném Error tiếng Việt. */
 export function parseBlocks(src: string): Block[] {
   let data: unknown;
-  try { data = JSON.parse(src); } catch (e) { throw new Error(`JSON sai cú pháp: ${(e as Error).message}`); }
+  try { data = JSON.parse(src); } catch (e) { throw new Error(vt("JSON sai cú pháp: {message}", { message: (e as Error).message })); }
   const raw = Array.isArray(data) ? data : data && typeof data === "object" && Array.isArray((data as { blocks?: unknown }).blocks) ? (data as { blocks: unknown[] }).blocks : [data];
   return raw.map((b, i) => {
-    if (!b || typeof b !== "object" || typeof (b as { type?: unknown }).type !== "string") throw new Error(`Khối thứ ${i + 1} thiếu "type"`);
+    if (!b || typeof b !== "object" || typeof (b as { type?: unknown }).type !== "string") throw new Error(vt("Khối thứ {v0} thiếu \"type\"", { v0: i + 1 }));
     const t = (b as { type: string }).type;
-    if (!["stat", "progress", "list", "table", "heading", "text"].includes(t)) throw new Error(`Khối thứ ${i + 1}: "type" không biết "${t}" (dùng stat, progress, list, table, heading, text)`);
+    if (!["stat", "progress", "list", "table", "heading", "text"].includes(t)) throw new Error(vt("Khối thứ {v0}: \"type\" không biết \"{t}\" (dùng stat, progress, list, table, heading, text)", { v0: i + 1, t }));
     return b as Block;
   });
 }

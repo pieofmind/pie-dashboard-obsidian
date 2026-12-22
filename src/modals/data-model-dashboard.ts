@@ -13,6 +13,7 @@ import { removeEntityWithUndo } from "./entity-delete-undo";
 import type { DataModelModal } from "./data-model-modal";
 import { shell } from "./data-model-dialogs";
 import { button, icon, rich, section } from "./data-model-parts";
+import { vt } from "../i18n";
 
 /** Hộp nổi của tab Dashboard. */
 export type DashDialog =
@@ -32,11 +33,11 @@ const useOf = (m: DataModelModal, d: DashboardDef, id: string): EntityWidgetUse 
 /** Luật nhãn (#71): "Widget dùng: N" (chú thích tên widget, "qua Quan hệ …") hoặc "Chưa dùng". */
 function entityTag(parent: HTMLElement, use: EntityWidgetUse): void {
   if (!use.widgets.length) {
-    parent.createSpan({ cls: "pd-mdl-tag is-man", text: "Chưa dùng", attr: { "aria-label": "Chưa có widget nào dùng" } });
+    parent.createSpan({ cls: "pd-mdl-tag is-man", text: vt("Chưa dùng"), attr: { "aria-label": vt("Chưa có widget nào dùng") } });
     return;
   }
-  const tip = `${use.widgets.join(", ")}${use.via.length ? ` · qua Quan hệ ${use.via.join(", ")}` : ""}`;
-  parent.createSpan({ cls: "pd-mdl-tag is-use", text: `Widget dùng: ${formatEn(use.widgets.length)}`, attr: { "aria-label": tip } });
+  const tip = `${use.widgets.join(", ")}${use.via.length ? vt(" · qua Quan hệ {v0}", { v0: use.via.join(", ") }) : ""}`;
+  parent.createSpan({ cls: "pd-mdl-tag is-use", text: vt("Widget dùng: {v0}", { v0: formatEn(use.widgets.length) }), attr: { "aria-label": tip } });
 }
 
 /** Mở hộp + Thêm Entity ở chế độ Gắn Entity có sẵn. */
@@ -48,9 +49,9 @@ export function openAddEntity(m: DataModelModal): void {
 export function renderDashEmpty(m: DataModelModal, canvas: HTMLElement): void {
   const box = canvas.createDiv({ cls: "pd-mdl-empty-dash" });
   icon(box, "database");
-  box.createEl("b", { text: "Dashboard này chưa có Entity" });
-  box.createSpan({ text: "Gắn Entity có sẵn hoặc tạo mới. Entity dùng chung giữa các Dashboard: gắn ở đây không sao chép dữ liệu." });
-  button(box, "+ Thêm Entity", () => openAddEntity(m), "pd-cfgx-btn is-primary mod-cta");
+  box.createEl("b", { text: vt("Dashboard này chưa có Entity") });
+  box.createSpan({ text: vt("Gắn Entity có sẵn hoặc tạo mới. Entity dùng chung giữa các Dashboard: gắn ở đây không sao chép dữ liệu.") });
+  button(box, vt("+ Thêm Entity"), () => openAddEntity(m), "pd-cfgx-btn is-primary mod-cta");
 }
 
 /** Panel phải khi chưa chọn gì trên tab Dashboard: Entity của Dashboard, Gợi ý Quan hệ, + Thêm Entity. */
@@ -60,8 +61,8 @@ export function renderDashProps(m: DataModelModal, pp: HTMLElement, d: Dashboard
   icon(t, "layout-dashboard", "pd-mdp-eic");
   t.createEl("b", { text: d.name });
   const ids = m.shown();
-  const sec = section(pp, "Entity của Dashboard", (h) => h.createEl("small", { cls: "pd-mdp-aside", text: formatEn(ids.length) }));
-  if (!ids.length) rich(sec.createEl("p", { cls: "pd-mdp-note" }), ["Chưa có. Bấm ", ["+ Thêm Entity"], "."]);
+  const sec = section(pp, vt("Entity của Dashboard"), (h) => h.createEl("small", { cls: "pd-mdp-aside", text: formatEn(ids.length) }));
+  if (!ids.length) rich(sec.createEl("p", { cls: "pd-mdp-note" }), [vt("Chưa có. Bấm "), [vt("+ Thêm Entity")], "."]);
   else {
     const ul = sec.createEl("ul", { cls: "pd-mdp-list" });
     for (const id of ids) {
@@ -73,7 +74,7 @@ export function renderDashProps(m: DataModelModal, pp: HTMLElement, d: Dashboard
   }
   const sugs = m.items.filter((i) => i.state === "suggest");
   if (sugs.length) {
-    const ss = section(pp, "Gợi ý Quan hệ", (h) => h.createEl("small", { cls: "pd-mdp-aside", text: formatEn(sugs.length) }));
+    const ss = section(pp, vt("Gợi ý Quan hệ"), (h) => h.createEl("small", { cls: "pd-mdp-aside", text: formatEn(sugs.length) }));
     const ul = ss.createEl("ul", { cls: "pd-mdp-list is-link" });
     for (const s of sugs) {
       const li = ul.createEl("li");
@@ -85,13 +86,13 @@ export function renderDashProps(m: DataModelModal, pp: HTMLElement, d: Dashboard
   }
   const note = pp.createEl("p", { cls: "pd-mdp-note pd-mdp-pad" });
   icon(note, "alert-circle");
-  note.createSpan({ text: "Entity của Dashboard = Entity anh tự thêm (Chưa dùng) + Entity widget đang dùng (kể cả qua Quan hệ). Gỡ chỉ bỏ khỏi danh sách này, không xoá Entity." });
-  button(pp.createDiv({ cls: "pd-mdp-ft" }), "Thêm Entity", () => openAddEntity(m), "pd-cfgx-btn is-primary mod-cta", "plus");
+  note.createSpan({ text: vt("Entity của Dashboard = Entity anh tự thêm (Chưa dùng) + Entity widget đang dùng (kể cả qua Quan hệ). Gỡ chỉ bỏ khỏi danh sách này, không xoá Entity.") });
+  button(pp.createDiv({ cls: "pd-mdp-ft" }), vt("Thêm Entity"), () => openAddEntity(m), "pd-cfgx-btn is-primary mod-cta", "plus");
 }
 
 /** Nút ⋮ trên tiêu đề thẻ (tab Dashboard). "Xem Quan hệ của Entity" mở màn 19 (#75). */
 export function renderCardMenu(m: DataModelModal, hd: HTMLElement, id: string): void {
-  const more = hd.createEl("button", { cls: "clickable-icon pd-mdl-cmore", attr: { "aria-label": "Thêm" } });
+  const more = hd.createEl("button", { cls: "clickable-icon pd-mdl-cmore", attr: { "aria-label": vt("Thêm") } });
   icon(more, "more-vertical");
   more.addEventListener("pointerdown", (e) => e.stopPropagation()); // không bắt đầu kéo thẻ
   more.onclick = (e) => {
@@ -99,14 +100,14 @@ export function renderCardMenu(m: DataModelModal, hd: HTMLElement, id: string): 
     const c = m.store.getCollection(id);
     const menu = new Menu();
     menu.addItem((it) =>
-      it.setTitle("Sửa schema").setIcon("sliders-horizontal").onClick(() => {
+      it.setTitle(vt("Sửa schema")).setIcon("sliders-horizontal").onClick(() => {
         if (c) new EditEntitySchemaModal(m.app, c, m.host.data, (cid, schema) => m.store.updateCollectionSchema(cid, schema), (cid, snap) => m.store.updatePublishedSnapshot(cid, snap)).open();
       })
     );
-    menu.addItem((it) => it.setTitle("Xem Quan hệ của Entity").setIcon("workflow").onClick(() => m.focusEntity(id)));
+    menu.addItem((it) => it.setTitle(vt("Xem Quan hệ của Entity")).setIcon("workflow").onClick(() => m.focusEntity(id)));
     menu.addSeparator();
-    menu.addItem((it) => it.setTitle("Gỡ khỏi dashboard này").setIcon("x").onClick(() => detachFromDashboard(m, id)));
-    menu.addItem((it) => it.setTitle("Xoá Entity…").setIcon("trash-2").setWarning(true).onClick(() => deleteEntity(m, id)));
+    menu.addItem((it) => it.setTitle(vt("Gỡ khỏi dashboard này")).setIcon("x").onClick(() => detachFromDashboard(m, id)));
+    menu.addItem((it) => it.setTitle(vt("Xoá Entity…")).setIcon("trash-2").setWarning(true).onClick(() => deleteEntity(m, id)));
     menu.showAtMouseEvent(e);
   };
 }
@@ -115,11 +116,11 @@ async function deleteEntity(m: DataModelModal, id: string): Promise<void> {
   const name = m.nameOf(id);
   try {
     const res = await removeEntityWithUndo(m.store, id, () => m.render());
-    if (res.ok && !res.notified) new Notice(`Đã xoá Entity ${name}`);
-    else if (!res.ok && !res.cancelled) new Notice(res.reason || `Không xoá được Entity ${name}`);
+    if (res.ok && !res.notified) new Notice(vt("Đã xoá Entity {name}", { name }));
+    else if (!res.ok && !res.cancelled) new Notice(res.reason || vt("Không xoá được Entity {name}", { name }));
   } catch (err) {
-    console.error("[PieDashboard] xoá Entity lỗi", err);
-    new Notice(`Không xoá được Entity ${name}`);
+    console.error(vt("[PieDashboard] xoá Entity lỗi"), err);
+    new Notice(vt("Không xoá được Entity {name}", { name }));
   }
 }
 
@@ -139,21 +140,21 @@ export async function detachFromDashboard(m: DataModelModal, id: string): Promis
       return m.setDialog({ kind: "dash-block", entityId: id, use: blocked.widgets.length ? blocked : { widgets: res.widgets.map((w) => w.type), via: [] } });
     }
   } catch (err) {
-    console.error("[PieDashboard] gỡ Entity khỏi Dashboard lỗi", err);
-    new Notice(`Không gỡ được ${name}`);
+    console.error(vt("[PieDashboard] gỡ Entity khỏi Dashboard lỗi"), err);
+    new Notice(vt("Không gỡ được {name}", { name }));
     return;
   }
   const relText = rels.map((r) => `${m.nameOf(r.fromEntity)} → ${m.nameOf(r.toEntity)}`).join(", ");
   const frag = createFragment((f) => {
-    f.createSpan({ text: `Đã gỡ ${name} khỏi ${d.name}. Entity${relText ? ` và Quan hệ ${relText}` : ""} vẫn còn, dùng chung. ` });
-    const undo = f.createEl("button", { text: "Hoàn tác" });
+    f.createSpan({ text: vt("Đã gỡ {name} khỏi {v1}. Entity{v2} vẫn còn, dùng chung. ", { name, v1: d.name, v2: relText ? vt(" và Quan hệ {relText}", { relText }) : "" }) });
+    const undo = f.createEl("button", { text: vt("Hoàn tác") });
     undo.onclick = async () => {
       notice.hide();
       try {
         await m.store.attachEntity(d.id, id);
       } catch (err) {
-        console.error("[PieDashboard] Hoàn tác gỡ Entity lỗi", err);
-        new Notice(`Không gắn lại được ${name}`);
+        console.error(vt("[PieDashboard] Hoàn tác gỡ Entity lỗi"), err);
+        new Notice(vt("Không gắn lại được {name}", { name }));
       }
     };
   });
@@ -170,8 +171,8 @@ export function renderDashDialog(m: DataModelModal, parent: HTMLElement): void {
 function renderBlock(m: DataModelModal, parent: HTMLElement, dlg: Extract<DashDialog, { kind: "dash-block" }>): void {
   const d = tabDashboard(m);
   const dn = d?.name ?? "";
-  const via = dlg.use.via.length ? ` (qua Quan hệ ${dlg.use.via.join(", ")})` : "";
-  const box = shell(m, parent, `Chưa gỡ được ${m.nameOf(dlg.entityId)}`, `${formatEn(dlg.use.widgets.length)} widget của ${dn} đang dùng Entity này${via}. Đổi nguồn hoặc xoá các widget dưới đây rồi gỡ lại.`);
+  const via = dlg.use.via.length ? vt(" (qua Quan hệ {v0})", { v0: dlg.use.via.join(", ") }) : "";
+  const box = shell(m, parent, vt("Chưa gỡ được {v0}", { v0: m.nameOf(dlg.entityId) }), vt("{v0} widget của {dn} đang dùng Entity này{via}. Đổi nguồn hoặc xoá các widget dưới đây rồi gỡ lại.", { v0: formatEn(dlg.use.widgets.length), dn, via }));
   box.addClass("is-sm");
   const wl = box.createDiv({ cls: "pd-mdl-wl" });
   for (const w of dlg.use.widgets) {
@@ -183,16 +184,16 @@ function renderBlock(m: DataModelModal, parent: HTMLElement, dlg: Extract<DashDi
   }
   const note = box.createDiv({ cls: "pd-mdl-note" });
   icon(note, "alert-circle");
-  note.createSpan({ text: "Entity vẫn dùng chung, không bị xoá. Chỉ muốn đỡ rối sơ đồ thì tạo một bố cục ở thanh dưới." });
+  note.createSpan({ text: vt("Entity vẫn dùng chung, không bị xoá. Chỉ muốn đỡ rối sơ đồ thì tạo một bố cục ở thanh dưới.") });
   const ft = box.createDiv({ cls: "pd-mdl-acts pd-mdl-ft" });
   ft.createDiv({ cls: "pd-cfgx-sp" });
-  button(ft, "Đóng", () => m.setDialog(null), "pd-cfgx-btn is-primary mod-cta");
+  button(ft, vt("Đóng"), () => m.setDialog(null), "pd-cfgx-btn is-primary mod-cta");
 }
 
 function renderPicker(m: DataModelModal, parent: HTMLElement, dlg: Extract<DashDialog, { kind: "dash-pick" }>): void {
   const d = tabDashboard(m);
   if (!d) return;
-  const box = shell(m, parent, `Thêm Entity vào ${d.name}`, "Entity dùng chung mọi Dashboard. Gắn chỉ thêm vào danh sách của Dashboard này, không sao chép dữ liệu.");
+  const box = shell(m, parent, vt("Thêm Entity vào {name}", { name: d.name }), vt("Entity dùng chung mọi Dashboard. Gắn chỉ thêm vào danh sách của Dashboard này, không sao chép dữ liệu."));
   const all = m.entities();
   const choice = box.createDiv({ cls: "pd-mdl-choice" });
   const opt = (mode: "att" | "new", ic: string, title: string, sub: string) => {
@@ -203,30 +204,30 @@ function renderPicker(m: DataModelModal, parent: HTMLElement, dlg: Extract<DashD
     s.createEl("small", { text: sub });
     b.onclick = () => m.setDialog({ ...dlg, mode });
   };
-  opt("att", "link", "Gắn Entity có sẵn", `Chọn trong ${formatEn(all.length)} Entity đã có`);
+  opt("att", "link", vt("Gắn Entity có sẵn"), vt("Chọn trong {v0} Entity đã có", { v0: formatEn(all.length) }));
   // Nguồn liệt kê đúng những gì AddEntityModal có (prototype ghi CSV/Sheets/NocoDB — trình đó chưa có).
-  opt("new", "plus", "Tạo Entity mới", "Từ note, thư mục, tag, task, Bases, Dataview…");
+  opt("new", "plus", vt("Tạo Entity mới"), vt("Từ note, thư mục, tag, task, Bases, Dataview…"));
   if (dlg.mode === "new") return renderNewMode(m, box, d);
   const members = new Set(m.shown());
-  const q = box.createEl("input", { cls: "pd-cfg-in pd-mdl-q", attr: { type: "text", placeholder: "Tìm Entity theo tên hoặc nguồn" } });
+  const q = box.createEl("input", { cls: "pd-cfg-in pd-mdl-q", attr: { type: "text", placeholder: vt("Tìm Entity theo tên hoặc nguồn") } });
   q.value = dlg.q;
   const list = box.createDiv({ cls: "pd-mdl-etw pd-mdl-elist" });
   const ft = box.createDiv({ cls: "pd-mdl-acts pd-mdl-ft" });
   const sel = ft.createSpan({ cls: "pd-mdl-esel" });
   ft.createDiv({ cls: "pd-cfgx-sp" });
-  button(ft, "Huỷ", () => m.setDialog(null));
+  button(ft, vt("Huỷ"), () => m.setDialog(null));
   const go = button(ft, "", () => void attachPicked(m, d, dlg.picked), "pd-cfgx-btn is-primary mod-cta");
   const sync = () => {
     const k = dlg.picked.length;
-    sel.setText(k ? `Đã chọn ${formatEn(k)}` : "Chọn một hoặc nhiều Entity");
-    go.setText(`Gắn ${k ? formatEn(k) + " " : ""}Entity`);
+    sel.setText(k ? vt("Đã chọn {v0}", { v0: formatEn(k) }) : vt("Chọn một hoặc nhiều Entity"));
+    go.setText(vt("Gắn {v0}Entity", { v0: k ? formatEn(k) + " " : "" }));
     go.disabled = !k;
   };
   const draw = () => {
     list.empty();
     const term = dlg.q.trim().toLowerCase();
     const shownRows = all.filter((c) => !term || `${c.name} ${m.srcOf(c.id)}`.toLowerCase().includes(term));
-    if (!shownRows.length) list.createDiv({ cls: "pd-mdp-empty", text: `Không có Entity khớp "${dlg.q}".` });
+    if (!shownRows.length) list.createDiv({ cls: "pd-mdp-empty", text: vt("Không có Entity khớp \"{q}\".", { q: dlg.q }) });
     for (const c of shownRows) {
       const inD = members.has(c.id);
       const on = dlg.picked.includes(c.id);
@@ -238,9 +239,9 @@ function renderPicker(m: DataModelModal, parent: HTMLElement, dlg: Extract<DashD
       const nm = row.createSpan({ cls: "pd-mdl-rnm" });
       nm.createEl("b", { text: c.name });
       const rows = m.rowsOf(c.id);
-      nm.createEl("small", { text: [m.famOf(c.id), m.srcOf(c.id), rows ? `${formatEn(rows.length)} bản ghi` : ""].filter(Boolean).join(" · ") });
+      nm.createEl("small", { text: [m.famOf(c.id), m.srcOf(c.id), rows ? vt("{v0} bản ghi", { v0: formatEn(rows.length) }) : ""].filter(Boolean).join(" · ") });
       const used = dashboardsUsing(m.store.getAll(), c.id, d.id, m.store.getRelations(), m.store.getViews()).map((x) => x.name);
-      row.createSpan({ cls: "pd-mdl-ruse", text: inD ? "Đã ở Dashboard này" : used.length ? `Dùng ở: ${used.join(", ")}` : "Chưa Dashboard nào dùng" });
+      row.createSpan({ cls: "pd-mdl-ruse", text: inD ? vt("Đã ở Dashboard này") : used.length ? vt("Dùng ở: {v0}", { v0: used.join(", ") }) : vt("Chưa Dashboard nào dùng") });
       if (inD) continue;
       row.onclick = () => {
         dlg.picked = on ? dlg.picked.filter((x) => x !== c.id) : [...dlg.picked, c.id];
@@ -259,17 +260,17 @@ function renderPicker(m: DataModelModal, parent: HTMLElement, dlg: Extract<DashD
 
 function renderNewMode(m: DataModelModal, box: HTMLElement, d: DashboardDef): void {
   const steps = box.createDiv({ cls: "pd-mdl-steps" });
-  ["1 · Chọn nguồn", "2 · Chọn Field", "3 · Đặt tên"].forEach((s, i) => {
+  [vt("1 · Chọn nguồn"), vt("2 · Chọn Field"), vt("3 · Đặt tên")].forEach((s, i) => {
     if (i) icon(steps, "chevron-right");
     steps.createSpan({ text: s });
   });
   const note = box.createDiv({ cls: "pd-mdl-note" });
   icon(note, "link");
-  rich(note.createSpan(), ["Mở trình ", ["Thêm Entity"], " hiện có (note, thư mục, tag, task, Bases, Dataview…). Entity tạo xong ", [`tự gắn vào ${d.name}`], " và hiện trên canvas."]);
+  rich(note.createSpan(), [vt("Mở trình "), [vt("Thêm Entity")], vt(" hiện có (note, thư mục, tag, task, Bases, Dataview…). Entity tạo xong "), [vt("tự gắn vào {name}", { name: d.name })], vt(" và hiện trên canvas.")]);
   const ft = box.createDiv({ cls: "pd-mdl-acts pd-mdl-ft" });
   ft.createDiv({ cls: "pd-cfgx-sp" });
-  button(ft, "Huỷ", () => m.setDialog(null));
-  button(ft, "Mở trình Thêm Entity", () => {
+  button(ft, vt("Huỷ"), () => m.setDialog(null));
+  button(ft, vt("Mở trình Thêm Entity"), () => {
     m.setDialog(null);
     new AddEntityModal(m.app, (def) => {
       void (async () => {
@@ -277,10 +278,10 @@ function renderNewMode(m: DataModelModal, box: HTMLElement, d: DashboardDef): vo
           await m.store.addCollection(def);
           await m.loadEntity(def);
           await m.store.attachEntity(d.id, def.id);
-          new Notice(`Đã tạo Entity ${def.name} và gắn vào ${d.name}`);
+          new Notice(vt("Đã tạo Entity {name} và gắn vào {v1}", { name: def.name, v1: d.name }));
         } catch (err) {
-          console.error("[PieDashboard] tạo Entity từ Mô hình dữ liệu lỗi", err);
-          new Notice(`Không tạo được Entity: ${err instanceof Error ? err.message : String(err)}`);
+          console.error(vt("[PieDashboard] tạo Entity từ Mô hình dữ liệu lỗi"), err);
+          new Notice(vt("Không tạo được Entity: {v0}", { v0: err instanceof Error ? err.message : String(err) }));
         }
       })();
     }).open();
@@ -291,8 +292,8 @@ async function attachPicked(m: DataModelModal, d: DashboardDef, ids: string[]): 
   try {
     for (const id of ids) await m.store.attachEntity(d.id, id);
   } catch (err) {
-    console.error("[PieDashboard] gắn Entity lỗi", err);
-    new Notice("Không gắn được Entity");
+    console.error(vt("[PieDashboard] gắn Entity lỗi"), err);
+    new Notice(vt("Không gắn được Entity"));
   }
   m.setDialog(null);
 }

@@ -1,5 +1,6 @@
 import type { RawRecord } from "./source-types";
 import { asArr, at, str } from "./json-read";
+import { vt } from "../i18n";
 
 /* ============================================================
    Helper định dạng và tính toán số liệu
@@ -163,7 +164,7 @@ export function mapGarminDaily(row: unknown): RawRecord {
   const bodyWater = f("body_water") ?? null;
 
   return {
-    title: date || "Chỉ số ngày",
+    title: date || vt("Chỉ số ngày"),
     frontmatter: {
       // Giữ nguyên các thuộc tính gốc làm fallback
       ...(row as object),
@@ -357,7 +358,7 @@ export function mapGarminSleep(row: unknown): RawRecord {
   const napFeedback = at(naps[0], "napFeedback") ?? "";
 
   return {
-    title: `Giấc ngủ ${date}`,
+    title: vt("Giấc ngủ {date}", { date }),
     frontmatter: {
       // Giữ nguyên các thuộc tính gốc làm fallback
       ...(row as object),
@@ -425,7 +426,7 @@ export function mapGarminSleep(row: unknown): RawRecord {
 export function mapGarminActivity(row: unknown): RawRecord {
   const f = (...keys: string[]): unknown => at(row, ...keys);
   const date = ((f("startTimeLocal") || "") as string).slice(0, 10);
-  const name = (f("activityName") || `Hoạt động ${str(f("activityId"))}`) as string;
+  const name = (f("activityName") || vt("Hoạt động {v0}", { v0: str(f("activityId")) })) as string;
   const sport = f("activityType", "typeKey") || "activity";
   const parentTypeId = f("activityType", "parentTypeId");
   const subSport = parentTypeId ? str(parentTypeId) : "";

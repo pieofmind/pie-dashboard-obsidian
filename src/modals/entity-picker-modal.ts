@@ -3,6 +3,7 @@ import { App, setIcon } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { CollectionDef } from "../types";
 import { describeCollectionSource } from "../data/source-summary";
+import { vt } from "../i18n";
 
 /**
  * S21.3 (AC1/AC2, AD-12 R8) — MỘT control chọn nguồn duy nhất (AC1 đã đổi 2026-07-24, xem Dev
@@ -21,7 +22,7 @@ export class EntityPickerModal extends PdModal {
     /** Số widget đang dùng 1 Entity — tách hàm để modal không tự đọc store trực tiếp (dễ test/mock). */
     private usageOf: (collectionId: string) => number,
     private onPick: (collectionId: string) => void,
-    private title: string = "Chọn nguồn dữ liệu"
+    private title: string = vt("Chọn nguồn dữ liệu")
   ) {
     super(app);
   }
@@ -33,7 +34,7 @@ export class EntityPickerModal extends PdModal {
     // Danh sách rỗng vẫn phải nói rõ, không im lặng hiện lưới trống. Đường thoát là nút
     // "Tạo nguồn mới…" bên ngoài picker (luôn hiện) — không cụt đường.
     if (!this.collections.length) {
-      contentEl.createEl("p", { cls: "pd-config-hint", text: "Chưa có Entity nào — dùng \"Tạo nguồn mới…\" để tạo nguồn đầu tiên." });
+      contentEl.createEl("p", { cls: "pd-config-hint", text: vt("Chưa có Entity nào — dùng \"Tạo nguồn mới…\" để tạo nguồn đầu tiên.") });
     }
     const grid = contentEl.createDiv({ cls: "pd-add-grid" });
     for (const collection of this.collections) {
@@ -44,7 +45,7 @@ export class EntityPickerModal extends PdModal {
       t.createDiv({ cls: "pd-add-title", text: collection.name });
       t.createDiv({ cls: "pd-add-desc", text: describeCollectionSource(collection) });
       const usageCount = this.usageOf(collection.id);
-      t.createDiv({ cls: "pd-add-desc pd-entity-pick-usage", text: `${usageCount} widget đang dùng` });
+      t.createDiv({ cls: "pd-add-desc pd-entity-pick-usage", text: vt("{usageCount} widget đang dùng", { usageCount }) });
       card.onclick = () => {
         this.onPick(collection.id);
         this.close();

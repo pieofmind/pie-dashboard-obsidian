@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // SINH BỞI scripts/gen-vn-map.mjs — KHÔNG sửa tay. Nguồn: Natural Earth 10m admin-1 (public domain), gộp 63→34 tỉnh (2025).
 export const VN_MAP_VIEWBOX = [245, 303] as const;
 /** Đường SVG + tâm nhãn của 34 tỉnh/thành, theo mã ISO 3166-2 của tỉnh mang tên tỉnh mới. */
@@ -39,6 +40,6 @@ export const VN_MAP_PATHS: Record<string, { d: string; c: [number, number] }> = 
 };
 /** Chấm đảo (toạ độ SVG): Hoàng Sa thuộc Đà Nẵng, Trường Sa thuộc Khánh Hòa. */
 export const VN_ISLANDS = {
-  hoangSa: { owner: "VN-DN", label: "QĐ. Hoàng Sa", dots: [[182.6,139],[196.1,132],[187.4,148],[203.8,140],[191.3,143],[174.9,153]] },
-  truongSa: { owner: "VN-34", label: "QĐ. Trường Sa", dots: [[234.5,261],[227.8,270],[224,288],[239.4,293],[207.6,277],[236.5,251],[188.4,296],[215.3,305]] },
+  hoangSa: { owner: "VN-DN", label: vt("QĐ. Hoàng Sa"), dots: [[182.6,139],[196.1,132],[187.4,148],[203.8,140],[191.3,143],[174.9,153]] },
+  truongSa: { owner: "VN-34", label: vt("QĐ. Trường Sa"), dots: [[234.5,261],[227.8,270],[224,288],[239.4,293],[207.6,277],[236.5,251],[188.4,296],[215.3,305]] },
 } as const;

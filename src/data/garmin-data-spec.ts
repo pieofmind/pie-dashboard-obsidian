@@ -3,6 +3,7 @@
 // Đổi Field ở Ô dữ liệu → `garminItems()` chép giá trị Field mới vào khoá mô hình đọc (bản sao, không sửa item gốc).
 import type { DataCapability } from "./data-panel";
 import type { CollectionItem, DataSpec, MeasureAgg } from "./source-types";
+import { vt } from "../i18n";
 
 type Config = Record<string, unknown>;
 type Measure = [prop: string, label: string, agg: MeasureAgg];
@@ -11,18 +12,18 @@ const S: MeasureAgg = "sum";
 const A: MeasureAgg = "avg";
 
 const MEASURES: Record<string, Measure[]> = {
-  "garmin-body-battery": [["body_battery", "Body Battery", A], ["bb_charged", "Đã sạc", S], ["bb_drained", "Tiêu hao", S], ["bb_max", "Đỉnh", A], ["stress", "Căng thẳng", A]],
-  "garmin-hypnogram": [["sleep_score", "Điểm ngủ", A], ["sleep_hours", "Giờ ngủ", A], ["sleep_deep", "Sâu", S], ["sleep_light", "Nông", S], ["sleep_rem", "REM", S], ["sleep_awake", "Thức", S]],
-  "garmin-readiness": [["readiness", "Sẵn sàng", A], ["sleep_score", "Điểm ngủ", A], ["hrv_last_night", "HRV đêm qua", A]],
-  "garmin-training-status": [["vo2_max", "VO2 Max", A], ["hrv_weekly_avg", "HRV tuần", A]],
-  "garmin-calories": [["calories", "Tổng calo", S], ["calories_active", "Calo vận động", S], ["calories_resting", "Calo nghỉ", S], ["calories_goal", "Mục tiêu", A]],
-  "garmin-steps-flow": [["steps", "Số bước", S], ["step_goal", "Mục tiêu bước", A], ["distance_km", "Quãng đường (km)", S]],
-  "garmin-stress": [["stress", "Căng thẳng", A], ["stress_rest_min", "Phút nghỉ", S], ["stress_low_min", "Phút thấp", S], ["stress_med_min", "Phút vừa", S], ["stress_high_min", "Phút cao", S]],
-  "garmin-fitness-age": [["bmi", "BMI", A], ["body_fat", "% mỡ", A], ["intensity_minutes", "Phút cường độ", S]],
+  "garmin-body-battery": [["body_battery", "Body Battery", A], ["bb_charged", vt("Đã sạc"), S], ["bb_drained", vt("Tiêu hao"), S], ["bb_max", vt("Đỉnh"), A], ["stress", vt("Căng thẳng"), A]],
+  "garmin-hypnogram": [["sleep_score", vt("Điểm ngủ"), A], ["sleep_hours", vt("Giờ ngủ"), A], ["sleep_deep", vt("Sâu"), S], ["sleep_light", vt("Nông"), S], ["sleep_rem", "REM", S], ["sleep_awake", vt("Thức"), S]],
+  "garmin-readiness": [["readiness", vt("Sẵn sàng"), A], ["sleep_score", vt("Điểm ngủ"), A], ["hrv_last_night", vt("HRV đêm qua"), A]],
+  "garmin-training-status": [["vo2_max", "VO2 Max", A], ["hrv_weekly_avg", vt("HRV tuần"), A]],
+  "garmin-calories": [["calories", vt("Tổng calo"), S], ["calories_active", vt("Calo vận động"), S], ["calories_resting", vt("Calo nghỉ"), S], ["calories_goal", vt("Mục tiêu"), A]],
+  "garmin-steps-flow": [["steps", vt("Số bước"), S], ["step_goal", vt("Mục tiêu bước"), A], ["distance_km", vt("Quãng đường (km)"), S]],
+  "garmin-stress": [["stress", vt("Căng thẳng"), A], ["stress_rest_min", vt("Phút nghỉ"), S], ["stress_low_min", vt("Phút thấp"), S], ["stress_med_min", vt("Phút vừa"), S], ["stress_high_min", vt("Phút cao"), S]],
+  "garmin-fitness-age": [["bmi", "BMI", A], ["body_fat", vt("% mỡ"), A], ["intensity_minutes", vt("Phút cường độ"), S]],
   "garmin-vo2max": [["vo2_max", "VO2 Max", A]],
-  "garmin-intensity-minutes": [["intensity_minutes", "Phút cường độ", S], ["intensity_goal", "Mục tiêu", A]],
-  "garmin-floors": [["floors", "Tầng leo", S], ["floors_goal", "Mục tiêu", A], ["floors_descended", "Tầng xuống", S]],
-  "garmin-hrv": [["hrv_last_night", "HRV đêm qua", A], ["hrv_weekly_avg", "HRV tuần", A]],
+  "garmin-intensity-minutes": [["intensity_minutes", vt("Phút cường độ"), S], ["intensity_goal", vt("Mục tiêu"), A]],
+  "garmin-floors": [["floors", vt("Tầng leo"), S], ["floors_goal", vt("Mục tiêu"), A], ["floors_descended", vt("Tầng xuống"), S]],
+  "garmin-hrv": [["hrv_last_night", vt("HRV đêm qua"), A], ["hrv_weekly_avg", vt("HRV tuần"), A]],
 };
 
 export const GARMIN_TYPES = Object.keys(MEASURES);
@@ -65,5 +66,5 @@ export function garminItems(type: string, cfg: Config, items: CollectionItem[]):
 /** "Hợp" chỉ khi Entity có Field đúng nghĩa (Field mặc định của Chỉ số đầu). */
 export function garminFitHint(type: string, fieldKeys: string[] | undefined): string | undefined {
   const key = MEASURES[type]?.[0]?.[0];
-  return key && fieldKeys?.includes(key) ? `Có Field ${key}` : undefined;
+  return key && fieldKeys?.includes(key) ? vt("Có Field {key}", { key }) : undefined;
 }

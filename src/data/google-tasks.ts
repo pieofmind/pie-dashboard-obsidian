@@ -2,6 +2,7 @@ import type { ConnectionType, ConnResolver, ConnPersist, ResourceOption } from "
 import type { DataSourceAdapter, GoogleTasksSource, RawRecord } from "./source-types";
 import { GOOGLE_TASKS_SCOPE, googleAccessFor, googleGetJson, parseBundle } from "./google-auth";
 import { at } from "./json-read";
+import { vt } from "../i18n";
 
 /**
  * Connector Google Tasks (chỉ đọc). Việc của MỘT danh sách thành bản ghi để bảng việc / Kanban / collection đọc.
@@ -35,7 +36,7 @@ interface GTask {
 export function tasksToRaw(tasks: GTask[], listName?: string): RawRecord[] {
   const live = tasks.filter((t) => !t.deleted);
   const titleOf = new Map<string, string>();
-  for (const t of live) if (t.id) titleOf.set(t.id, t.title?.trim() || "(việc không tên)");
+  for (const t of live) if (t.id) titleOf.set(t.id, t.title?.trim() || vt("(việc không tên)"));
   const kids = new Map<string, { total: number; done: number }>();
   for (const t of live) {
     if (!t.parent) continue;
@@ -46,7 +47,7 @@ export function tasksToRaw(tasks: GTask[], listName?: string): RawRecord[] {
   }
   return live.map((t) => {
     const done = t.status === "completed";
-    const fm: Record<string, unknown> = { status: done ? "xong" : "chưa", done };
+    const fm: Record<string, unknown> = { status: done ? "xong" : "chưa", done }; // i18n-ignore: frontmatter ghi vào vault
     if (t.due) fm.due = t.due.slice(0, 10);
     if (t.completed) fm.completed = t.completed.slice(0, 10);
     if (t.notes) fm.notes = t.notes;
@@ -58,7 +59,7 @@ export function tasksToRaw(tasks: GTask[], listName?: string): RawRecord[] {
       fm.subtasks = k.total;
       fm.subtasksDone = k.done;
     }
-    return { title: t.title?.trim() || "(việc không tên)", frontmatter: fm, extra: { remote: true, googletasks: true } };
+    return { title: t.title?.trim() || vt("(việc không tên)"), frontmatter: fm, extra: { remote: true, googletasks: true } };
   });
 }
 
@@ -78,7 +79,7 @@ export function makeGoogleTasksAdapter(resolve: ConnResolver, persist?: ConnPers
     },
     async query(_app, source) {
       const s = source as GoogleTasksSource;
-      if (!s.taskListId) throw new Error(`${SERVICE}: chưa cấu hình — chọn danh sách việc trong widget`);
+      if (!s.taskListId) throw new Error(vt("{SERVICE}: chưa cấu hình — chọn danh sách việc trong widget", { SERVICE }));
       const access = await googleAccessFor(SERVICE, GOOGLE_TASKS_SCOPE, s.connectionId, resolve, persistFn);
       const all: GTask[] = [];
       let pageToken: string | undefined;
@@ -125,7 +126,7 @@ export const googleTasksConnectionType: ConnectionType = {
   accountType: "google",
   configFields: [],
   secretFields: [],
-  resourceFields: [{ key: "taskListId", label: "Danh sách việc", type: "text", placeholder: "@default" }],
+  resourceFields: [{ key: "taskListId", label: vt("Danh sách việc"), type: "text", placeholder: "@default" }],
   listResources: listGoogleTaskLists,
   makeAdapter: makeGoogleTasksAdapter,
 };

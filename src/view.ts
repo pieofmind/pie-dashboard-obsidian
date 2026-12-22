@@ -29,6 +29,7 @@ import { applyDashboardTheme, readGapPx, renderBackground, renderDashboardCover,
 import { closePalette, openAddMenu, type PaletteCategory } from "./view-palette";
 import { addWidgetEl, checkpointLayout, runHistory, saveLayout, scheduleSave } from "./view-layout";
 import { dashData, listenLargeData, renderCrossPill, rerenderWidget } from "./view-widget-data";
+import { vt } from "./i18n";
 
 /* Thẻ tự co: hiển thị giãn kín ô (min-height:100%), nhưng gridstack phải đo chiều cao TỰ NHIÊN.
    Ô làm tròn lên bội số hàng → nếu thẻ giữ chiều cao tự nhiên thì dưới thẻ trống tới ~1 hàng.
@@ -137,7 +138,7 @@ export class DashboardView extends ItemView {
         next.set(t.key, relationClause(t.clause, one, t.rel, many, this.resolveLink, (r, c) => applyQuery(r, { filter: { and: [c] } })));
       } catch (err) {
         const name = (id: string) => this.store.getCollection(id)?.name ?? id;
-        failures.set(t.key, `Không lọc lan qua Quan hệ ${name(t.rel.fromEntity)} → ${name(t.rel.toEntity)} được: ${err instanceof Error ? err.message : String(err)}`);
+        failures.set(t.key, vt("Không lọc lan qua Quan hệ {v0} → {v1} được: {v2}", { v0: name(t.rel.fromEntity), v1: name(t.rel.toEntity), v2: err instanceof Error ? err.message : String(err) }));
       }
     }
     if (gen !== this.relationGen) return false;
@@ -290,10 +291,10 @@ export class DashboardView extends ItemView {
     const url = stateLinkUrl(captureLinkState(active.id, this.filters.entries(), this.tempCompare ?? active.compare, Object.fromEntries(this.tempParams)));
     try {
       await navigator.clipboard.writeText(url);
-      new Notice("Đã sao chép link trạng thái — dán vào note dạng [tên](link) hoặc gửi đi để mở lại đúng bộ lọc.");
+      new Notice(vt("Đã sao chép link trạng thái — dán vào note dạng [tên](link) hoặc gửi đi để mở lại đúng bộ lọc."));
     } catch (err) {
       console.error("[PieDashboard] copy state link failed", err);
-      new Notice("Không sao chép được vào clipboard.");
+      new Notice(vt("Không sao chép được vào clipboard."));
     }
   }
 
@@ -477,7 +478,7 @@ export class DashboardView extends ItemView {
     if (!current) return;
     // Quyền thật sự read-only: không cho vào Edit.
     if (current.role === "viewer") {
-      new Notice("Dashboard này đang ở chế độ read-only");
+      new Notice(vt("Dashboard này đang ở chế độ read-only"));
       return;
     }
     // Khoá layout là latch có thể mở — nút mở khoá lại nằm trên rail (chỉ hiện ở Edit),
@@ -486,7 +487,7 @@ export class DashboardView extends ItemView {
       const menu = new Menu();
       menu.addItem((it) =>
         it
-          .setTitle("Mở khoá & chỉnh sửa")
+          .setTitle(vt("Mở khoá & chỉnh sửa"))
           .setIcon("unlock")
           .onClick(async () => {
             await this.store.setDashboardLocked(current.id, false);
@@ -495,7 +496,7 @@ export class DashboardView extends ItemView {
             this.renderAll();
           })
       );
-      menu.addItem((it) => it.setTitle("Để nguyên").setIcon("x").onClick(() => {}));
+      menu.addItem((it) => it.setTitle(vt("Để nguyên")).setIcon("x").onClick(() => {}));
       if (e) menu.showAtMouseEvent(e);
       else menu.showAtPosition({ x: 0, y: 0 });
       return;
@@ -536,46 +537,46 @@ export class DashboardView extends ItemView {
   private renderRail(rail: HTMLElement, active: DashboardDef | null): void {
     const top = rail.createDiv({ cls: "pd-ri-grp" });
     // 1 · Chọn dashboard
-    this.railItem(top, "layout-dashboard", "Đổi dashboard", "pd-ri-dash", (e) =>
+    this.railItem(top, "layout-dashboard", vt("Đổi dashboard"), "pd-ri-dash", (e) =>
       openDashboardSwitcher(this, e)
     );
     top.createDiv({ cls: "pd-ri-sep" });
     // 2 · Thêm widget (CTA nổi bật)
-    this.railItem(top, "plus", "Thêm widget", "pd-ri-primary", (e) => {
+    this.railItem(top, "plus", vt("Thêm widget"), "pd-ri-primary", (e) => {
       // Rail luôn hiện; thêm widget là sửa board → vào Sửa trước (khoá/read-only tự chặn ở đó).
       if (!this.editMode) this.enterEditMode(e);
       if (this.editMode) openAddMenu(this);
     });
     // 3 · Dữ liệu (Entity / View / Data)
-    this.railItem(top, "database", "Dữ liệu", "", (e) => openDataMenu(this, e));
+    this.railItem(top, "database", vt("Dữ liệu"), "", (e) => openDataMenu(this, e));
     // 4 · Giao diện (Style / Template)
-    this.railItem(top, "palette", "Giao diện", "", (e) => openAppearanceMenu(this, e));
+    this.railItem(top, "palette", vt("Giao diện"), "", (e) => openAppearanceMenu(this, e));
 
     const bottom = rail.createDiv({ cls: "pd-ri-grp" });
     // 5 · Khoá / mở khoá layout
     this.railItem(
       bottom,
       active?.locked ? "lock" : "unlock",
-      active?.locked ? "Mở khoá layout" : "Khoá layout",
+      active?.locked ? vt("Mở khoá layout") : vt("Khoá layout"),
       active?.locked ? "pd-ri-on" : "",
       () => void toggleLock(this)
     );
     // 6 · Thêm (import / export / upload / download / thêm / xoá dashboard)
-    this.railItem(bottom, "more-horizontal", "Thêm…", "", (e) => openOverflowMenu(this, e));
+    this.railItem(bottom, "more-horizontal", vt("Thêm…"), "", (e) => openOverflowMenu(this, e));
   }
 
   /** FAB góc dưới-phải của body: "Sửa" (view) ↔ "Xong" (edit); khoá → "Đang khoá". */
   private renderFab(body: HTMLElement): void {
     const locked = !this.editMode && !!this.store.getActive()?.locked;
-    const label = this.editMode ? "Xong" : locked ? "Đang khoá" : "Sửa";
+    const label = this.editMode ? vt("Xong") : locked ? vt("Đang khoá") : vt("Sửa");
     const fab = body.createEl("button", {
       cls: "pd-fab" + (this.editMode ? " is-done" : "") + (locked ? " is-locked" : ""),
       attr: {
         "aria-label": this.editMode
-          ? "Xong — thoát chỉnh sửa"
+          ? vt("Xong — thoát chỉnh sửa")
           : locked
-            ? "Dashboard đang khoá — bấm để mở khoá & chỉnh sửa"
-            : "Sửa dashboard",
+            ? vt("Dashboard đang khoá — bấm để mở khoá & chỉnh sửa")
+            : vt("Sửa dashboard"),
       },
     });
     setIcon(fab, this.editMode ? "check" : locked ? "lock" : "pencil");

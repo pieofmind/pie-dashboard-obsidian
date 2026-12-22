@@ -4,6 +4,7 @@ import { NO_DATA_FILL, VN_PROVINCES, tierColor, type ProvinceMap } from "./vn-ma
 import { VN_ISLANDS, VN_MAP_PATHS, VN_MAP_VIEWBOX } from "./vn-map-data";
 import { fmtVnd } from "./life-models";
 import * as M from "./dc-5-models";
+import { vt } from "../i18n";
 
 /* ============================================================
    Data & Charts nhóm 5 — thẻ 33–39 của gallery Data & Charts:
@@ -28,7 +29,7 @@ const th = (row: HTMLElement, text: string, style: string) => h(row, "th", `font
 const PIVOT_OPEN_MAX = 12;
 export function paintPivot(body: HTMLElement, m: M.PivotModel): void {
   const { head, tbody } = table(body);
-  th(head, "Khu vực", "text-align:left;padding:0 0 8px");
+  th(head, vt("Khu vực"), "text-align:left;padding:0 0 8px");
   m.cols.forEach((c) => th(head, c, "text-align:right;padding:0 0 8px 10px"));
   const cells = (tr: HTMLElement, vals: number[], style: string, texts?: string[]) => vals.forEach((v, i) => mono(h(tr, "td", style, texts?.[i] ?? fmtGrouped(v, Number.isInteger(Math.round(v * 100) / 100) ? 0 : 2))));
   // Nhiều dòng con → mặc định thu gọn (bấm dòng nhóm để mở); ít thì mở sẵn như prototype.
@@ -54,13 +55,13 @@ export function paintPivot(body: HTMLElement, m: M.PivotModel): void {
     tr.onclick = () => set(tr.getAttribute("aria-expanded") !== "true");
   });
   const gr = h(tbody, "tr", "border-top:2px solid var(--pd-accent)");
-  h(gr, "td", "padding:8px 0;font-weight:700;color:var(--pd-accent)", "Tổng cộng");
+  h(gr, "td", "padding:8px 0;font-weight:700;color:var(--pd-accent)", vt("Tổng cộng"));
   cells(gr, m.grand, "padding:8px 0 8px 10px;text-align:right;font-weight:700;color:var(--pd-accent)", m.grandTexts);
 }
 /* ---------- 34. Bảng thanh dữ liệu ---------- */
 export function paintDataBar(body: HTMLElement, m: M.DataBarModel, valueLabel: string): void {
   const { head, tbody } = table(body);
-  th(head, "Khu vực", "text-align:left;padding:0 0 9px");
+  th(head, vt("Khu vực"), "text-align:left;padding:0 0 9px");
   th(head, valueLabel, "text-align:left;padding:0 0 9px 10px");
   th(head, "Δ", "text-align:right;padding:0 0 9px 10px");
   const mx = Math.max(1, ...m.rows.map((r) => r.value));
@@ -79,7 +80,7 @@ export function paintDataBar(body: HTMLElement, m: M.DataBarModel, valueLabel: s
 /* ---------- 35. Bảng nhiệt điều kiện ---------- */
 export function paintHeatTable(body: HTMLElement, m: M.HeatTableModel, scale: number[]): void {
   const { head, tbody } = table(body, "");
-  th(head, "Chỉ số", "text-align:left;padding:0 8px 8px 0");
+  th(head, vt("Chỉ số"), "text-align:left;padding:0 8px 8px 0");
   m.cols.forEach((c) => th(head, c, "padding:0 0 8px"));
   m.rows.forEach((r, ri) => {
     const tr = h(tbody, "tr");
@@ -107,7 +108,7 @@ export function paintMap(body: HTMLElement, m: M.MapModel): void {
     tile.setAttribute("aria-label", t[3]);
   }
   const legend = h(body, "div", "display:flex;align-items:center;gap:8px;margin-top:12px;font-size:10.5px;color:var(--pd-muted)");
-  h(legend, "span", "", "Thấp");
+  h(legend, "span", "", vt("Thấp"));
   h(legend, "span", "flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--pd-card-2),var(--pd-accent))");
   h(legend, "span", "", "Cao");
   // Vùng không có ô trên lưới: liệt kê để không mất số liệu.
@@ -124,15 +125,15 @@ export function paintVnMap(body: HTMLElement, m: ProvinceMap): void {
   const frame = h(body, "div", "flex:1 1 auto;min-height:0;display:flex");
   const s = svgIn(frame, w, hh, "width:100%;height:100%;display:block");
   s.setAttribute("role", "img");
-  s.setAttribute("aria-label", "Bản đồ Việt Nam theo tỉnh/thành");
+  s.setAttribute("aria-label", vt("Bản đồ Việt Nam theo tỉnh/thành"));
   const fillOf = (code: string) => (m.values[code] ? tierColor(m.values[code].tier) : NO_DATA_FILL);
   for (const [code, p] of Object.entries(VN_MAP_PATHS)) {
     const path = svgEl(s, "path", { d: p.d, fill: fillOf(code), stroke: "var(--background-primary)", "stroke-width": 0.5, "stroke-linejoin": "round", "data-prov": code });
-    svgEl(path, "title", {}, `${VN_PROVINCES[code]}: ${m.values[code]?.text ?? "Không có dữ liệu"}`);
+    svgEl(path, "title", {}, `${VN_PROVINCES[code]}: ${m.values[code]?.text ?? vt("Không có dữ liệu")}`);
   }
   for (const isl of [VN_ISLANDS.hoangSa, VN_ISLANDS.truongSa]) {
     const g = svgEl(s, "g", { fill: fillOf(isl.owner) });
-    svgEl(g, "title", {}, `${isl.label} (${VN_PROVINCES[isl.owner]}): ${m.values[isl.owner]?.text ?? "Không có dữ liệu"}`);
+    svgEl(g, "title", {}, `${isl.label} (${VN_PROVINCES[isl.owner]}): ${m.values[isl.owner]?.text ?? vt("Không có dữ liệu")}`);
     isl.dots.forEach(([x, y]) => svgEl(g, "circle", { cx: x, cy: y, r: 1.4, "data-island": isl.owner }));
     // Nhãn trên cụm, canh phải theo chấm xa nhất để không tràn mép viewBox.
     const xs = isl.dots.map(([x]) => x);
@@ -140,18 +141,18 @@ export function paintVnMap(body: HTMLElement, m: ProvinceMap): void {
     svgEl(s, "text", { x: Math.max(...xs), y: Math.min(...ys) - 4, "font-size": 7, "text-anchor": "end", fill: "var(--pd-muted)" }, isl.label);
   }
   const legend = h(body, "div", "flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:10.5px;color:var(--pd-muted)");
-  h(legend, "span", "", "Thấp");
+  h(legend, "span", "", vt("Thấp"));
   [1, 2, 3, 4, 5].forEach((t) => h(legend, "span", `width:14px;height:8px;border-radius:calc(2 * var(--pd-ru));background:${tierColor(t)}`));
   h(legend, "span", "", "Cao");
   h(legend, "span", `width:14px;height:8px;border-radius:calc(2 * var(--pd-ru));margin-left:8px;background:${NO_DATA_FILL}`);
-  h(legend, "span", "", "Không có dữ liệu");
+  h(legend, "span", "", vt("Không có dữ liệu"));
   // Vùng không khớp tỉnh nào: liệt kê (3 dòng, còn lại đếm) để không mất số liệu mà không chiếm chỗ bản đồ.
   m.others.slice(0, 3).forEach((o) => {
     const row = h(body, "div", "flex:none;display:flex;justify-content:space-between;font-size:11px;color:var(--pd-muted);padding:5px 0;border-top:1px solid var(--pd-hair);margin-top:6px");
     h(row, "span", "", o.label);
     mono(h(row, "b", "color:var(--pd-text)", o.text));
   });
-  if (m.others.length > 3) h(body, "div", "flex:none;font-size:10.5px;color:var(--pd-faint);margin-top:4px", `và ${m.others.length - 3} vùng khác không khớp tỉnh/thành`);
+  if (m.others.length > 3) h(body, "div", "flex:none;font-size:10.5px;color:var(--pd-faint);margin-top:4px", vt("và {v0} vùng khác không khớp tỉnh/thành", { v0: m.others.length - 3 }));
 }
 /* ---------- 37. Cây phân tích ---------- */
 function decompNode(parent: HTMLElement, label: string, value: string, pct: string, on: boolean): void {
@@ -181,9 +182,9 @@ export function paintDecomp(body: HTMLElement, m: M.DecompModel, fmt: (n: number
 export function paintInfluence(body: HTMLElement, m: M.InfluenceModel, outcome: string, firstLower: boolean): void {
   const top = m.factors[0];
   const insight = h(body, "div", "font-size:12px;color:var(--pd-muted);margin-bottom:14px;line-height:1.5");
-  insight.appendText("Khi ");
+  insight.appendText(vt("Khi "));
   h(insight, "b", "color:var(--pd-text)", firstLower ? top.label.charAt(0).toLowerCase() + top.label.slice(1) : top.label);
-  insight.appendText(`, khả năng ${outcome} ${top.lift >= 1 ? "tăng" : "giảm còn"} `);
+  insight.appendText(vt(", khả năng {outcome} {v1} ", { outcome, v1: top.lift >= 1 ? vt("tăng") : vt("giảm còn") }));
   h(insight, "b", "color:var(--pd-accent)", `${top.lift}×`);
   const mx = Math.max(2.6, ...m.factors.map((f) => f.lift * 1.08));
   m.factors.forEach((f, i) => {

@@ -1,3 +1,4 @@
+import { OTHER_LABEL } from "../data/label-colors";
 import type { AggRow } from "../data/query";
 import type { Measure } from "../data/source-types";
 import { displayLabel } from "../data/data-panel";
@@ -26,7 +27,7 @@ export function scaleColor(i: number, n: number): string {
 
 /** Phân loại: 4 nhóm đầu c1…c4; nhóm "Khác" và mọi nhóm từ thứ 5 trở đi (phần còn lại) là c5 xám. */
 export function categoryColor(i: number, label?: string): string {
-  return roleVar(label === "Khác" || i >= 4 ? "c5" : `c${i + 1}`);
+  return roleVar(label === OTHER_LABEL || i >= 4 ? "c5" : `c${i + 1}`);
 }
 
 /** Series (measure): 1 = Nhấn; 2 = đậm/nhạt cùng Thang (t1/t3); từ 3 trở lên mới dùng Phân loại. */

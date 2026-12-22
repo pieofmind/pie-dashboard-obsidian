@@ -2,6 +2,7 @@ import { CollectionDef, DashboardDef, SavedViewDef } from "./types";
 import { CollectionQuery, CollectionViewConfig, CollectionViewType, DataSourceDef, MEASURE_AGGS } from "./data/source-types";
 import { entityIdOf } from "./data/entity-identity";
 import { at, isObj, str, type JsonObj } from "./data/json-read";
+import { vt } from "./i18n";
 
 function stableHash(input: unknown): string {
   const s = JSON.stringify(input);
@@ -74,17 +75,17 @@ export function sourceLabel(source: DataSourceDef): string {
       typeof eq === "string" || typeof eq === "number" || typeof eq === "boolean" ? ` = ${eq}` : "";
     return `${prop}${eqSuffix}`;
   }
-  if (source.kind === "folder") return nonEmptyString(s.path) ?? "Thư mục";
+  if (source.kind === "folder") return nonEmptyString(s.path) ?? vt("Thư mục");
   if (source.kind === "tag") {
     const tag = nonEmptyString(s.tag);
     return tag ? `#${tag.replace(/^#/, "")}` : "Tag";
   }
-  if (source.kind === "task") return nonEmptyString(s.path) ?? "Việc trong vault";
+  if (source.kind === "task") return nonEmptyString(s.path) ?? vt("Việc trong vault");
   if (source.kind === "bases") return nonEmptyString(s.file) ?? "Bases";
   if (source.kind === "nocodb") return nonEmptyString(s.tableName) ?? nonEmptyString(s.tableId) ?? "NocoDB";
   // (connection label không truy cập được từ hàm thuần này → dùng tableName/tableId.)
   if (source.kind === "dataview") return nonEmptyString(s.query) ?? "Dataview";
-  return "Nguồn dữ liệu"; // kind lạ/hỏng, không khớp nhánh nào ở trên — vẫn không được ném.
+  return vt("Nguồn dữ liệu"); // kind lạ/hỏng, không khớp nhánh nào ở trên — vẫn không được ném.
 }
 
 function ensureCollection(

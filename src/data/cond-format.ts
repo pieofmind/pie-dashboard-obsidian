@@ -2,11 +2,12 @@
 // Màu CHỈ là Vai trò: 4 mức Trạng thái (#21) cho quy tắc, Thang dữ liệu t1…t5 cho "Thang màu theo giá trị".
 // Không có ô màu tự do: màu lạ (hex, tên sắc) làm quy tắc bị bỏ khi đọc. Hàm thuần.
 import { STATUS_LABEL, type StatusLevel } from "./status-scale";
+import { vt } from "../i18n";
 
 export const COND_OPS = ["gt", "gte", "lt", "lte", "eq", "neq", "contains", "empty", "scale"] as const;
 export type CondOp = (typeof COND_OPS)[number];
 export const COND_OP_LABEL: Record<CondOp, string> = {
-  gt: "Lớn hơn", gte: "Từ (≥)", lt: "Nhỏ hơn", lte: "Đến (≤)", eq: "Bằng", neq: "Khác", contains: "Chứa chữ", empty: "Trống", scale: "Thang màu theo giá trị",
+  gt: vt("Lớn hơn"), gte: vt("Từ (≥)"), lt: vt("Nhỏ hơn"), lte: vt("Đến (≤)"), eq: vt("Bằng"), neq: vt("Khác"), contains: vt("Chứa chữ"), empty: vt("Trống"), scale: vt("Thang màu theo giá trị"),
 };
 export const COND_COLORS = ["over", "ok", "warn", "bad"] as const satisfies readonly StatusLevel[];
 export const COND_COLOR_LABEL: Record<StatusLevel, string> = STATUS_LABEL;

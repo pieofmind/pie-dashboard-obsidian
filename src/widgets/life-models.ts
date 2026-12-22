@@ -21,6 +21,7 @@ import {
 import { itemDay, readDone } from "../data/day-series";
 import { formatCompact, formatEn } from "../data/format-number";
 import { str as toText } from "../data/json-read";
+import { vt, monthShort, weekdayShort } from "../i18n";
 
 /** Như `String(v ?? "")` cho giá trị property: mảng nối phẩy, object ra "". */
 const propStr = (v: unknown): string => (Array.isArray(v) ? v.join(",") : toText(v));
@@ -71,7 +72,7 @@ export function sleepModel(
       const seq = typeof seqRaw === "string"
         ? seqRaw.split(",").map((part) => {
             const m = /([a-zA-Zàáạâầấậăằắặèéẹêềếệìíịòóọôồốộơờớợùúụưừứựỳýỵđ]+)\s*[: ]\s*(\d+)/i.exec(part.trim());
-            const key = m ? m[1].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace("đ", "d") : "";
+            const key = m ? m[1].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace("đ", "d") : ""; // i18n-ignore: chuẩn hoá khoá
             return m && STAGE_ALIASES[key] ? { stage: STAGE_ALIASES[key], minutes: Number(m[2]) } : null;
           }).filter((x): x is { stage: SleepStage; minutes: number } => !!x && x.minutes > 0)
         : [];
@@ -107,8 +108,8 @@ export function waterModel(items: CollectionItem[], today: string, o: { dateProp
 
 /* ---------- Tập luyện ---------- */
 export interface WorkoutModel { days: { label: string; minutes: number }[]; target: number }
-export const SAMPLE_WORKOUT: WorkoutModel = { days: [["T2", 45], ["T3", 0], ["T4", 60], ["T5", 30], ["T6", 52], ["T7", 75], ["CN", 20]].map(([label, minutes]) => ({ label: String(label), minutes: Number(minutes) })), target: 30 };
-const WEEK_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const SAMPLE_WORKOUT: WorkoutModel = { days: [[weekdayShort(0), 45], [weekdayShort(1), 0], [weekdayShort(2), 60], [weekdayShort(3), 30], [weekdayShort(4), 52], [weekdayShort(5), 75], [weekdayShort(6), 20]].map(([label, minutes]) => ({ label: String(label), minutes: Number(minutes) })), target: 30 };
+const WEEK_LABELS = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
 export function workoutModel(items: CollectionItem[], today: string, o: { dateProp: string; prop: string; target: number }): WorkoutModel {
   const sums = sumByDay(items, o.prop, o.dateProp);
   return { days: weekOf(today).map((day, i) => ({ label: WEEK_LABELS[i], minutes: Math.max(0, sums.get(day) ?? 0) })), target: o.target };
@@ -132,7 +133,7 @@ export function fmtFocus(min: number): string {
 /* ---------- Habit grid ---------- */
 export interface HabitGridModel { rows: { label: string; done: boolean[] }[] }
 export const SAMPLE_HABITS: HabitGridModel = {
-  rows: ([["Thiền", [1, 1, 1, 0, 1, 1, 1]], ["Đọc sách", [1, 0, 1, 1, 1, 0, 1]], ["Tập thể dục", [1, 1, 0, 1, 1, 1, 0]], ["Không đường", [0, 1, 1, 1, 0, 1, 1]], ["Ngủ sớm", [1, 1, 1, 1, 0, 0, 1]]] as [string, number[]][]).map(([label, d]) => ({ label, done: d.map(Boolean) })),
+  rows: ([[vt("Thiền"), [1, 1, 1, 0, 1, 1, 1]], [vt("Đọc sách"), [1, 0, 1, 1, 1, 0, 1]], [vt("Tập thể dục"), [1, 1, 0, 1, 1, 1, 0]], [vt("Không đường"), [0, 1, 1, 1, 0, 1, 1]], [vt("Ngủ sớm"), [1, 1, 1, 1, 0, 0, 1]]] as [string, number[]][]).map(([label, d]) => ({ label, done: d.map(Boolean) })),
 };
 export function habitGridModel(items: CollectionItem[], today: string, o: { dateProp: string; habits: { prop: string; label: string }[] }): HabitGridModel {
   const week = weekOf(today);
@@ -187,7 +188,7 @@ export function heatModel(items: CollectionItem[], today: string, o: { dateProp:
       col.push(day > today ? null : (values.get(day) ?? 0) / max);
       const month = day.slice(5, 7);
       if (k === 0 && month !== lastMonth) {
-        months.push({ week: w, label: `Th${Number(month)}` });
+        months.push({ week: w, label: vt("Th{n}", { n: Number(month) }) });
         lastMonth = month;
       }
     }
@@ -198,7 +199,7 @@ export function heatModel(items: CollectionItem[], today: string, o: { dateProp:
 
 /* ---------- Tâm trạng ---------- */
 export interface MoodWeekModel { days: { label: string; level: number | null }[]; average: number | null }
-export const SAMPLE_MOOD_WEEK: MoodWeekModel = { days: [["T2", 3], ["T3", 4], ["T4", 1], ["T5", 2], ["T6", 3], ["T7", 4], ["CN", 2]].map(([label, level]) => ({ label: String(label), level: Number(level) })), average: 3.7 };
+export const SAMPLE_MOOD_WEEK: MoodWeekModel = { days: [[weekdayShort(0), 3], [weekdayShort(1), 4], [weekdayShort(2), 1], [weekdayShort(3), 2], [weekdayShort(4), 3], [weekdayShort(5), 4], [weekdayShort(6), 2]].map(([label, level]) => ({ label: String(label), level: Number(level) })), average: 3.7 };
 /** Điểm tâm trạng mỗi ngày (trung bình nếu nhiều bản ghi). */
 function moodByDay(items: CollectionItem[], o: { dateProp: string; prop: string }): Map<string, number> {
   const out = new Map<string, number>();
@@ -236,10 +237,10 @@ export function moodMonthModel(items: CollectionItem[], today: string, o: { date
 
 /* ---------- Dòng tiền ---------- */
 export interface CashflowModel { months: { label: string; income: number; expense: number }[] }
-export const SAMPLE_CASHFLOW: CashflowModel = { months: ["T5", "T6", "T7", "T8", "T9"].map((label, i) => ({ label, income: [18, 19, 17, 20, 21][i] * 1e6, expense: [13, 15, 12, 14, 13][i] * 1e6 })) };
+export const SAMPLE_CASHFLOW: CashflowModel = { months: [monthShort(5), monthShort(6), monthShort(7), monthShort(8), monthShort(9)].map((label, i) => ({ label, income: [18, 19, 17, 20, 21][i] * 1e6, expense: [13, 15, 12, 14, 13][i] * 1e6 })) };
 export function cashflowModel(items: CollectionItem[], today: string, o: { dateProp: string; amountProp: string; typeProp: string; incomeValues: string[] }): CashflowModel {
   const rows = cashflowByMonth(items, lastMonths(today, 5), { amountProp: o.amountProp, typeProp: o.typeProp || undefined, incomeValues: o.incomeValues, dateProp: o.dateProp });
-  return { months: rows.map((r) => ({ label: `T${Number(r.month.slice(5))}`, income: r.income, expense: r.expense })) };
+  return { months: rows.map((r) => ({ label: monthShort(Number(r.month.slice(5))), income: r.income, expense: r.expense })) };
 }
 /** ₫ gọn: 21000000 → "₫21M", 450000 → "₫450K". */
 export function fmtVnd(v: number): string {
@@ -263,7 +264,7 @@ export function fmtThousands(n: number): string {
 
 /* ---------- Screen time ---------- */
 export interface ScreenModel { rows: { label: string; minutes: number }[]; delta: number | null }
-export const SAMPLE_SCREEN: ScreenModel = { rows: [["Mạng xã hội", 148], ["Công việc", 92], ["Giải trí", 64], ["Đọc & học", 38], ["Khác", 26]].map(([label, minutes]) => ({ label: String(label), minutes: Number(minutes) })), delta: -12 };
+export const SAMPLE_SCREEN: ScreenModel = { rows: [[vt("Mạng xã hội"), 148], [vt("Công việc"), 92], [vt("Giải trí"), 64], [vt("Đọc & học"), 38], [vt("Khác"), 26]].map(([label, minutes]) => ({ label: String(label), minutes: Number(minutes) })), delta: -12 };
 /** Trung bình phút/ngày mỗi nhóm trong 7 ngày gần nhất (ngày có ghi), so với 7 ngày trước đó. */
 export function screenModel(items: CollectionItem[], today: string, o: { dateProp: string; categories: { prop: string; label: string }[] }): ScreenModel {
   const avg = (days: string[]) =>
@@ -306,7 +307,7 @@ export const SAMPLE_HEART: HeartModel = {
   rest: 55,
   delta: -3,
   spark: [62, 60, 58, 61, 59, 57, 56, 58, 55, 54, 56, 55],
-  zones: [["Nghỉ", 52], ["Nhẹ", 68], ["Cardio", 34], ["Đỉnh", 12]].map(([label, minutes]) => ({ label: String(label), minutes: Number(minutes) })),
+  zones: [[vt("Nghỉ"), 52], [vt("Nhẹ"), 68], ["Cardio", 34], [vt("Đỉnh"), 12]].map(([label, minutes]) => ({ label: String(label), minutes: Number(minutes) })),
 };
 /** Nhịp nghỉ ngày mới nhất, so với trung bình 7 ngày trước đó; spark 12 lần đo gần nhất; vùng nhịp của ngày mới nhất. */
 export function heartModel(items: CollectionItem[], o: { dateProp: string; restProp: string; zones: { prop: string; label: string }[] }): HeartModel | null {
@@ -326,8 +327,8 @@ export function heartModel(items: CollectionItem[], o: { dateProp: string; restP
 
 /* ---------- Số bước ---------- */
 export interface StepsModel { today: number; goal: number; week: { label: string; steps: number }[] }
-export const SAMPLE_STEPS: StepsModel = { today: 8240, goal: 10000, week: [["T2", 9200], ["T3", 11400], ["T4", 7600], ["T5", 10800], ["T6", 8240], ["T7", 5400], ["CN", 12100]].map(([label, steps]) => ({ label: String(label), steps: Number(steps) })) };
-const WD = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const SAMPLE_STEPS: StepsModel = { today: 8240, goal: 10000, week: [[weekdayShort(0), 9200], [weekdayShort(1), 11400], [weekdayShort(2), 7600], [weekdayShort(3), 10800], [weekdayShort(4), 8240], [weekdayShort(5), 5400], [weekdayShort(6), 12100]].map(([label, steps]) => ({ label: String(label), steps: Number(steps) })) };
+const WD = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
 export function stepsModel(items: CollectionItem[], today: string, o: { dateProp: string; prop: string; goal: number }): StepsModel {
   const sums = sumByDay(items, o.prop, o.dateProp);
   return { today: sums.get(today) ?? 0, goal: o.goal, week: weekOf(today).map((d, i) => ({ label: WD[i], steps: sums.get(d) ?? 0 })) };
@@ -345,7 +346,7 @@ export function weightModel(items: CollectionItem[], o: { dateProp: string; prop
 
 /* ---------- Ngân sách ---------- */
 export interface BudgetModel { rows: { label: string; spent: number; limit: number }[] }
-export const SAMPLE_BUDGET: BudgetModel = { rows: [["Ăn uống", 2800, 3000], ["Đi lại", 1200, 1000], ["Giải trí", 900, 800], ["Mua sắm", 1600, 1500], ["Hóa đơn", 2100, 2100]].map(([label, spent, limit]) => ({ label: String(label), spent: Number(spent) * 1000, limit: Number(limit) * 1000 })) };
+export const SAMPLE_BUDGET: BudgetModel = { rows: [[vt("Ăn uống"), 2800, 3000], [vt("Đi lại"), 1200, 1000], [vt("Giải trí"), 900, 800], [vt("Mua sắm"), 1600, 1500], [vt("Hóa đơn"), 2100, 2100]].map(([label, spent, limit]) => ({ label: String(label), spent: Number(spent) * 1000, limit: Number(limit) * 1000 })) };
 /** "Ăn uống: 3tr, Đi lại: 1000000" → [{label, limit}]. Hiểu hậu tố tr/k/N. */
 export function parseBudgets(v: unknown): { label: string; limit: number }[] {
   if (typeof v !== "string") return [];
@@ -377,7 +378,7 @@ export function budgetModel(items: CollectionItem[], today: string, o: { datePro
 
 /* ---------- Mục tiêu tiết kiệm ---------- */
 export interface SavingsModel { goals: { label: string; target: number; saved: number }[] }
-export const SAMPLE_SAVINGS: SavingsModel = { goals: [["Du lịch Nhật", 68, 42], ["Quỹ khẩn cấp", 150, 120], ["Laptop mới", 40, 40]].map(([label, target, saved]) => ({ label: String(label), target: Number(target) * 1e6, saved: Number(saved) * 1e6 })) };
+export const SAMPLE_SAVINGS: SavingsModel = { goals: [[vt("Du lịch Nhật"), 68, 42], [vt("Quỹ khẩn cấp"), 150, 120], [vt("Laptop mới"), 40, 40]].map(([label, target, saved]) => ({ label: String(label), target: Number(target) * 1e6, saved: Number(saved) * 1e6 })) };
 /** Mỗi bản ghi = 1 mục tiêu (tên note) có số đích + số đã để dành. */
 export function savingsModel(items: CollectionItem[], o: { targetProp: string; savedProp: string }): SavingsModel {
   return {
@@ -389,7 +390,7 @@ export function savingsModel(items: CollectionItem[], o: { targetProp: string; s
 
 /* ---------- Tài sản ròng ---------- */
 export interface NetWorthModel { values: number[]; labels: string[] }
-export const SAMPLE_NETWORTH: NetWorthModel = { values: [210, 218, 225, 222, 234, 240, 238, 252, 265, 278].map((v) => v * 1e6), labels: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"] };
+export const SAMPLE_NETWORTH: NetWorthModel = { values: [210, 218, 225, 222, 234, 240, 238, 252, 265, 278].map((v) => v * 1e6), labels: [monthShort(1), monthShort(2), monthShort(3), monthShort(4), monthShort(5), monthShort(6), monthShort(7), monthShort(8), monthShort(9), monthShort(10)] };
 /** Giá trị cuối mỗi tháng (10 tháng gần nhất, tháng chưa ghi thì giữ số tháng trước). */
 export function netWorthModel(items: CollectionItem[], today: string, o: { dateProp: string; prop: string }): NetWorthModel {
   const series = seriesByDay(items, o.prop, o.dateProp);
@@ -401,12 +402,12 @@ export function netWorthModel(items: CollectionItem[], today: string, o: { dateP
   });
   const first = values.findIndex((v) => v !== null);
   if (first < 0) return { values: [], labels: [] };
-  return { values: values.slice(first) as number[], labels: months.slice(first).map((m) => `T${Number(m.slice(5))}`) };
+  return { values: values.slice(first) as number[], labels: months.slice(first).map((m) => monthShort(Number(m.slice(5)))) };
 }
 
 /* ---------- Hóa đơn ---------- */
 export interface BillsModel { bills: { label: string; amount: number; daysLeft: number }[] }
-export const SAMPLE_BILLS: BillsModel = { bills: [["Tiền thuê nhà", 6.5e6, 2], ["Internet + TV", 420e3, 5], ["Điện nước", 850e3, 9], ["Netflix", 260e3, 12], ["Bảo hiểm", 1.2e6, 18]].map(([label, amount, daysLeft]) => ({ label: String(label), amount: Number(amount), daysLeft: Number(daysLeft) })) };
+export const SAMPLE_BILLS: BillsModel = { bills: [[vt("Tiền thuê nhà"), 6.5e6, 2], ["Internet + TV", 420e3, 5], [vt("Điện nước"), 850e3, 9], ["Netflix", 260e3, 12], [vt("Bảo hiểm"), 1.2e6, 18]].map(([label, amount, daysLeft]) => ({ label: String(label), amount: Number(amount), daysLeft: Number(daysLeft) })) };
 /** Hóa đơn chưa trả, gồm cả đã quá hạn (daysLeft âm), hạn sớm nhất trước (tối đa 5). */
 export function billsModel(items: CollectionItem[], today: string, o: { dueProp: string; amountProp: string; paidProp: string }): BillsModel {
   const dayNum = (ymd: string) => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 864e5;
@@ -423,7 +424,7 @@ export function billsModel(items: CollectionItem[], today: string, o: { dueProp:
 
 /* ---------- Đang đọc ---------- */
 export interface ReadingModel { stat1: { label: string; value: number }; finished: number; yearGoal: number; books: { label: string; percent: number }[] }
-export const SAMPLE_READING: ReadingModel = { stat1: { label: "Trang tuần này", value: 312 }, finished: 14, yearGoal: 24, books: [["Atomic Habits", 78], ["Deep Work", 45], ["Sapiens", 22]].map(([label, percent]) => ({ label: String(label), percent: Number(percent) })) };
+export const SAMPLE_READING: ReadingModel = { stat1: { label: vt("Trang tuần này"), value: 312 }, finished: 14, yearGoal: 24, books: [["Atomic Habits", 78], ["Deep Work", 45], ["Sapiens", 22]].map(([label, percent]) => ({ label: String(label), percent: Number(percent) })) };
 /** Mỗi bản ghi = 1 cuốn: % đọc (hoặc trang hiện tại / tổng trang) + ngày đọc xong. */
 export function readingModel(items: CollectionItem[], today: string, o: { progressProp: string; pageProp: string; pagesProp: string; finishedProp: string; yearGoal: number }): ReadingModel {
   const pct = (it: CollectionItem): number | null => {
@@ -439,12 +440,12 @@ export function readingModel(items: CollectionItem[], today: string, o: { progre
     .map((it) => ({ label: it.title, percent: Math.round(pct(it) ?? -1) }))
     .filter((b) => b.percent > 0 && b.percent < 100)
     .sort((a, b) => b.percent - a.percent);
-  return { stat1: { label: "Đang đọc", value: reading.length }, finished, yearGoal: o.yearGoal, books: reading.slice(0, 3) };
+  return { stat1: { label: vt("Đang đọc"), value: reading.length }, finished, yearGoal: o.yearGoal, books: reading.slice(0, 3) };
 }
 
 /* ---------- Nhật ký biết ơn ---------- */
 export interface GratitudeModel { streak: number; entries: { when: string; text: string }[] }
-export const SAMPLE_GRATITUDE: GratitudeModel = { streak: 32, entries: [["Hôm nay", "Biết ơn buổi cà phê sáng cùng gia đình"], ["Hôm qua", "Hoàn thành dự án đúng hạn"], ["2 ngày trước", "Đi bộ dưới nắng chiều rất dễ chịu"]].map(([when, text]) => ({ when, text })) };
+export const SAMPLE_GRATITUDE: GratitudeModel = { streak: 32, entries: [[vt("Hôm nay"), vt("Biết ơn buổi cà phê sáng cùng gia đình")], [vt("Hôm qua"), vt("Hoàn thành dự án đúng hạn")], [vt("2 ngày trước"), vt("Đi bộ dưới nắng chiều rất dễ chịu")]].map(([when, text]) => ({ when, text })) };
 export function gratitudeModel(items: CollectionItem[], today: string, o: { dateProp: string; prop: string }): GratitudeModel {
   const byDay = new Map<string, string>();
   for (const it of items) {
@@ -453,7 +454,7 @@ export function gratitudeModel(items: CollectionItem[], today: string, o: { date
     const text = Array.isArray(raw) ? raw.filter(Boolean).join(" · ") : typeof raw === "string" ? raw.trim() : "";
     if (day && text) byDay.set(day, text);
   }
-  const when = (d: string) => (d === today ? "Hôm nay" : d === addDays(today, -1) ? "Hôm qua" : `${Math.round((Date.parse(today) - Date.parse(d)) / 864e5)} ngày trước`);
+  const when = (d: string) => (d === today ? vt("Hôm nay") : d === addDays(today, -1) ? vt("Hôm qua") : vt("{v0} ngày trước", { v0: Math.round((Date.parse(today) - Date.parse(d)) / 864e5) }));
   const days = [...byDay.keys()].filter((d) => d <= today).sort().reverse();
   return { streak: streakInfo(new Set(byDay.keys()), today).current, entries: days.slice(0, 3).map((d) => ({ when: when(d), text: byDay.get(d)! })) };
 }
@@ -487,7 +488,7 @@ export function energyHour(i: number): string {
 }
 /** Buổi trong ngày theo giờ. */
 export function dayPart(hour: number): string {
-  return hour < 11 ? "buổi sáng" : hour < 14 ? "buổi trưa" : hour < 18 ? "buổi chiều" : "buổi tối";
+  return hour < 11 ? vt("buổi sáng") : hour < 14 ? vt("buổi trưa") : hour < 18 ? vt("buổi chiều") : vt("buổi tối");
 }
 
 export const HEAT = { gap: 3, labelW: 24, monthH: 16, legendH: 24, minCell: 3, maxCell: 40, maxAutoWeeks: 104 };

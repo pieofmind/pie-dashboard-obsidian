@@ -5,6 +5,7 @@ import { compareQuery, type CompareSetting } from "./compare-period";
 import { effectiveDateFilters, type DateScope } from "./date-scope";
 import { RelationJoinError } from "./relations";
 import type { FilterClause } from "./source-types";
+import { vt } from "../i18n";
 
 export interface SideFilterInput {
   /** Bộ lọc widget nhận (đã gồm khoảng ngày của Dashboard, clause `range`). */
@@ -28,7 +29,7 @@ export function sideFilters(o: SideFilterInput): { current: FilterClause[]; prio
   const cmpOn = !!o.compare && o.compare.mode !== "off";
   if (!o.dateProp) {
     if (ranges.length || o.scope.defaultRange || cmpOn)
-      throw new RelationJoinError(`${o.entityName} không có Field ngày — không áp được khoảng ngày / So sánh của widget lên Chỉ số của nó. Bỏ khoảng ngày hoặc bỏ Chỉ số qua Quan hệ.`);
+      throw new RelationJoinError(vt("{entityName} không có Field ngày — không áp được khoảng ngày / So sánh của widget lên Chỉ số của nó. Bỏ khoảng ngày hoặc bỏ Chỉ số qua Quan hệ.", { entityName: o.entityName }));
     return { current: base };
   }
   const scoped = effectiveDateFilters([...base, ...ranges], { prop: o.dateProp, ...(o.scope.defaultRange ? { defaultRange: o.scope.defaultRange } : {}) }, o.now, o.dateProp);

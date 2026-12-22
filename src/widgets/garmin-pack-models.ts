@@ -4,6 +4,7 @@ import type { SeriesPoint } from "../data/garmin";
 import { str as toText } from "../data/json-read";
 import { SAMPLE_BODY_BATTERY, SAMPLE_HYPNOGRAM, SAMPLE_READINESS, SAMPLE_TRAINING_STATUS, SAMPLE_CALORIES_SPLIT, SAMPLE_STEPS_FLOW, SAMPLE_STRESS, SAMPLE_FITNESS_AGE, SAMPLE_VO2_MAX, SAMPLE_INTENSITY, SAMPLE_FLOORS, SAMPLE_HRV } from "./garmin-pack-types";
 import type { BodyBatteryModel, HypnogramModel, ReadinessModel, TrainingStatusModel, CaloriesSplitModel, StepsFlowModel, StressModel, FitnessAgeModel, Vo2MaxModel, IntensityMinutesModel, FloorsModel, HrvModel } from "./garmin-pack-types";
+import { vt, weekdayShort, unitH, unitM } from "../i18n";
 
 /** Tìm item mới nhất hoặc khớp ngày hôm nay */
 function findLatestItem(items: CollectionItem[], today?: string): CollectionItem | undefined {
@@ -21,7 +22,7 @@ function findLatestItem(items: CollectionItem[], today?: string): CollectionItem
   return sorted[0];
 }
 
-export const WEEKDAY = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+export const WEEKDAY = [6, 0, 1, 2, 3, 4, 5].map(weekdayShort);
 const dateOf = (it: CollectionItem): string => toText(it.properties.date || "");
 const parseYmd = (ymd: string): Date => new Date(`${ymd}T00:00:00`);
 const toYmd = (d: Date): string =>
@@ -52,9 +53,9 @@ function seriesOf<T>(v: unknown): T[] | null {
   return Array.isArray(v) && v.length ? (v as T[]) : null;
 }
 
-export const NO_BB_SERIES = "Garmin chưa trả chuỗi Body Battery theo giờ cho ngày này — số trên là tổng theo ngày";
-export const NO_SLEEP_SERIES = "Garmin Personal API không có chuỗi pha ngủ theo giờ — chỉ có tổng từng pha theo ngày (bên dưới)";
-export const NO_STRESS_SERIES = "Garmin Personal API không có chuỗi stress theo giờ — chỉ có tổng thời lượng từng mức theo ngày (bên dưới)";
+export const NO_BB_SERIES = vt("Garmin chưa trả chuỗi Body Battery theo giờ cho ngày này — số trên là tổng theo ngày");
+export const NO_SLEEP_SERIES = vt("Garmin Personal API không có chuỗi pha ngủ theo giờ — chỉ có tổng từng pha theo ngày (bên dưới)");
+export const NO_STRESS_SERIES = vt("Garmin Personal API không có chuỗi stress theo giờ — chỉ có tổng thời lượng từng mức theo ngày (bên dưới)");
 export const noSeries = (parent: HTMLElement, height: number, text: string): void => {
   h(parent, "div", `height:${height}px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--pd-muted);text-align:center`, text, "pd-chart-empty");
 };
@@ -106,13 +107,13 @@ export function hypnogramModel(items: CollectionItem[], today?: string): Hypnogr
 
   const score = Number(p.sleep_score ?? SAMPLE_HYPNOGRAM.score);
   const qualRaw = toText(p.sleep_quality || "").toUpperCase();
-  let qualifier = "Tốt";
+  let qualifier = vt("Tốt");
   let qualifierTone = "var(--pd-ok)";
   if (qualRaw === "POOR" || score < 60) {
-    qualifier = "Kém (Poor)";
+    qualifier = vt("Kém (Poor)");
     qualifierTone = "var(--pd-bad)";
   } else if (qualRaw === "FAIR" || score < 75) {
-    qualifier = "Khá (Fair)";
+    qualifier = vt("Khá (Fair)");
     qualifierTone = "var(--pd-warn)";
   }
 
@@ -120,7 +121,7 @@ export function hypnogramModel(items: CollectionItem[], today?: string): Hypnogr
   const totalMin = Math.round(hours * 60);
   const hPart = Math.floor(totalMin / 60);
   const mPart = totalMin % 60;
-  const durationStr = `${hPart}g ${mPart}p`;
+  const durationStr = `${hPart}${unitH()} ${mPart}${unitM()}`;
 
   const start = toText(p.sleep_start || "");
   const end = toText(p.sleep_end || "");
@@ -158,10 +159,10 @@ export function readinessModel(items: CollectionItem[], today?: string): Readine
   const p = item.properties;
 
   const score = Number(p.readiness ?? p.training_readiness ?? SAMPLE_READINESS.score);
-  let status = "Tốt";
-  if (score < 40) status = "Thấp";
-  else if (score < 65) status = "Trung bình";
-  else if (score >= 85) status = "Sẵn sàng cao";
+  let status = vt("Tốt");
+  if (score < 40) status = vt("Thấp");
+  else if (score < 65) status = vt("Trung bình");
+  else if (score >= 85) status = vt("Sẵn sàng cao");
 
   const sleepScore = p.sleep_score ? toText(p.sleep_score) : "57";
   const hrvVal = p.hrv_last_night ? `${toText(p.hrv_last_night)}ms` : "70ms";
@@ -169,14 +170,14 @@ export function readinessModel(items: CollectionItem[], today?: string): Readine
   return {
     score,
     status,
-    advice: score < 50 ? "Được cải thiện bằng cách chợp mắt" : "Cơ thể đã hồi phục tốt, sẵn sàng cho bài tập nặng",
+    advice: score < 50 ? vt("Được cải thiện bằng cách chợp mắt") : vt("Cơ thể đã hồi phục tốt, sẵn sàng cho bài tập nặng"),
     factors: [
-      { label: "Giấc ngủ", status: Number(sleepScore) < 60 ? "Thấp" : "Tốt", tagClass: Number(sleepScore) < 60 ? "low" : "good", value: sleepScore },
-      { label: "Trạng thái HRV", status: "Cân bằng", tagClass: "good", value: hrvVal },
-      { label: "Giấc ngủ gần đây", status: "Khá", tagClass: "med" },
-      { label: "Nhu cầu hồi phục", status: "Trung bình", tagClass: "med" },
-      { label: "Tải luyện tập", status: "Rất cao", tagClass: "high", value: "90.2" },
-      { label: "Căng thẳng gần đây", status: "Trung bình", tagClass: "med" },
+      { label: vt("Giấc ngủ"), status: Number(sleepScore) < 60 ? vt("Thấp") : vt("Tốt"), tagClass: Number(sleepScore) < 60 ? "low" : "good", value: sleepScore },
+      { label: vt("Trạng thái HRV"), status: vt("Cân bằng"), tagClass: "good", value: hrvVal },
+      { label: vt("Giấc ngủ gần đây"), status: vt("Khá"), tagClass: "med" },
+      { label: vt("Nhu cầu hồi phục"), status: vt("Trung bình"), tagClass: "med" },
+      { label: vt("Tải luyện tập"), status: vt("Rất cao"), tagClass: "high", value: "90.2" },
+      { label: vt("Căng thẳng gần đây"), status: vt("Trung bình"), tagClass: "med" },
     ],
   };
 }
@@ -194,11 +195,11 @@ export function trainingStatusModel(items: CollectionItem[], today?: string): Tr
     statusDesc: SAMPLE_TRAINING_STATUS.statusDesc,
     pointerPercent: SAMPLE_TRAINING_STATUS.pointerPercent,
     vo2Max,
-    vo2MaxBadge: vo2Max >= 45 ? "Tốt" : "Trung bình",
+    vo2MaxBadge: vo2Max >= 45 ? vt("Tốt") : vt("Trung bình"),
     load: SAMPLE_TRAINING_STATUS.load,
     loadBadge: SAMPLE_TRAINING_STATUS.loadBadge,
     hrvWeekly,
-    hrvWeeklyBadge: "Cân bằng",
+    hrvWeeklyBadge: vt("Cân bằng"),
   };
 }
 
@@ -252,12 +253,12 @@ export function stressModel(items: CollectionItem[], today?: string): StressMode
   const fmtMin = (m: number) => {
     const h = Math.floor(m / 60);
     const min = m % 60;
-    return h > 0 ? `${h}g ${min}p` : `${min}p`;
+    return h > 0 ? `${h}${unitH()} ${min}${unitM()}` : `${min}${unitM()}`;
   };
 
-  let qualifier = "Thư thái / Nghỉ ngơi";
-  if (avg > 50) qualifier = "Căng thẳng cao";
-  else if (avg > 35) qualifier = "Căng thẳng vừa";
+  let qualifier = vt("Thư thái / Nghỉ ngơi");
+  if (avg > 50) qualifier = vt("Căng thẳng cao");
+  else if (avg > 35) qualifier = vt("Căng thẳng vừa");
 
   return {
     avg,
@@ -298,43 +299,43 @@ export function vo2MaxModel(items: CollectionItem[], today?: string): Vo2MaxMode
   const val = Number(p.vo2_max ?? SAMPLE_VO2_MAX.value);
   const precise = Number(p.vo2_max_precise ?? val);
   const rawSport = toText(p.vo2_max_sport).toUpperCase();
-  const sport = rawSport.includes("CYCL") ? "Đạp xe" : "Chạy bộ";
+  const sport = rawSport.includes("CYCL") ? vt("Đạp xe") : vt("Chạy bộ");
 
-  let statusLabel = "Tốt";
+  let statusLabel = vt("Tốt");
   let statusTone = "var(--pd-ok)";
-  let fitnessAgeDesc = "Top 20% cùng lứa tuổi · Thể lực cao";
+  let fitnessAgeDesc = vt("Top 20% cùng lứa tuổi · Thể lực cao");
   let tierIndex = 3;
-  let tierName = "TỐT";
+  let tierName = vt("TỐT");
   if (val < 35) {
-    statusLabel = "Kém";
+    statusLabel = vt("Kém");
     statusTone = "var(--pd-bad)";
-    fitnessAgeDesc = "Dưới trung bình cùng lứa tuổi";
+    fitnessAgeDesc = vt("Dưới trung bình cùng lứa tuổi");
     tierIndex = 1;
-    tierName = "KÉM";
+    tierName = vt("KÉM");
   } else if (val < 42) {
-    statusLabel = "Khá";
+    statusLabel = vt("Khá");
     statusTone = "var(--pd-warn)";
-    fitnessAgeDesc = "Mức trung bình cùng lứa tuổi";
+    fitnessAgeDesc = vt("Mức trung bình cùng lứa tuổi");
     tierIndex = 2;
-    tierName = "KHÁ";
+    tierName = vt("KHÁ");
   } else if (val < 47) {
-    statusLabel = "Tốt";
+    statusLabel = vt("Tốt");
     statusTone = "var(--pd-ok)";
-    fitnessAgeDesc = "Top 20% cùng lứa tuổi · Thể lực cao";
+    fitnessAgeDesc = vt("Top 20% cùng lứa tuổi · Thể lực cao");
     tierIndex = 3;
-    tierName = "TỐT";
+    tierName = vt("TỐT");
   } else if (val < 52) {
-    statusLabel = "Tuyệt vời";
+    statusLabel = vt("Tuyệt vời");
     statusTone = "var(--pd-ok)";
-    fitnessAgeDesc = "Top 10% cùng lứa tuổi · Rất cao";
+    fitnessAgeDesc = vt("Top 10% cùng lứa tuổi · Rất cao");
     tierIndex = 4;
-    tierName = "TUYỆT VỜI";
+    tierName = vt("TUYỆT VỜI");
   } else {
-    statusLabel = "Xuất sắc";
+    statusLabel = vt("Xuất sắc");
     statusTone = "var(--pd-over)";
-    fitnessAgeDesc = "Top 5% vận động viên đỉnh cao";
+    fitnessAgeDesc = vt("Top 5% vận động viên đỉnh cao");
     tierIndex = 5;
-    tierName = "XUẤT SẮC";
+    tierName = vt("XUẤT SẮC");
   }
 
   const tierRange = ([[30, 35], [35, 42], [42, 47], [47, 52], [52, 60]] as [number, number][])[tierIndex - 1];
@@ -412,29 +413,29 @@ export function formatHrvFeedback(
   const code = (rawFeedback || "").trim().toUpperCase();
 
   if (code.includes("UNBALANCED_HIGH") || (code.includes("HIGH") && lastNight > baselineHigh)) {
-    return "HRV cao hơn dải chuẩn thông thường, cơ thể đang phục hồi tích cực sau các phiên vận động.";
+    return vt("HRV cao hơn dải chuẩn thông thường, cơ thể đang phục hồi tích cực sau các phiên vận động.");
   }
   if (code.includes("UNBALANCED") || (code.includes("LOW") && lastNight < baselineLow)) {
-    return "HRV thấp hơn dải chuẩn sinh học, cơ thể có dấu hiệu tích tụ mệt mỏi, nên ưu tiên nghỉ ngơi.";
+    return vt("HRV thấp hơn dải chuẩn sinh học, cơ thể có dấu hiệu tích tụ mệt mỏi, nên ưu tiên nghỉ ngơi.");
   }
   if (code.includes("POOR") || code.includes("KEM")) {
-    return "HRV duy trì ở mức kém trong nhiều ngày, nguy cơ quá tải luyện tập, hãy giảm cường độ.";
+    return vt("HRV duy trì ở mức kém trong nhiều ngày, nguy cơ quá tải luyện tập, hãy giảm cường độ.");
   }
-  if (code.includes("BALANCED") || code.includes("CAN_BANG")) {
-    return "HRV đêm qua nằm trong dải chuẩn cá nhân, hệ thần kinh tự chủ đang phục hồi lý tưởng.";
+  if (code.includes("BALANCED") || code.includes("CAN_BANG")) { // i18n-ignore: mã trạng thái Garmin
+    return vt("HRV đêm qua nằm trong dải chuẩn cá nhân, hệ thần kinh tự chủ đang phục hồi lý tưởng.");
   }
   if (!code || code === "NONE" || code.includes("NO_DATA")) {
-    return "Đang ghi nhận thêm dữ liệu giấc ngủ để hoàn thiện dải chuẩn cá nhân.";
+    return vt("Đang ghi nhận thêm dữ liệu giấc ngủ để hoàn thiện dải chuẩn cá nhân.");
   }
   if (!code.startsWith("HRV_") && !code.includes("_") && rawFeedback.length > 10) {
     return rawFeedback;
   }
   if (lastNight >= baselineLow && lastNight <= baselineHigh) {
-    return "HRV đêm qua nằm trong dải cân bằng, trạng thái phục hồi thể chất đạt mức tốt.";
+    return vt("HRV đêm qua nằm trong dải cân bằng, trạng thái phục hồi thể chất đạt mức tốt.");
   } else if (lastNight < baselineLow) {
-    return `HRV thấp hơn cận dưới chuẩn (${lastNight} < ${baselineLow} ms), cần ngủ đủ và giãn cơ phục hồi.`;
+    return vt("HRV thấp hơn cận dưới chuẩn ({lastNight} < {baselineLow} ms), cần ngủ đủ và giãn cơ phục hồi.", { lastNight, baselineLow });
   } else {
-    return `HRV cao hơn cận trên chuẩn (${lastNight} > ${baselineHigh} ms), cơ thể đáp ứng phục hồi mạnh mẽ.`;
+    return vt("HRV cao hơn cận trên chuẩn ({lastNight} > {baselineHigh} ms), cơ thể đáp ứng phục hồi mạnh mẽ.", { lastNight, baselineHigh });
   }
 }
 
@@ -447,13 +448,13 @@ export function hrvModel(items: CollectionItem[], today?: string): HrvModel {
   const weeklyAvg = Number(p.hrv_weekly_avg ?? SAMPLE_HRV.weeklyAvg);
   const rawStatus = toText(p.hrv_status ?? "BALANCED").toUpperCase();
 
-  let status = "Cân bằng";
+  let status = vt("Cân bằng");
   let statusTone = "var(--pd-ok)";
-  if (rawStatus.includes("UNBALANCED") || rawStatus.includes("KHONG")) {
-    status = "Không cân bằng";
+  if (rawStatus.includes("UNBALANCED") || rawStatus.includes("KHONG")) { // i18n-ignore: mã trạng thái Garmin
+    status = vt("Không cân bằng");
     statusTone = "var(--pd-warn)";
   } else if (rawStatus.includes("LOW") || rawStatus.includes("POOR") || rawStatus.includes("THAP")) {
-    status = "Thấp";
+    status = vt("Thấp");
     statusTone = "var(--pd-bad)";
   }
 

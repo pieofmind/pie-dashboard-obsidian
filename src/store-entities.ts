@@ -7,6 +7,7 @@ import { pairTaken, relationsOf, type RelationDef } from "./data/relations";
 import { ALL_LAYOUT_ID, configRelRefs, entityDeleteImpact, widgetsUsingRelation, type DeleteImpact, type ModelLayout } from "./data/relation-model";
 import { attachEntity, attachedIds, detachEntity } from "./data/dashboard-entities";
 import { StoreCore } from "./store-core";
+import { vt } from "./i18n";
 
 export class StoreEntities extends StoreCore {
   async addCollection(def: CollectionDef): Promise<void> {
@@ -161,9 +162,9 @@ export class StoreEntities extends StoreCore {
 
   async removeView(viewId: string): Promise<{ ok: boolean; reason?: string }> {
     const { viewIds } = this.widgetReferences();
-    if (viewIds.has(viewId)) return { ok: false, reason: "View đang được widget sử dụng" };
+    if (viewIds.has(viewId)) return { ok: false, reason: vt("View đang được widget sử dụng") };
     const next = (this.data.views || []).filter((view) => view.id !== viewId);
-    if (next.length === (this.data.views || []).length) return { ok: false, reason: "Không tìm thấy view" };
+    if (next.length === (this.data.views || []).length) return { ok: false, reason: vt("Không tìm thấy view") };
     this.data = { ...this.data, views: next };
     await this.persist();
     return { ok: true };
@@ -176,9 +177,9 @@ export class StoreEntities extends StoreCore {
   /** #63 — thêm Quan hệ; tối đa một Quan hệ giữa một cặp Entity, hai phía phải là Entity có thật. */
   async addRelation(rel: RelationDef): Promise<{ ok: boolean; reason?: string }> {
     const rels = this.getRelations();
-    if (rel.fromEntity === rel.toEntity) return { ok: false, reason: "Hai phía của Quan hệ phải là hai Entity khác nhau" };
-    if (![rel.fromEntity, rel.toEntity].every((id) => this.getCollection(id))) return { ok: false, reason: "Không tìm thấy entity" };
-    if (pairTaken(rels, rel)) return { ok: false, reason: "Hai Entity này đã có Quan hệ" };
+    if (rel.fromEntity === rel.toEntity) return { ok: false, reason: vt("Hai phía của Quan hệ phải là hai Entity khác nhau") };
+    if (![rel.fromEntity, rel.toEntity].every((id) => this.getCollection(id))) return { ok: false, reason: vt("Không tìm thấy entity") };
+    if (pairTaken(rels, rel)) return { ok: false, reason: vt("Hai Entity này đã có Quan hệ") };
     this.data = { ...this.data, relations: [...rels, { ...rel }] };
     await this.persist();
     this.emitChange();
@@ -217,9 +218,9 @@ export class StoreEntities extends StoreCore {
   /** #63 (màn 10) — sửa Quan hệ tại chỗ (đổi Entity/cột khoá); vẫn giữ luật một cặp một Quan hệ. */
   async updateRelation(rel: RelationDef): Promise<{ ok: boolean; reason?: string }> {
     const others = this.getRelations().filter((r) => r.id !== rel.id);
-    if (rel.fromEntity === rel.toEntity) return { ok: false, reason: "Hai phía của Quan hệ phải là hai Entity khác nhau" };
-    if (![rel.fromEntity, rel.toEntity].every((id) => this.getCollection(id))) return { ok: false, reason: "Không tìm thấy entity" };
-    if (pairTaken(others, rel)) return { ok: false, reason: "Hai Entity này đã có Quan hệ" };
+    if (rel.fromEntity === rel.toEntity) return { ok: false, reason: vt("Hai phía của Quan hệ phải là hai Entity khác nhau") };
+    if (![rel.fromEntity, rel.toEntity].every((id) => this.getCollection(id))) return { ok: false, reason: vt("Không tìm thấy entity") };
+    if (pairTaken(others, rel)) return { ok: false, reason: vt("Hai Entity này đã có Quan hệ") };
     this.data = { ...this.data, relations: this.getRelations().map((r) => (r.id === rel.id ? { ...rel } : r)) };
     await this.persist();
     this.emitChange();
@@ -289,12 +290,12 @@ export class StoreEntities extends StoreCore {
   /** `force` (#63 Q15) — người dùng đã xác nhận danh sách widget/View sẽ hỏng: xoá dù đang dùng; widget hiện khối lỗi, View giữ lại để Hoàn tác. */
   async removeCollection(collectionId: string, opts: { force?: boolean } = {}): Promise<{ ok: boolean; reason?: string; removed?: CollectionDef; removedRelations?: RelationDef[]; detachedFrom?: string[] }> {
     const { collectionIds } = this.widgetReferences();
-    if (!opts.force && collectionIds.has(collectionId)) return { ok: false, reason: "Entity đang được widget sử dụng" };
+    if (!opts.force && collectionIds.has(collectionId)) return { ok: false, reason: vt("Entity đang được widget sử dụng") };
     if (!opts.force && (this.data.views || []).some((view) => view.collectionId === collectionId)) {
-      return { ok: false, reason: "Entity còn Saved View đang dùng" };
+      return { ok: false, reason: vt("Entity còn Saved View đang dùng") };
     }
     const next = (this.data.collections || []).filter((collection) => collection.id !== collectionId);
-    if (next.length === (this.data.collections || []).length) return { ok: false, reason: "Không tìm thấy entity" };
+    if (next.length === (this.data.collections || []).length) return { ok: false, reason: vt("Không tìm thấy entity") };
     // #63 — Quan hệ dính tới Entity bị xoá cùng, và trả về để Hoàn tác (không bỏ âm thầm).
     const removed = (this.data.collections || []).find((c) => c.id === collectionId);
     const removedRelations = this.relationsOfCollection(collectionId);

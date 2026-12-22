@@ -7,6 +7,7 @@ import type { CalculatedField } from "../types";
 import { evaluateExpr, evaluateExprValue, parseExpr } from "./expr";
 import { todayLocalYmd } from "./local-date";
 import { sortRows } from "./sort-rows";
+import { vt } from "../i18n";
 
 /** `String(v)` y hệt (giá trị đã thu hẹp về `{}` vẫn ra "[object Object]") — khoá nhóm/so sánh/lọc phụ thuộc đúng chuỗi này. */
 const toStr = (v: unknown): string => String(v);
@@ -488,7 +489,7 @@ export function aggregate(items: CollectionItem[], spec: DataSpec, opts?: { date
           if (rest.some((r) => r.values[i] === null)) return null;
           return rest.reduce((s, r) => s + (r.values[i] as number), 0);
         });
-        cut.push({ dimension: "Khác", values });
+        cut.push({ dimension: vt("Khác"), values });
       }
     }
     rows = cut;

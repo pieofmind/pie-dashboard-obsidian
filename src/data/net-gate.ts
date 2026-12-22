@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 /**
  * Cổng mạng duy nhất. Chế độ riêng tư bật → không lệnh gọi mạng, khung nhúng hay ảnh/âm thanh URL ngoài
  * nào của plugin được đi. Mọi `requestUrl` phải gọi `assertNetAllowed`; mọi URL ngoài đưa vào DOM đi qua `guardUrl`.
@@ -14,7 +15,7 @@ export function isOffline(): boolean {
 
 export class NetBlockedError extends Error {
   constructor(what: string) {
-    super(`Chế độ riêng tư đang bật — không gọi mạng (${what}). Tắt trong Settings › Pie Dashboard.`);
+    super(vt("Chế độ riêng tư đang bật — không gọi mạng ({what}). Tắt trong Settings › Pie Dashboard.", { what }));
     this.name = "NetBlockedError";
   }
 }

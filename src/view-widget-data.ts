@@ -25,6 +25,7 @@ import type { DashboardView } from "./view";
 import { currentParams, dispatchFilter, openAppliedFilters, removeFilter, resetInteractions, setFilterGroup, setParam, setTempDrill, setTempMetrics, setTempSort, setTempZoom } from "./view-filters";
 import { openConfig } from "./view-data-menu";
 import { labelSlot } from "./view-appearance";
+import { vt } from "./i18n";
 
 /** Tiêu đề/icon người dùng đặt đè lên mặc định; ở chế độ Sửa thì gõ tiêu đề + đổi icon tại chỗ. */
 /** #58 — dòng "Bị lọc: … · cùng Entity" / "Không bị lọc · khác Entity" dưới tiêu đề Widget có Bind. */
@@ -142,7 +143,7 @@ export function fieldLabel(dv: DashboardView, entity: string | undefined): (key:
   return (k) => {
     const ref = splitRelRef(k);
     if (ref) return `${dv.store.getCollection(ref.entity)?.name ?? ref.entity} › ${fieldLabel(dv, ref.entity)(ref.field)}`;
-    return fields.find((f) => f.key === k)?.label || (k === "title" ? "Tên note" : k);
+    return fields.find((f) => f.key === k)?.label || (k === "title" ? vt("Tên note") : k);
   };
 }
 
@@ -155,13 +156,13 @@ export function renderCrossPill(dv: DashboardView, body: HTMLElement): void {
   }
   const widgets = (dv.store.getActive()?.widgets ?? []).filter((w) => dv.entityOfWidget(w.id));
   const titleOf = (w: WidgetInstance | undefined) =>
-    (w && ((typeof w.config.title === "string" && w.config.title.trim()) || dv.registry.get(w.type)?.title || w.type)) || "Widget đã gỡ";
+    (w && ((typeof w.config.title === "string" && w.config.title.trim()) || dv.registry.get(w.type)?.title || w.type)) || vt("Widget đã gỡ");
   const iconOf = (w: WidgetInstance | undefined) => (w && dv.registry.get(w.type)?.icon) || "filter";
   if (!dv.crossPanelOpen) {
     const pill = body.createEl("button", { cls: "pd-cf-pill" });
     setIcon(pill.createSpan({ cls: "pd-cf-pill-ic" }), "filter");
-    pill.createSpan({ text: `${cross.length} bộ lọc chéo · ${cross.map((e) => `${(e.clause.value ?? "") as string}`).join(", ")}` });
-    pill.createSpan({ cls: "pd-cf-pill-act", text: "Xem tác động" });
+    pill.createSpan({ text: vt("{length} bộ lọc chéo · {v1}", { length: cross.length, v1: cross.map((e) => `${(e.clause.value ?? "") as string}`).join(", ") }) });
+    pill.createSpan({ cls: "pd-cf-pill-act", text: vt("Xem tác động") });
     pill.onclick = () => {
       dv.crossPanelOpen = true;
       dv.renderAll();
@@ -172,11 +173,11 @@ export function renderCrossPill(dv: DashboardView, body: HTMLElement): void {
   renderCrossImpactPanel(body, {
     sources: cross.map((e) => {
       const w = all.find((x) => x.id === e.owner);
-      return { icon: iconOf(w), title: titleOf(w), text: `${fieldLabel(dv, dv.entityOfWidget(e.owner))(e.clause.property)} là ${(e.clause.value ?? "") as string}`, clause: e.clause };
+      return { icon: iconOf(w), title: titleOf(w), text: vt("{v0} là {v1}", { v0: fieldLabel(dv, dv.entityOfWidget(e.owner))(e.clause.property), v1: (e.clause.value ?? "") as string }), clause: e.clause };
     }),
     targets: widgets.map((w) => {
       const im = crossImpact(cross, dv.entityOfWidget, dv.entityOfWidget(w.id), dv.store.getRelations())!;
-      return { title: titleOf(w), on: im.on, text: `${im.on ? "bị lọc" : "không bị lọc"} · ${im.why}` };
+      return { title: titleOf(w), on: im.on, text: `${im.on ? vt("bị lọc") : vt("không bị lọc")} · ${im.why}` };
     }),
     onRemove: (clause) => removeFilter(dv, clause),
     onClose: () => {

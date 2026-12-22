@@ -8,6 +8,7 @@ import {
 import { CollectionQuery, CollectionViewConfig, DataSourceDef } from "../data/source-types";
 import { getThemePreset } from "../themes";
 import { offsetLocalYmd } from "../data/local-date";
+import { vt } from "../i18n";
 
 export type DashboardTemplateCategory = "Personal" | "Business";
 
@@ -105,8 +106,8 @@ const sampleDateValue = offsetLocalYmd;
 
 /** #48 — Entity của dashboard mặc định (trước là nguồn khai phẳng trên từng widget). */
 const DIEU_HANH_COLLECTIONS: CollectionDef[] = [
-  c("tpl_dieuhanh_projects", "Dự án", { kind: "property", property: "subtype", equals: "project" }, "Project"),
-  c("tpl_dieuhanh_open_tasks", "Việc đang mở", { kind: "task", status: "open" }, "Task"),
+  c("tpl_dieuhanh_projects", vt("Dự án"), { kind: "property", property: "subtype", equals: "project" }, "Project"),
+  c("tpl_dieuhanh_open_tasks", vt("Việc đang mở"), { kind: "task", status: "open" }, "Task"),
   c("tpl_dieuhanh_concepts", "Concept", { kind: "property", property: "type", equals: "concept" }, "Concept"),
   c("tpl_dieuhanh_frameworks", "Framework", { kind: "property", property: "type", equals: "framework" }, "Framework"),
 ];
@@ -117,31 +118,31 @@ function buildDieuHanhWidgets(): WidgetInstance[] {
     w("banner", 0, 0, 12, 2, {
       bannerStyle: "hero",
       eyebrow: "AI OS · Automation · Second Brain",
-      title: "Trung tâm điều hành",
+      title: vt("Trung tâm điều hành"),
       meta: [
-        { label: "Dự án", value: "live" },
-        { label: "Việc mở", value: "live" },
-        { label: "Tri thức", value: "live" },
+        { label: vt("Dự án"), value: "live" },
+        { label: vt("Việc mở"), value: "live" },
+        { label: vt("Tri thức"), value: "live" },
       ],
     }),
     w("collection", 0, 2, 12, 4, {
-      title: "Dự án đang chạy",
+      title: vt("Dự án đang chạy"),
       collectionId: "tpl_dieuhanh_projects",
       statusProp: "status",
       coverProp: "cover",
       view: "gallery",
       limit: 12,
     }),
-    w("link-list", 0, 6, 3, 2, { linkStyle: "quick-action", label: "Việc mới", sub: "Thêm vào Kanban", icon: "check-circle", hue: "blue" }),
-    w("link-list", 3, 6, 3, 2, { linkStyle: "quick-action", label: "Ghi chú mới", sub: "Ingest vào vault", icon: "pencil", hue: "green" }),
-    w("link-list", 6, 6, 3, 2, { linkStyle: "quick-action", label: "Ý tưởng content", sub: "Kho ý tưởng", icon: "sparkles", hue: "amber" }),
-    w("link-list", 9, 6, 3, 2, { linkStyle: "quick-action", label: "Mở dự án", sub: "Thư mục dự án", icon: "folder", hue: "slate" }),
+    w("link-list", 0, 6, 3, 2, { linkStyle: "quick-action", label: vt("Việc mới"), sub: vt("Thêm vào Kanban"), icon: "check-circle", hue: "blue" }),
+    w("link-list", 3, 6, 3, 2, { linkStyle: "quick-action", label: vt("Ghi chú mới"), sub: vt("Ingest vào vault"), icon: "pencil", hue: "green" }),
+    w("link-list", 6, 6, 3, 2, { linkStyle: "quick-action", label: vt("Ý tưởng content"), sub: vt("Kho ý tưởng"), icon: "sparkles", hue: "amber" }),
+    w("link-list", 9, 6, 3, 2, { linkStyle: "quick-action", label: vt("Mở dự án"), sub: vt("Thư mục dự án"), icon: "folder", hue: "slate" }),
     w("radar", 0, 8, 6, 4, {
-      axes: ["Điều hành", "Kinh doanh", "Học", "Sức khoẻ", "Gia đình", "Content"],
+      axes: [vt("Điều hành"), vt("Kinh doanh"), vt("Học"), vt("Sức khoẻ"), vt("Gia đình"), "Content"],
       values: [85, 72, 55, 45, 62, 80],
     }),
     w("collection", 6, 8, 6, 4, {
-      title: "Việc cần làm",
+      title: vt("Việc cần làm"),
       collectionId: "tpl_dieuhanh_open_tasks",
       view: "list",
       limit: 12,
@@ -154,25 +155,25 @@ function buildDieuHanhWidgets(): WidgetInstance[] {
       view: "table",
       limit: 12,
     }),
-    w("kpi", 0, 16, 3, 2, { label: "Số dự án", dataMode: "count", collectionId: "tpl_dieuhanh_projects", accent: "blue" }),
-    w("kpi", 3, 16, 3, 2, { label: "Việc đang mở", dataMode: "count", collectionId: "tpl_dieuhanh_open_tasks", accent: "amber" }),
+    w("kpi", 0, 16, 3, 2, { label: vt("Số dự án"), dataMode: "count", collectionId: "tpl_dieuhanh_projects", accent: "blue" }),
+    w("kpi", 3, 16, 3, 2, { label: vt("Việc đang mở"), dataMode: "count", collectionId: "tpl_dieuhanh_open_tasks", accent: "amber" }),
     w("kpi", 6, 16, 3, 2, { label: "Concept", dataMode: "count", collectionId: "tpl_dieuhanh_concepts", accent: "green" }),
     w("kpi", 9, 16, 3, 2, { label: "Framework", dataMode: "count", collectionId: "tpl_dieuhanh_frameworks", accent: "blue" }),
     w("list", 0, 18, 6, 3, {
-      title: "Nhắc & sự kiện",
+      title: vt("Nhắc & sự kiện"),
       items: [
-        { when: "09:00", text: "Họp vận hành đội AI agent" },
+        { when: "09:00", text: vt("Họp vận hành đội AI agent") },
         { when: "14:30", text: "Demo Pie Dashboard" },
-        { when: "17:00", text: "Chốt ngân sách ads Q3" },
+        { when: "17:00", text: vt("Chốt ngân sách ads Q3") },
       ],
     }),
-    w("markdown", 6, 18, 6, 3, { content: "**Ghi chú nhanh**\n\n- \n- " }),
+    w("markdown", 6, 18, 6, 3, { content: vt("**Ghi chú nhanh**\n\n- \n- ") }),
     w("timetable", 0, 21, 12, 4, {
-      title: "Lịch tuần",
-      days: ["Hai", "Ba", "Tư", "Năm", "Sáu"],
+      title: vt("Lịch tuần"),
+      days: [vt("Hai", undefined, "weekday"), vt("Ba", undefined, "weekday"), vt("Tư", undefined, "weekday"), vt("Năm", undefined, "weekday"), vt("Sáu", undefined, "weekday")],
       rows: [
-        { time: "08:00-09:30", cells: [cell("Điều hành", "blue"), cell("Điều hành", "blue"), cell("Học", "green"), cell("Điều hành", "blue"), cell("Content", "amber")] },
-        { time: "09:30-11:30", cells: [cell("Marketing", "amber"), cell("Sale", "green"), cell("Marketing", "amber"), cell("Sale", "green"), cell("Dự án", "blue")] },
+        { time: "08:00-09:30", cells: [cell(vt("Điều hành"), "blue"), cell(vt("Điều hành"), "blue"), cell(vt("Học"), "green"), cell(vt("Điều hành"), "blue"), cell("Content", "amber")] },
+        { time: "09:30-11:30", cells: [cell("Marketing", "amber"), cell("Sale", "green"), cell("Marketing", "amber"), cell("Sale", "green"), cell(vt("Dự án"), "blue")] },
       ],
     }),
     w("calendar", 0, 25, 12, 4, {}),

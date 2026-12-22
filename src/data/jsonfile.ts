@@ -3,6 +3,7 @@ import { ApiJsonError, findRowArrays, rowsAt, rowsPathError, type RowArray } fro
 import { pickTitle } from "./remote-http";
 import { markTruncation } from "./row-truncation";
 import type { DataSourceAdapter, JsonFileSource, RawRecord } from "./source-types";
+import { vt } from "../i18n";
 
 /**
  * #79 — nguồn "Tệp JSON": mảng dòng trong 1 file .json của vault (vd số bán hàng một job ghi ra
@@ -14,13 +15,13 @@ import type { DataSourceAdapter, JsonFileSource, RawRecord } from "./source-type
 async function readVaultJson(app: App, path: string): Promise<{ json: unknown; bytes: number; ms: number }> {
   const started = Date.now();
   const file = app.vault.getAbstractFileByPath(path.trim());
-  if (!(file instanceof TFile)) throw new ApiJsonError("Không thấy file", `Không có ${path} trong vault. Kiểm lại File .json.`);
+  if (!(file instanceof TFile)) throw new ApiJsonError(vt("Không thấy file"), vt("Không có {path} trong vault. Kiểm lại File .json.", { path }));
   const text = await app.vault.cachedRead(file);
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
-    throw new ApiJsonError("File không phải JSON", `${path} không đọc được thành JSON. Kiểm lại nội dung file.`);
+    throw new ApiJsonError(vt("File không phải JSON"), vt("{path} không đọc được thành JSON. Kiểm lại nội dung file.", { path }));
   }
   return { json, bytes: text.length, ms: Date.now() - started };
 }
@@ -43,7 +44,7 @@ export async function probeJsonFile(
 
 export const jsonFileAdapter: DataSourceAdapter = {
   kind: "jsonfile",
-  label: "Tệp JSON",
+  label: vt("Tệp JSON"),
   isAvailable: () => true, // file .json đọc được bất kể API, giống csvAdapter
   async query(app, source) {
     const s = source as JsonFileSource;

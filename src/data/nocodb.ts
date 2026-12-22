@@ -6,6 +6,7 @@ import { DataSourceAdapter, NocoDBSource, RawRecord } from "./source-types";
 import { httpGetJson, HttpStatusError, legacyString, mapLimit, pickTitle } from "./remote-http";
 import { at } from "./json-read";
 import { markTruncation } from "./row-truncation";
+import { vt } from "../i18n";
 
 /** CN4 — pickTitle chuyển sang remote-http.ts (dùng chung NocoDB + Airtable); re-export để giữ nguyên import cũ. */
 export { pickTitle };
@@ -120,7 +121,7 @@ export function makeNocodbAdapter(resolve: ConnResolver): DataSourceAdapter {
       const r = resolve(s.connectionId);
       const config = (r?.config ?? {}) as NocoDBConfig;
       if (!config.baseUrl || !r?.secret) {
-        throw new Error("NocoDB: connection chưa cấu hình/thiếu token");
+        throw new Error(vt("NocoDB: connection chưa cấu hình/thiếu token"));
       }
       const secret = r.secret;
       // #80 — chỉ phần mới: lọc ở NocoDB theo Field ngày (≥ ngày, so phần ngày).
@@ -134,7 +135,7 @@ export function makeNocodbAdapter(resolve: ConnResolver): DataSourceAdapter {
           });
         } catch (e) {
           if (e instanceof HttpStatusError) {
-            throw new Error(`NocoDB ${e.status}: lỗi khi tải bản ghi (kiểm tra baseUrl/table/quyền token)`);
+            throw new Error(vt("NocoDB {status}: lỗi khi tải bản ghi (kiểm tra baseUrl/table/quyền token)", { status: e.status }));
           }
           throw e;
         }
@@ -230,7 +231,7 @@ export function makeNocodbAdapter(resolve: ConnResolver): DataSourceAdapter {
         // Gọi được nhưng server từ chối (token hết quyền đọc meta) → NÉM để UI hiện lỗi (AC2 nhánh
         // "ném"), KHÔNG nuốt thành null (null nghĩa là "không có schema", khác "bị từ chối").
         if (e instanceof HttpStatusError) {
-          throw new Error(`NocoDB ${e.status}: không đọc được schema bảng (kiểm tra token/quyền)`);
+          throw new Error(vt("NocoDB {status}: không đọc được schema bảng (kiểm tra token/quyền)", { status: e.status }));
         }
         throw e;
       }
@@ -249,7 +250,7 @@ async function metaList(baseUrl: string, path: string, token: string): Promise<R
     body = await httpGetJson(`${baseUrl}${path}`, { "xc-token": token, "Content-Type": "application/json" });
   } catch (e) {
     if (e instanceof HttpStatusError) {
-      throw new Error(`NocoDB ${e.status}: không liệt kê được (kiểm tra token/quyền)`);
+      throw new Error(vt("NocoDB {status}: không liệt kê được (kiểm tra token/quyền)", { status: e.status }));
     }
     throw e;
   }
@@ -313,7 +314,7 @@ export const nocodbConnectionType: ConnectionType = {
   configFields: [
     { key: "baseUrl", label: "Base URL", type: "text", placeholder: "https://app.nocodb.com" },
     { key: "apiVersion", label: "API version", type: "select", options: ["v2", "v1"], default: "v2" },
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 300 },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 300 },
   ],
   secretFields: [{ key: "token", label: "API Token", type: "password" }],
   // dependsOn theo apiVersion: v2 dùng tableId/viewId, v1 dùng projectId/tableName.

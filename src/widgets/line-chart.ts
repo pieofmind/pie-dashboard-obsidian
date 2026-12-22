@@ -25,6 +25,7 @@ import { paintLine } from "./dc-2-pack";
 import { paintArea } from "./dc-4-pack";
 import { deltaOf, type Delta } from "../data/compare-period";
 import { paintDelta } from "./compare-delta";
+import { vt, monthShort } from "../i18n";
 
 export const LINE_STYLES = ["area", "card", "stacked", "spark", "rows"] as const;
 type LineStyle = (typeof LINE_STYLES)[number];
@@ -48,29 +49,29 @@ const DEFAULT_DAYS: Record<LineStyle, number> = { area: 30, card: 10, stacked: 8
 const zoomableStyle = (c: Record<string, unknown>): boolean => c.lineStyle === undefined || c.lineStyle === "area" || c.lineStyle === "stacked";
 
 const FIELDS: WidgetField[] = [
-  { key: "title", label: "Tiêu đề", type: "text" },
+  { key: "title", label: vt("Tiêu đề"), type: "text" },
   {
     key: "lineStyle",
-    label: "Kiểu (đường + nền · thẻ xu hướng · miền xếp chồng · số + sparkline · danh sách chỉ số)",
+    label: vt("Kiểu (đường + nền · thẻ xu hướng · miền xếp chồng · số + sparkline · danh sách chỉ số)"),
     type: "select",
     options: [...LINE_STYLES],
-    optionLabels: { area: "Đường + vùng nền", card: "Thẻ xu hướng", stacked: "Miền xếp chồng", spark: "Số + sparkline", rows: "Danh sách chỉ số" },
+    optionLabels: { area: vt("Đường + vùng nền"), card: vt("Thẻ xu hướng"), stacked: vt("Miền xếp chồng"), spark: vt("Số + sparkline"), rows: vt("Danh sách chỉ số") },
     group: "style",
   },
   zoomField((c) => (zoomableStyle(c) ? undefined : NO_ZOOM_REASON)),
   {
     key: "comparePrevLine",
-    label: "Vẽ chuỗi kỳ trước",
+    label: vt("Vẽ chuỗi kỳ trước"),
     type: "toggle",
     defaultOff: true,
     group: "style",
-    disabledReason: (c) => (c.lineStyle === undefined || c.lineStyle === "area" ? undefined : "Chỉ áp cho kiểu Đường + vùng nền"),
+    disabledReason: (c) => (c.lineStyle === undefined || c.lineStyle === "area" ? undefined : vt("Chỉ áp cho kiểu Đường + vùng nền")),
   },
   REF_LINES_FIELD,
-  { key: "days", label: "Số mốc xét (trống = mặc định của kiểu)", type: "number" },
-  { key: "top", label: "Số nhóm (miền xếp chồng, mặc định 3)", type: "number", group: "style" },
-  { key: "label", label: "Nhãn (số + sparkline)", type: "text", group: "style" },
-  { key: "accent", label: "Màu nhấn (số + sparkline)", type: "select", options: [...ACCENT_ROLES], group: "style" },
+  { key: "days", label: vt("Số mốc xét (trống = mặc định của kiểu)"), type: "number" },
+  { key: "top", label: vt("Số nhóm (miền xếp chồng, mặc định 3)"), type: "number", group: "style" },
+  { key: "label", label: vt("Nhãn (số + sparkline)"), type: "text", group: "style" },
+  { key: "accent", label: vt("Màu nhấn (số + sparkline)"), type: "select", options: [...ACCENT_ROLES], group: "style" },
 ];
 
 /* ---------- Cửa sổ thời gian (chuyển từ chart-pack, #38) ---------- */
@@ -119,7 +120,7 @@ function fillWindow(rows: AggRow[], n: number, g: DateGranularity, measures: Mea
   });
 }
 
-const monthLabel = (ym: string) => `T${Number(ym.slice(5))}`;
+const monthLabel = (ym: string) => monthShort(Number(ym.slice(5)));
 const dayLabel = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
 
 /* ---------- Mô hình từng Kiểu dáng ---------- */
@@ -339,15 +340,15 @@ function paintLineModel(el: HTMLElement, m: LineModel, c: Record<string, unknown
     el.createDiv({ cls: "pdw-kpispark-delta" }).createSpan({ cls: `pd-chip pd-chip-${m.delta.dir === "down" ? "red" : "green"}`, text: m.delta.text });
     return;
   }
-  if (m.style === "card") return paintLine(lifeCard(el, { title: str(title, "Xu hướng theo thời gian"), icon: "line-chart", type: "Đường", sub: "Đường đơn có vùng nền", cls: "pdw-dc-line" }), m);
+  if (m.style === "card") return paintLine(lifeCard(el, { title: str(title, vt("Xu hướng theo thời gian")), icon: "line-chart", type: vt("Đường"), sub: vt("Đường đơn có vùng nền"), cls: "pdw-dc-line" }), m);
   if (m.style === "stacked") {
-    const body = lifeCard(el, { title: str(title, "Lưu lượng theo nguồn"), icon: "waves", type: "Miền xếp chồng", sub: "Tổng và cơ cấu theo thời gian", cls: "pdw-dc-area" });
+    const body = lifeCard(el, { title: str(title, vt("Lưu lượng theo nguồn")), icon: "waves", type: vt("Miền xếp chồng"), sub: vt("Tổng và cơ cấu theo thời gian"), cls: "pdw-dc-area" });
     paintArea(body, m.group);
     // Trục thời gian chiếm trọn bề ngang SVG (paintArea: x từ 0 đến W) → đo theo thẻ SVG.
     if (zoom) attachDragSelect(body, (f0, f1) => zoomFromDrag(m.keys, f0, f1), zoom, { measure: () => body.querySelector("svg") });
     return;
   }
-  paintSparkRows(lifeCard(el, { title: str(title, "Chỉ số theo dõi"), icon: "activity", type: "Danh sách chỉ số", sub: "Danh sách chỉ số + xu hướng", cls: "pdw-lp-dc-sparkrows" }), m.rows);
+  paintSparkRows(lifeCard(el, { title: str(title, vt("Chỉ số theo dõi")), icon: "activity", type: vt("Danh sách chỉ số"), sub: vt("Danh sách chỉ số + xu hướng"), cls: "pdw-lp-dc-sparkrows" }), m.rows);
 }
 
 /** Mẫu: mốc ngày (14 ngày) + mốc tháng (10 tháng, kèm 3 nhóm) để mọi Kiểu dáng đi qua CÙNG model(). */
@@ -362,9 +363,9 @@ function sampleRows(): AggRow[] {
 /** Định nghĩa Đường. Kiểu id giữ "line-area" để widget/pack cũ không phải đổi chỗ. */
 export const lineChart: ChartDef<LineModel> = {
   type: "line-area",
-  title: "Đường",
+  title: vt("Đường"),
   icon: "line-chart",
-  desc: "Xu hướng theo thời gian — đường + nền, thẻ xu hướng, miền xếp chồng, số + sparkline, danh sách chỉ số",
+  desc: vt("Xu hướng theo thời gian — đường + nền, thẻ xu hướng, miền xếp chồng, số + sparkline, danh sách chỉ số"),
   defaultSize: { w: 6, h: 3 },
   group: "charts",
   data: { dimensions: 1, measures: [1, 6], supportsBreakdown: true, dimensionKind: "date" },

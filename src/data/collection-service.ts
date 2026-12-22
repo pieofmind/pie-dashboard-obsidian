@@ -67,6 +67,7 @@ export type RollupPlanFor = (source: DataSourceDef, published: PartialEntitySche
 const ROLLUP_CHUNK = 1000;
 
 import { REMOTE_FETCH_TIMEOUT_MS } from "./remote-http";
+import { vt } from "../i18n";
 export { REMOTE_FETCH_TIMEOUT_MS };
 
 /** #78 — trạng thái một nguồn remote cho dòng "Dữ liệu cập nhật lúc …": giờ của số đang dùng, đang làm mới ngầm, ngoại tuyến. */
@@ -250,7 +251,7 @@ export class CollectionService {
     this.counts.delete(key);
     Array.from(this.statusSubs).forEach((cb) => cb());
     const src = cacheKeyHash(key);
-    await this.diskCache?.purge((ref) => ref.src === src).catch((e) => console.error("[PieDashboard] xoá số đã lưu lỗi", e));
+    await this.diskCache?.purge((ref) => ref.src === src).catch((e) => console.error(vt("[PieDashboard] xoá số đã lưu lỗi"), e));
   }
 
   /** #78 — kết nối bị xoá: bỏ số đã lưu (bộ nhớ + đĩa) của mọi nguồn dùng kết nối đó. */
@@ -267,7 +268,7 @@ export class CollectionService {
     for (const key of [...this.status.keys()]) if (usesConn(key)) this.status.delete(key);
     for (const key of [...this.counts.keys()]) if (usesConn(key)) this.counts.delete(key);
     Array.from(this.statusSubs).forEach((cb) => cb());
-    await this.diskCache?.purge((ref) => ref.conn === connectionId).catch((e) => console.error("[PieDashboard] xoá số đã lưu lỗi", e));
+    await this.diskCache?.purge((ref) => ref.conn === connectionId).catch((e) => console.error(vt("[PieDashboard] xoá số đã lưu lỗi"), e));
   }
 
   private setStatus(key: string, patch: Partial<RemoteStatus>): void {
@@ -385,7 +386,7 @@ export class CollectionService {
     this.counts.set(key, { n, time: t, cheap });
     const connId = (source as { connectionId?: string }).connectionId;
     const ref = { ...(connId ? { conn: connId } : {}), src: cacheKeyHash(key) };
-    void this.diskCache?.put(cacheKeyHash(this.countKey(key)), t, [], ref, { n, cheap }).catch((e) => console.error("[PieDashboard] ghi số dòng lỗi", e));
+    void this.diskCache?.put(cacheKeyHash(this.countKey(key)), t, [], ref, { n, cheap }).catch((e) => console.error(vt("[PieDashboard] ghi số dòng lỗi"), e));
   }
 
   /**
@@ -531,7 +532,7 @@ export class CollectionService {
     this.runRollup(source, plan, key, build, base, seed)
       .catch((e) => {
         if (base || e instanceof NetBlockedError || e instanceof AdapterUnavailableError) return; // có bản cũ: giữ nó, ngoại tuyến
-        console.error("[PieDashboard] dựng bảng tổng hợp lỗi", e);
+        console.error(vt("[PieDashboard] dựng bảng tổng hợp lỗi"), e);
         const connId = (source as { connectionId?: string }).connectionId;
         const host = connectionHost(connId ? this.resolver(connId)?.config : undefined);
         this.rollupFail.set(key, new RemoteFetchError(host, e, () => {
@@ -549,7 +550,7 @@ export class CollectionService {
   /** Kéo từng trang, gộp ngay rồi bỏ dòng thô; xong thì giữ bộ nhớ + ghi đĩa. */
   private async runRollup(source: DataSourceDef, plan: RollupPlan, key: string, build: RollupBuild, base?: RawRecord[], seed?: RawRecord[]): Promise<void> {
     const adapter = this.adapters.resolve(this.app, source.kind);
-    if (!adapter) throw new AdapterUnavailableError(`Nguồn "${source.kind}" chưa khả dụng`);
+    if (!adapter) throw new AdapterUnavailableError(vt("Nguồn \"{kind}\" chưa khả dụng", { kind: source.kind }));
     const statusKey = stableStringify(source);
     const connId = (source as { connectionId?: string }).connectionId;
     const started = Date.now();
@@ -574,7 +575,7 @@ export class CollectionService {
     const idle = new Promise<never>((_, reject) => (stall = reject));
     const poke = (): void => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => stall(new Error(`Nguồn không trả lời sau ${Math.round(this.fetchTimeoutMs / 1000)} giây`)), this.fetchTimeoutMs);
+      timer = window.setTimeout(() => stall(new Error(vt("Nguồn không trả lời sau {v0} giây", { v0: Math.round(this.fetchTimeoutMs / 1000) }))), this.fetchTimeoutMs);
     };
     this.setStatus(statusKey, { refreshing: true, offline: false });
     try {
@@ -615,7 +616,7 @@ export class CollectionService {
       this.setStatus(statusKey, { fetchedAt: t, refreshing: false, offline: false });
       if (connId) this.onSync?.(connId, { t, n: info.rawRows, ms: t - started, ok: true });
       const ref = { ...(connId ? { conn: connId } : {}), src: cacheKeyHash(statusKey) };
-      void this.diskCache?.put(cacheKeyHash(key), t, rows, ref, { ...info, fullAt: full }).catch((e) => console.error("[PieDashboard] ghi bảng tổng hợp lỗi", e));
+      void this.diskCache?.put(cacheKeyHash(key), t, rows, ref, { ...info, fullAt: full }).catch((e) => console.error(vt("[PieDashboard] ghi bảng tổng hợp lỗi"), e));
     } catch (e) {
       window.clearTimeout(timer);
       if (connId && !(e instanceof NetBlockedError)) this.onSync?.(connId, { t: Date.now(), n: 0, ms: Date.now() - started, ok: false });
@@ -649,7 +650,7 @@ export class CollectionService {
     if (cached) return cached.p;
     const adapter = this.adapters.resolve(this.app, source.kind);
     // S15.5 (AD-3) — typed: khác lỗi mạng/parse thường (nguồn KHÔNG có adapter nào đọc được).
-    if (!adapter) throw new AdapterUnavailableError(`Nguồn "${source.kind}" chưa khả dụng`);
+    if (!adapter) throw new AdapterUnavailableError(vt("Nguồn \"{kind}\" chưa khả dụng", { kind: source.kind }));
     const connId = (source as { connectionId?: string }).connectionId;
     const started = Date.now();
     const p = adapter.query(this.app, source).then(
@@ -715,7 +716,7 @@ export class CollectionService {
     const running = this.inflight.get(key);
     if (running) return running;
     const adapter = this.adapters.resolve(this.app, source.kind);
-    if (!adapter) return Promise.reject(new AdapterUnavailableError(`Nguồn "${source.kind}" chưa khả dụng`));
+    if (!adapter) return Promise.reject(new AdapterUnavailableError(vt("Nguồn \"{kind}\" chưa khả dụng", { kind: source.kind })));
     const connId = (source as { connectionId?: string }).connectionId;
     const started = Date.now();
     this.setStatus(statusKey, { refreshing: true, offline: false });
@@ -727,7 +728,7 @@ export class CollectionService {
         this.scanCache.set(key, { p: Promise.resolve(records), time: t, kind: source.kind });
         this.setStatus(statusKey, { fetchedAt: t, refreshing: false, offline: false });
         const ref = { ...(connId ? { conn: connId } : {}), src: cacheKeyHash(statusKey) };
-        void this.diskCache?.put(cacheKeyHash(key), t, records, ref).catch((e) => console.error("[PieDashboard] ghi số đã lưu lỗi", e));
+        void this.diskCache?.put(cacheKeyHash(key), t, records, ref).catch((e) => console.error(vt("[PieDashboard] ghi số đã lưu lỗi"), e));
         return records;
       },
       (e) => {
@@ -737,7 +738,7 @@ export class CollectionService {
         this.setStatus(statusKey, { refreshing: false, offline: true });
         // #79 — lỗi cấu hình (không phải JSON, quá lớn, sai Mảng dòng) nói đúng nguyên nhân, không gói thành "không phản hồi".
         if (background || e instanceof NetBlockedError || e instanceof AdapterUnavailableError || e instanceof ApiJsonError) throw e;
-        console.error("[PieDashboard] tải nguồn ngoài lỗi", e);
+        console.error(vt("[PieDashboard] tải nguồn ngoài lỗi"), e);
         throw new RemoteFetchError(connectionHost(connId ? this.resolver(connId)?.config : undefined), e, () => this.refreshRemote());
       }
     );

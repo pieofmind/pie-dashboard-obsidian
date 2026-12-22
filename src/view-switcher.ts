@@ -9,6 +9,7 @@ import type { DashboardView } from "./view";
 import { closeDataMenu, exportActiveDashboard, exportActiveTemplate, openImportDashboard, openImportTemplate } from "./view-data-menu";
 import { closeAppearance } from "./view-appearance";
 import { closePalette } from "./view-palette";
+import { vt } from "./i18n";
 
 /** Popover chuyển dashboard (S1.2): tìm kiếm + khu Ghim + toàn bộ + tạo mới. Neo cạnh nút rail. */
 export function openDashboardSwitcher(dv: DashboardView, e: MouseEvent): void {
@@ -65,35 +66,35 @@ export function renderSwitcherContent(dv: DashboardView, pop: HTMLElement, query
   const search = pop.createDiv({ cls: "pd-pop-search" });
   setIcon(search.createSpan({ cls: "pd-pop-search-ic" }), "search");
   const input = search.createEl("input", {
-    attr: { type: "text", placeholder: "Tìm dashboard…", spellcheck: "false" },
+    attr: { type: "text", placeholder: vt("Tìm dashboard…"), spellcheck: "false" },
   });
   input.value = query;
   input.oninput = () => renderSwitcherContent(dv, pop, input.value);
 
   const list = pop.createDiv({ cls: "pd-pop-list" });
   if (pinned.length) {
-    list.createDiv({ cls: "pd-pop-grouplabel", text: "Đã ghim" });
+    list.createDiv({ cls: "pd-pop-grouplabel", text: vt("Đã ghim") });
     pinned.forEach((d) => renderDashRow(dv, list, d, activeId));
   }
   if (rest.length || !pinned.length) {
-    list.createDiv({ cls: "pd-pop-grouplabel", text: "Tất cả dashboard" });
+    list.createDiv({ cls: "pd-pop-grouplabel", text: vt("Tất cả dashboard") });
     rest.forEach((d) => renderDashRow(dv, list, d, activeId));
   }
   if (!filtered.length) {
-    list.createDiv({ cls: "pd-pop-empty", text: "Không tìm thấy dashboard" });
+    list.createDiv({ cls: "pd-pop-empty", text: vt("Không tìm thấy dashboard") });
   }
 
   const foot = pop.createDiv({ cls: "pd-pop-foot" });
   const addItem = foot.createDiv({ cls: "pd-pop-footitem" });
   setIcon(addItem.createSpan(), "plus");
-  addItem.createSpan({ text: "Dashboard mới" });
+  addItem.createSpan({ text: vt("Dashboard mới") });
   addItem.onclick = () => {
     closeSwitcher(dv);
     openSetupWizard(dv.app, dv.store, dv.registry.list(), () => dv.renderAll());
   };
   const tplItem = foot.createDiv({ cls: "pd-pop-footitem" });
   setIcon(tplItem.createSpan(), "layout-template");
-  tplItem.createSpan({ text: "Từ template…" });
+  tplItem.createSpan({ text: vt("Từ template…") });
   tplItem.onclick = () => {
     closeSwitcher(dv);
     openAddDashboard(dv);
@@ -116,7 +117,7 @@ export function renderDashRow(dv: DashboardView, container: HTMLElement, d: Dash
   const tools = row.createDiv({ cls: "pd-dash-row-tools" });
   const ren = tools.createDiv({
     cls: "pd-dash-row-ren",
-    attr: { "aria-label": "Đổi tên dashboard", role: "button" },
+    attr: { "aria-label": vt("Đổi tên dashboard"), role: "button" },
   });
   setIcon(ren, "pencil");
   ren.onclick = (e) => {
@@ -126,7 +127,7 @@ export function renderDashRow(dv: DashboardView, container: HTMLElement, d: Dash
   };
   const del = tools.createDiv({
     cls: "pd-dash-row-del",
-    attr: { "aria-label": "Xoá dashboard", role: "button" },
+    attr: { "aria-label": vt("Xoá dashboard"), role: "button" },
   });
   setIcon(del, "trash-2");
   del.onclick = (e) => {
@@ -135,7 +136,7 @@ export function renderDashRow(dv: DashboardView, container: HTMLElement, d: Dash
   };
   const pin = tools.createDiv({
     cls: "pd-dash-row-pin" + (d.pinned ? " is-pinned" : ""),
-    attr: { "aria-label": d.pinned ? "Bỏ ghim dashboard" : "Ghim dashboard" },
+    attr: { "aria-label": d.pinned ? vt("Bỏ ghim dashboard") : vt("Ghim dashboard") },
   });
   setIcon(pin, "pin");
   pin.onclick = (e) => {
@@ -155,7 +156,7 @@ export function openRenameDashboard(dv: DashboardView, d: DashboardDef): void {
   new RenameDashboardModal(dv.app, d.name, async (raw) => {
     const name = normalizeDashboardName(raw);
     if (!name) {
-      new Notice("Tên dashboard không được để trống");
+      new Notice(vt("Tên dashboard không được để trống"));
       return;
     }
     if (name === d.name) return;
@@ -167,18 +168,18 @@ export function openRenameDashboard(dv: DashboardView, d: DashboardDef): void {
 /** Xoá 1 dashboard từ switcher (có xác nhận, chặn xoá dashboard cuối cùng). */
 export async function deleteDashboardFromSwitcher(dv: DashboardView, d: DashboardDef): Promise<void> {
   if (dv.store.getAll().length <= 1) {
-    new Notice("Phải giữ lại ít nhất 1 dashboard");
+    new Notice(vt("Phải giữ lại ít nhất 1 dashboard"));
     return;
   }
-  const ok = await confirmModal(dv.app, `Xoá dashboard "${d.name}"?`);
+  const ok = await confirmModal(dv.app, vt("Xoá dashboard \"{name}\"?", { name: d.name }));
   if (!ok) return;
   const wasActive = dv.store.getActiveId() === d.id;
   const removed = await dv.store.removeDashboard(d.id);
   if (!removed) {
-    new Notice("Không thể xoá dashboard này");
+    new Notice(vt("Không thể xoá dashboard này"));
     return;
   }
-  new Notice(`Đã xoá dashboard: ${d.name}`);
+  new Notice(vt("Đã xoá dashboard: {name}", { name: d.name }));
   if (wasActive) {
     // Active đã đổi trong store → dựng lại toàn bộ (switcher đóng theo).
     dv.renderAll();
@@ -203,7 +204,7 @@ export async function toggleDashboardPinned(dv: DashboardView, id: string): Prom
 export function openOverflowMenu(dv: DashboardView, e: MouseEvent): void {
   closeAllPopovers(dv);
   const menu = new Menu();
-  menu.addItem((it) => it.setTitle("Dashboard mới").setIcon("plus").onClick(() => openSetupWizard(dv.app, dv.store, dv.registry.list(), () => dv.renderAll())));
+  menu.addItem((it) => it.setTitle(vt("Dashboard mới")).setIcon("plus").onClick(() => openSetupWizard(dv.app, dv.store, dv.registry.list(), () => dv.renderAll())));
   menu.addSeparator();
   menu.addItem((it) =>
     it.setTitle("Import dashboard…").setIcon("file-input").onClick(() => openImportDashboard(dv))
@@ -218,10 +219,10 @@ export function openOverflowMenu(dv: DashboardView, e: MouseEvent): void {
   menu.addItem((it) =>
     it.setTitle("Export template").setIcon("download").onClick(() => void exportActiveTemplate(dv))
   );
-  menu.addItem((it) => it.setTitle("Sao chép link trạng thái").setIcon("link").onClick(() => void dv.copyStateLink()));
+  menu.addItem((it) => it.setTitle(vt("Sao chép link trạng thái")).setIcon("link").onClick(() => void dv.copyStateLink()));
   menu.addSeparator();
   menu.addItem((it) =>
-    it.setTitle("Xoá dashboard này").setIcon("trash-2").onClick(() => void deleteActiveDashboard(dv))
+    it.setTitle(vt("Xoá dashboard này")).setIcon("trash-2").onClick(() => void deleteActiveDashboard(dv))
   );
   menu.showAtMouseEvent(e);
 }
@@ -242,14 +243,14 @@ export async function deleteActiveDashboard(dv: DashboardView): Promise<void> {
   const active = dv.store.getActive();
   if (!active) return;
   if (dv.store.getAll().length <= 1) {
-    new Notice("Phải giữ lại ít nhất 1 dashboard");
+    new Notice(vt("Phải giữ lại ít nhất 1 dashboard"));
     return;
   }
-  const ok = await confirmModal(dv.app, `Xoá dashboard "${active.name}"?`);
+  const ok = await confirmModal(dv.app, vt("Xoá dashboard \"{name}\"?", { name: active.name }));
   if (!ok) return;
   const removed = await dv.store.removeDashboard(active.id);
   if (!removed) {
-    new Notice("Không thể xoá dashboard này");
+    new Notice(vt("Không thể xoá dashboard này"));
     return;
   }
   dv.renderAll();

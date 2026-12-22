@@ -4,8 +4,9 @@ import { Notice, TFile, normalizePath, type Plugin } from "obsidian";
 import type { DashboardStore } from "./store";
 import { DEFAULT_SETTINGS } from "./types";
 import { migrateManualData, planBackup, type ManualDataIO } from "./data/manual-data-migration";
+import { vt } from "./i18n";
 
-export const MANUAL_TABLE_SUBFOLDER = "Bảng dữ liệu";
+export const MANUAL_TABLE_SUBFOLDER = "Bảng dữ liệu"; // i18n-ignore: tên thư mục trong vault, đổi theo ngôn ngữ là lạc dữ liệu cũ
 const BACKUP_RE = /^manual-data\.pre-40\.(\d+)\.bak\.json$/;
 
 export async function runManualDataMigration(plugin: Plugin, store: DashboardStore): Promise<void> {
@@ -36,18 +37,18 @@ export async function runManualDataMigration(plugin: Plugin, store: DashboardSto
         if (plan.write) {
           const path = `${dir}/manual-data.pre-40.${Date.now()}.bak.json`;
           await vault.adapter.write(path, json);
-          if ((await vault.adapter.read(path)) !== json) throw new Error("bản sao lưu đọc lại không khớp");
+          if ((await vault.adapter.read(path)) !== json) throw new Error(vt("bản sao lưu đọc lại không khớp"));
         }
         // Dọn bản cũ là phụ: lỗi chỉ ghi log, bản sao lưu mới đã nằm trên đĩa.
-        for (const p of plan.remove) await vault.adapter.remove(p).catch((err) => console.warn("[PieDashboard] #40 không xoá được bản sao lưu cũ", p, err));
+        for (const p of plan.remove) await vault.adapter.remove(p).catch((err) => console.warn(vt("[PieDashboard] #40 không xoá được bản sao lưu cũ"), p, err));
         return true;
       } catch (err) {
-        console.error("[PieDashboard] #40 không sao lưu được dashboard — chưa chuyển dữ liệu nhập tay", err);
-        new Notice("Pie Dashboard: không sao lưu được dashboard, chưa chuyển dữ liệu nhập tay sang bảng. Xem console.", 10000);
+        console.error(vt("[PieDashboard] #40 không sao lưu được dashboard — chưa chuyển dữ liệu nhập tay"), err);
+        new Notice(vt("Pie Dashboard: không sao lưu được dashboard, chưa chuyển dữ liệu nhập tay sang bảng. Xem console."), 10000);
         return false;
       }
     },
   };
   const { converted } = await migrateManualData(store, io, folder);
-  if (converted) new Notice(`Pie Dashboard: đã chuyển dữ liệu nhập tay của ${converted} widget sang bảng trong "${folder}".`, 8000);
+  if (converted) new Notice(vt("Pie Dashboard: đã chuyển dữ liệu nhập tay của {converted} widget sang bảng trong \"{folder}\".", { converted, folder }), 8000);
 }

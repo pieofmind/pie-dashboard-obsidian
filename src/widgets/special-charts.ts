@@ -20,9 +20,10 @@ import { fmtNum, SAMPLE_TILES, type KpiRow } from "./dc-1-models";
 import { paintCombo } from "./dc-4-pack";
 import { paintPivot } from "./dc-5-pack";
 import { paintTiles } from "./dc-1-pack";
+import { vt } from "../i18n";
 
-const TITLE: WidgetField = { key: "title", label: "Tiêu đề (trống = tiêu đề mặc định)", type: "text" };
-const QUIET: WidgetField = { key: "quiet", label: "Gọn: ẩn nhãn loại và dòng mô tả", type: "toggle" };
+const TITLE: WidgetField = { key: "title", label: vt("Tiêu đề (trống = tiêu đề mặc định)"), type: "text" };
+const QUIET: WidgetField = { key: "quiet", label: vt("Gọn: ẩn nhãn loại và dòng mô tả"), type: "toggle" };
 const titleOf = (c: Record<string, unknown>, fb: string) => str(c.title, fb);
 const emptyOf = (n: number) => ({ kind: "empty" as const, reason: n ? ("allNull" as const) : ("noRows" as const) });
 
@@ -78,9 +79,9 @@ const comboZoomable = (c: Record<string, unknown>): boolean => !!chartSpecOf(c, 
 
 export const comboChart: ChartDef<ComboModel> = {
   type: "dc-combo",
-  title: "Doanh thu × hiệu quả",
+  title: vt("Doanh thu × hiệu quả"),
   icon: "bar-chart",
-  desc: "Cột = Chỉ số 1, đường = Chỉ số 2 (hai đơn vị trên một khung); Phương diện ngày (N kỳ gần nhất) hoặc nhóm (cắt Top N ở mục Hiển thị)",
+  desc: vt("Cột = Chỉ số 1, đường = Chỉ số 2 (hai đơn vị trên một khung); Phương diện ngày (N kỳ gần nhất) hoặc nhóm (cắt Top N ở mục Hiển thị)"),
   defaultSize: { w: 4, h: 4 },
   group: "charts",
   data: { dimensions: 1, measures: [2, 2], dimensionKind: "any" },
@@ -88,16 +89,16 @@ export const comboChart: ChartDef<ComboModel> = {
   fields: [
     TITLE,
     QUIET,
-    zoomField((c) => (comboZoomable(c) ? undefined : "Phương diện không phải ngày — không có trục thời gian để phóng to")),
-    { key: "barLabel", label: "Nhãn cột", type: "text", placeholder: "Doanh thu (triệu)", group: "style" },
-    { key: "lineLabel", label: "Nhãn đường", type: "text", placeholder: "ROAS (×)", group: "style" },
-    { key: "periods", label: "Số kỳ gần nhất khi Phương diện là ngày (1–24, mặc định 6)", type: "number", placeholder: "6", group: "style" },
-    { key: "sort", label: "Sắp xếp nhóm", type: "select", options: [...SORTS], optionLabels: { "bar-desc": "Cột giảm dần", "bar-asc": "Cột tăng dần", label: "Theo tên" }, group: "style" },
-    { key: "showLabels", label: "Hiện nhãn số trên cột và đường", type: "toggle", group: "style" },
-    { key: "numFormat", label: "Cách hiện số", type: "select", options: ["compact", "full"], optionLabels: { compact: "Gọn", full: "Đầy đủ" }, group: "style" },
-    { key: "barLabelPos", label: "Vị trí nhãn cột", type: "select", options: ["outside", "inside-top", "inside-bottom"], optionLabels: { outside: "Trên đỉnh", "inside-top": "Trong, sát đỉnh", "inside-bottom": "Trong, sát chân" }, group: "style" },
-    { key: "lineLabelPos", label: "Vị trí nhãn đường", type: "select", options: ["above", "below"], optionLabels: { above: "Trên điểm", below: "Dưới điểm" }, group: "style" },
-    { key: "labelOutline", label: "Viền chữ nhãn", type: "select", options: ["auto", "contrast", "none"], optionLabels: { auto: "Theo nền thẻ", contrast: "Viền nổi", none: "Không viền" }, group: "style" },
+    zoomField((c) => (comboZoomable(c) ? undefined : vt("Phương diện không phải ngày — không có trục thời gian để phóng to"))),
+    { key: "barLabel", label: vt("Nhãn cột"), type: "text", placeholder: vt("Doanh thu (triệu)"), group: "style" },
+    { key: "lineLabel", label: vt("Nhãn đường"), type: "text", placeholder: "ROAS (×)", group: "style" },
+    { key: "periods", label: vt("Số kỳ gần nhất khi Phương diện là ngày (1–24, mặc định 6)"), type: "number", placeholder: "6", group: "style" },
+    { key: "sort", label: vt("Sắp xếp nhóm"), type: "select", options: [...SORTS], optionLabels: { "bar-desc": vt("Cột giảm dần"), "bar-asc": vt("Cột tăng dần"), label: vt("Theo tên") }, group: "style" },
+    { key: "showLabels", label: vt("Hiện nhãn số trên cột và đường"), type: "toggle", group: "style" },
+    { key: "numFormat", label: vt("Cách hiện số"), type: "select", options: ["compact", "full"], optionLabels: { compact: vt("Gọn"), full: vt("Đầy đủ") }, group: "style" },
+    { key: "barLabelPos", label: vt("Vị trí nhãn cột"), type: "select", options: ["outside", "inside-top", "inside-bottom"], optionLabels: { outside: vt("Trên đỉnh"), "inside-top": vt("Trong, sát đỉnh"), "inside-bottom": vt("Trong, sát chân") }, group: "style" },
+    { key: "lineLabelPos", label: vt("Vị trí nhãn đường"), type: "select", options: ["above", "below"], optionLabels: { above: vt("Trên điểm"), below: vt("Dưới điểm") }, group: "style" },
+    { key: "labelOutline", label: vt("Viền chữ nhãn"), type: "select", options: ["auto", "contrast", "none"], optionLabels: { auto: vt("Theo nền thẻ"), contrast: vt("Viền nổi"), none: vt("Không viền") }, group: "style" },
   ],
   sample: dateBucketKeys(6, "month").map((k, i) => ({ dimension: k, values: [SAMPLE_COMBO.bars[i], SAMPLE_COMBO.line[i]] })),
   defaultSpec: comboDefaultSpec,
@@ -122,7 +123,7 @@ export const comboChart: ChartDef<ComboModel> = {
   },
   paint(el, m, io) {
     const c = io.config;
-    const body = lifeCard(el, { title: titleOf(c, "Doanh thu × hiệu quả"), icon: "bar-chart", type: "Cột + đường", sub: "Hai đơn vị khác nhau trên một khung", cls: "pdw-dc-combo" });
+    const body = lifeCard(el, { title: titleOf(c, vt("Doanh thu × hiệu quả")), icon: "bar-chart", type: vt("Cột + đường"), sub: vt("Hai đơn vị khác nhau trên một khung"), cls: "pdw-dc-combo" });
     body.addClass("pd-u-grow");
     const box = h(body, "div", "flex:1;min-height:0;overflow:hidden");
     const show = parseComboShow(c);
@@ -132,7 +133,7 @@ export const comboChart: ChartDef<ComboModel> = {
       if (!box.isConnected || !box.clientWidth) return;
       const padB = parseFloat(getComputedStyle(card).paddingBottom) || 0;
       const availH = card.getBoundingClientRect().bottom - padB - box.getBoundingClientRect().top;
-      paintCombo(box, m, str(c.barLabel, "Doanh thu (triệu)"), str(c.lineLabel, "ROAS (×)"), show, chartSize(box.clientWidth, availH));
+      paintCombo(box, m, str(c.barLabel, vt("Doanh thu (triệu)")), str(c.lineLabel, "ROAS (×)"), show, chartSize(box.clientWidth, availH));
     };
     // Vẽ lại thì khung cũ bị gỡ khỏi DOM: tự ngắt theo dõi khi box không còn gắn (paint không có hàm dọn).
     const ro = new ResizeObserver(() => (box.isConnected ? draw() : ro.disconnect()));
@@ -158,9 +159,9 @@ function pivotSample(): AggRow[] {
 
 export const pivotChart: ChartDef<PivotModel> = {
   type: "dc-pivot",
-  title: "Ma trận (pivot)",
+  title: vt("Ma trận (pivot)"),
   icon: "table",
-  desc: "Nhóm hàng (Phương diện) × hàng con (Breakdown) × Cột, ô = Chỉ số; thêm cột + dòng Tổng",
+  desc: vt("Nhóm hàng (Phương diện) × hàng con (Breakdown) × Cột, ô = Chỉ số; thêm cột + dòng Tổng"),
   defaultSize: { w: 4, h: 4 },
   group: "special",
   data: { dimensions: 1, measures: [1, 1], supportsBreakdown: true, supportsColumn: true, dimensionKind: "any" },
@@ -177,7 +178,7 @@ export const pivotChart: ChartDef<PivotModel> = {
     const colSet = new Set<string>();
     for (const r of rows) {
       const s = r.breakdown ?? "—";
-      const col = r.column ?? "Giá trị";
+      const col = r.column ?? vt("Giá trị");
       colSet.add(col);
       const subs = cells.get(r.dimension) ?? new Map<string, Map<string, number>>();
       cells.set(r.dimension, subs);
@@ -197,12 +198,12 @@ export const pivotChart: ChartDef<PivotModel> = {
       const tot = cols.map((_, i) => sum(sub.map(([, v]) => v[i])));
       return { g, sub, tot: [...tot, sum(tot)] };
     });
-    const grand = [...cols, "Tổng"].map((_, i) => sum(groups.map((g) => g.tot[i])));
-    const model: PivotModel = { cols: [...cols, "Tổng"], groups, grand };
+    const grand = [...cols, vt("Tổng")].map((_, i) => sum(groups.map((g) => g.tot[i])));
+    const model: PivotModel = { cols: [...cols, vt("Tổng")], groups, grand };
     return { kind: "ok", model: ctx.formatExplicit ? pivotTexts(model, ctx.format) : model };
   },
   paint(el, m, io) {
-    paintPivot(lifeCard(el, { title: titleOf(io.config, "Ma trận (pivot)"), icon: "table", type: "Ma trận", sub: "Nhóm hàng/cột + dòng tổng", cls: "pdw-dc-pivot" }), m);
+    paintPivot(lifeCard(el, { title: titleOf(io.config, vt("Ma trận (pivot)")), icon: "table", type: vt("Ma trận"), sub: vt("Nhóm hàng/cột + dòng tổng"), cls: "pdw-dc-pivot" }), m);
   },
 };
 
@@ -251,17 +252,17 @@ export function kpiRowsOf(rows: AggRow[], ctx: ChartModelCtx): KpiRow[] {
 
 export const kpiTilesChart: ChartDef<{ rows: KpiRow[] }> = {
   type: "dc-kpi-tiles",
-  title: "Bảng KPI đạt mục tiêu",
+  title: vt("Bảng KPI đạt mục tiêu"),
   icon: "layout-dashboard",
-  desc: "Ô KPI: số lớn + % đạt + thanh tiến độ + delta. Phương diện = nhãn, Chỉ số 1 = giá trị, Chỉ số 2 = mục tiêu; đơn vị + thay đổi đọc từ bản ghi",
+  desc: vt("Ô KPI: số lớn + % đạt + thanh tiến độ + delta. Phương diện = nhãn, Chỉ số 1 = giá trị, Chỉ số 2 = mục tiêu; đơn vị + thay đổi đọc từ bản ghi"),
   defaultSize: { w: 8, h: 3 },
   group: "metrics",
   data: { dimensions: 1, measures: [2, 2], dimensionKind: "any" },
   fields: [
     TITLE,
     QUIET,
-    { key: "unitProp", label: "Property đơn vị (vd %, Tr)", type: "property-suggest", placeholder: "unit", group: "style" },
-    { key: "deltaProp", label: "Property thay đổi (vd +8%)", type: "property-suggest", placeholder: "delta", group: "style" },
+    { key: "unitProp", label: vt("Property đơn vị (vd %, Tr)"), type: "property-suggest", placeholder: "unit", group: "style" },
+    { key: "deltaProp", label: vt("Property thay đổi (vd +8%)"), type: "property-suggest", placeholder: "delta", group: "style" },
   ],
   sample: SAMPLE_TILES.map((k) => ({ dimension: k.label, values: [k.a, k.t] })),
   defaultSpec: () => ({ dimension: { prop: "title" }, measures: [{ agg: "sum", prop: "value" }, { agg: "sum", prop: "target" }] }),
@@ -273,7 +274,7 @@ export const kpiTilesChart: ChartDef<{ rows: KpiRow[] }> = {
     return out.length ? { kind: "ok", model: { rows: out } } : { kind: "empty", reason: "allNull" };
   },
   paint(el, m, io) {
-    paintTiles(lifeCard(el, { title: titleOf(io.config, "Bảng KPI đạt mục tiêu"), icon: "layout-dashboard", type: "Ô KPI", sub: "Ô KPI: số lớn + % đạt + thanh tiến độ + delta", cls: "pdw-lp-dc-tiles" }), m.rows);
+    paintTiles(lifeCard(el, { title: titleOf(io.config, vt("Bảng KPI đạt mục tiêu")), icon: "layout-dashboard", type: vt("Ô KPI"), sub: vt("Ô KPI: số lớn + % đạt + thanh tiến độ + delta"), cls: "pdw-lp-dc-tiles" }), m.rows);
   },
 };
 

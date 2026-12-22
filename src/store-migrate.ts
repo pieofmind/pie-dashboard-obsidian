@@ -14,6 +14,7 @@ import { remapEntityIds } from "./data/dashboard-entities";
 import { at, isObj, type JsonObj } from "./data/json-read";
 
 import { addDataSpecToCharts, sourceLabel, extractCollectionLayers, migrateRemotesToConnections, normalizeDashboards, normalizeStudentHeader, stripTransientFilterKeys } from "./store-migrate-legacy";
+import { vt } from "./i18n";
 
 /** Pipeline migrate theo version. Thêm dòng khi bump schema. */
 const MIGRATIONS: Record<number, (d: JsonObj) => unknown> = {
@@ -417,7 +418,7 @@ function mergeEntityFields(members: JsonObj[]): JsonObj {
   return members.slice(1).reduce((acc, m) => {
     for (const k of ["schema", "publishedSnapshot"]) {
       if (acc[k] != null && m[k] != null && canonicalStringify(acc[k]) !== canonicalStringify(m[k])) {
-        console.warn(`[PieDashboard] gộp Entity trùng nguồn: ${k} của "${String(m.id)}" khác "${String(acc.id)}" — giữ bản của "${String(acc.id)}"`, m[k]);
+        console.warn(vt("[PieDashboard] gộp Entity trùng nguồn: {k} của \"{v1}\" khác \"{v2}\" — giữ bản của \"{v3}\"", { k, v1: String(m.id), v2: String(acc.id), v3: String(acc.id) }), m[k]);
       }
     }
     const fill = Object.fromEntries(Object.entries(m).filter(([k, v]) => acc[k] == null && v != null));

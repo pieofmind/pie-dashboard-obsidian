@@ -5,6 +5,7 @@
 import { formatEn } from "../data/format-number";
 import type { CollectionItem } from "../data/source-types";
 import { itemDay, readNum } from "../data/day-series";
+import { vt, monthShort } from "../i18n";
 
 /* ---------- Chung ---------- */
 
@@ -77,35 +78,35 @@ export function kpiRows(items: CollectionItem[], o: KpiOpts): KpiRow[] {
 }
 
 export const SAMPLE_GAUGES: KpiRow[] = [
-  { label: "Số lượng lead", v: "266", a: 266, t: 234, goal: "234", unit: "" },
-  { label: "Chi phí / lead", v: "466K", a: 466, t: 450, goal: "450K", unit: "" },
-  { label: "Ngân sách", v: "124.0M", a: 124, t: 106.1, goal: "106.1M", unit: "" },
+  { label: vt("Số lượng lead"), v: "266", a: 266, t: 234, goal: "234", unit: "" },
+  { label: vt("Chi phí / lead"), v: "466K", a: 466, t: 450, goal: "450K", unit: "" },
+  { label: vt("Ngân sách"), v: "124.0M", a: 124, t: 106.1, goal: "106.1M", unit: "" },
   { label: "Mess → Lead", v: "14.7%", a: 14.7, t: 13, goal: "13.0%", unit: "" },
-  { label: "Doanh số", v: "312.6M", a: 312.6, t: null, goal: null, unit: "" },
+  { label: vt("Doanh số"), v: "312.6M", a: 312.6, t: null, goal: null, unit: "" },
 ];
 /** Tiến độ mục tiêu: chữ dưới vòng = `a+u / t+u` y prototype. */
 export const SAMPLE_RINGS: KpiRow[] = [
-  { label: "Doanh thu", a: 8.4, t: 9.0, unit: "B", v: "8.4B", goal: "9B" },
-  { label: "Đơn hàng", a: 1284, t: 1200, unit: "", v: "1284", goal: "1200" },
+  { label: vt("Doanh thu"), a: 8.4, t: 9.0, unit: "B", v: "8.4B", goal: "9B" },
+  { label: vt("Đơn hàng"), a: 1284, t: 1200, unit: "", v: "1284", goal: "1200" },
   { label: "CSAT", a: 92, t: 95, unit: "%", v: "92%", goal: "95%" },
-  { label: "Giữ chân", a: 78, t: 70, unit: "%", v: "78%", goal: "70%" },
+  { label: vt("Giữ chân"), a: 78, t: 70, unit: "%", v: "78%", goal: "70%" },
 ];
 export const SAMPLE_ACTUAL_TARGET: KpiRow[] = [
-  { label: "Doanh thu", a: 8.42, t: 9.0, unit: "", v: "₫8.42B", goal: "₫9B" },
-  { label: "Lead mới", a: 266, t: 234, unit: "", v: "266", goal: "234" },
-  { label: "Chi phí/lead", a: 466, t: 450, unit: "", v: "466K", goal: "450K" },
-  { label: "Chuyển đổi", a: 14.7, t: 13.0, unit: "", v: "14.7%", goal: "13%" },
+  { label: vt("Doanh thu"), a: 8.42, t: 9.0, unit: "", v: "₫8.42B", goal: "₫9B" },
+  { label: vt("Lead mới"), a: 266, t: 234, unit: "", v: "266", goal: "234" },
+  { label: vt("Chi phí/lead"), a: 466, t: 450, unit: "", v: "466K", goal: "450K" },
+  { label: vt("Chuyển đổi"), a: 14.7, t: 13.0, unit: "", v: "14.7%", goal: "13%" },
   { label: "CSAT", a: 92, t: 95, unit: "", v: "92%", goal: "95%" },
 ];
-export const SAMPLE_THERMO: KpiRow[] = [["T1", 82, 90], ["T2", 96, 90], ["T3", 74, 95], ["T4", 101, 95], ["T5", 88, 100], ["T6", 112, 100]].map(([l, a, t]) => ({
+export const SAMPLE_THERMO: KpiRow[] = [[monthShort(1), 82, 90], [monthShort(2), 96, 90], [monthShort(3), 74, 95], [monthShort(4), 101, 95], [monthShort(5), 88, 100], [monthShort(6), 112, 100]].map(([l, a, t]) => ({
   label: String(l), a: Number(a), t: Number(t), v: String(a), goal: String(t), unit: "",
 }));
 /** Ô KPI: v = số lớn (không đơn vị), unit = chữ nhỏ cạnh số. */
 export const SAMPLE_TILES: KpiRow[] = [
-  { label: "Doanh số", v: "₫312.6", unit: "M", a: 312.6, t: 300, goal: "300", delta: "+8%", dir: "up" },
-  { label: "Khách hàng mới", v: "1 284", unit: "", a: 1284, t: 1200, goal: "1200", delta: "+6%", dir: "up" },
-  { label: "Chi phí vận hành", v: "₫86.4", unit: "M", a: 86.4, t: 90, goal: "90", delta: "-4%", dir: "down" },
-  { label: "Tỉ lệ hủy", v: "2.8", unit: "%", a: 2.8, t: 3.5, goal: "3.5", delta: "-0.5đ", dir: "down" },
+  { label: vt("Doanh số"), v: "₫312.6", unit: "M", a: 312.6, t: 300, goal: "300", delta: "+8%", dir: "up" },
+  { label: vt("Khách hàng mới"), v: "1 284", unit: "", a: 1284, t: 1200, goal: "1200", delta: "+6%", dir: "up" },
+  { label: vt("Chi phí vận hành"), v: "₫86.4", unit: "M", a: 86.4, t: 90, goal: "90", delta: "-4%", dir: "down" },
+  { label: vt("Tỉ lệ hủy"), v: "2.8", unit: "%", a: 2.8, t: 3.5, goal: "3.5", delta: vt("-0.5đ"), dir: "down" },
 ];
 
 /* ---------- Chuỗi chỉ số theo kỳ (thẻ 6–7): mỗi note = 1 kỳ, mỗi chỉ số = 1 property ---------- */

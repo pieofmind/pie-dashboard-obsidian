@@ -4,6 +4,7 @@
 // KHÔNG import "obsidian" (widget-error.ts gọi file này và chạy trần trong test): icon lucide vẽ tay.
 import { formatEn } from "../data/format-number";
 import type { RollupBuildingError, RollupNeed, RollupProgress, RollupUnsupportedError } from "../data/errors";
+import { vt } from "../i18n";
 
 const LAYERS = [
   "m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z",
@@ -26,7 +27,7 @@ export function drawIcon(el: HTMLElement, cls: string, name: "layers" | "alert-c
 export function rollupProgressText(p: RollupProgress): { text: string; ratio?: number } {
   const count = p.total !== undefined ? `${formatEn(p.done)} / ${formatEn(p.total)}` : formatEn(p.done);
   return {
-    text: `${count} dòng · vẫn dùng dashboard được trong lúc chờ`,
+    text: vt("{count} dòng · vẫn dùng dashboard được trong lúc chờ", { count }),
     ...(p.total ? { ratio: Math.min(1, p.done / p.total) } : {}),
   };
 }
@@ -35,8 +36,8 @@ export function rollupProgressText(p: RollupProgress): { text: string; ratio?: n
 export function renderRollupWait(target: HTMLElement, err: RollupBuildingError): void {
   const box = target.createDiv({ cls: "pd-rollup-wait" });
   drawIcon(box, "pd-rollup-wait-icon", "layers");
-  box.createEl("b", { cls: "pd-rollup-wait-title", text: "Đang chuẩn bị dữ liệu…" });
-  box.createSpan({ cls: "pd-rollup-wait-msg", text: "Dựng bảng tổng hợp từ dữ liệu thô" });
+  box.createEl("b", { cls: "pd-rollup-wait-title", text: vt("Đang chuẩn bị dữ liệu…") });
+  box.createSpan({ cls: "pd-rollup-wait-msg", text: vt("Dựng bảng tổng hợp từ dữ liệu thô") });
   const fill = box.createDiv({ cls: "pd-rollup-wait-bar" }).createDiv({ cls: "pd-rollup-wait-fill" });
   const count = box.createSpan({ cls: "pd-rollup-wait-count" });
   const paint = (): void => {
@@ -53,11 +54,11 @@ export function renderRollupWait(target: HTMLElement, err: RollupBuildingError):
 
 /** Tên khối theo phép cần dòng thô. */
 export const ROLLUP_NEED_TITLE: Record<RollupNeed, string> = {
-  median: "Trung vị cần dòng thô",
-  "count-distinct": "Đếm không trùng cần dòng thô",
-  last: "Gần nhất cần dòng thô",
-  expr: "Chỉ số này cần dòng thô",
-  rows: "Xem từng dòng cần dòng thô",
+  median: vt("Trung vị cần dòng thô"),
+  "count-distinct": vt("Đếm không trùng cần dòng thô"),
+  last: vt("Gần nhất cần dòng thô"),
+  expr: vt("Chỉ số này cần dòng thô"),
+  rows: vt("Xem từng dòng cần dòng thô"),
 };
 
 /** Khối lỗi "Trung vị cần dòng thô" + "Sửa Chỉ số…" (khi widget cho mở cài đặt). Xem từng dòng: không có Chỉ số để sửa. */
@@ -67,7 +68,7 @@ export function renderRollupNeed(target: HTMLElement, err: RollupUnsupportedErro
   box.createEl("b", { cls: "pd-rollup-need-title", text: ROLLUP_NEED_TITLE[err.need] });
   box.createSpan({ cls: "pd-rollup-need-msg", text: err.message });
   if (!openConfig || err.need === "rows") return;
-  const btn = box.createEl("button", { cls: "pd-rollup-need-btn", text: "Sửa Chỉ số…" });
+  const btn = box.createEl("button", { cls: "pd-rollup-need-btn", text: vt("Sửa Chỉ số…") });
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     openConfig();

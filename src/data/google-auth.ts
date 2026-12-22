@@ -2,6 +2,7 @@ import { requestUrl } from "obsidian";
 import { assertNetAllowed } from "./net-gate";
 import type { ConnResolver, ConnPersist } from "./connection-types";
 import { httpGetJson, HttpStatusError, legacyString } from "./remote-http";
+import { vt } from "../i18n";
 
 /**
  * Đăng nhập Google cho kết nối 'google' (một tài khoản dùng cho Sheets, Calendar, Tasks): OAuth loopback + PKCE,
@@ -110,7 +111,7 @@ export function buildAuthorizeUrl(
 export function parseTokenResponse(json: unknown, now: number, prevRefresh?: string, prevScope?: string): TokenBundle {
   const j = (json ?? {}) as { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown; scope?: unknown };
   if (typeof j.access_token !== "string" || !j.access_token) {
-    throw new Error("Google OAuth: phản hồi token thiếu access_token");
+    throw new Error(vt("Google OAuth: phản hồi token thiếu access_token"));
   }
   const expiresIn = typeof j.expires_in === "number" ? j.expires_in : 0;
   const refresh = typeof j.refresh_token === "string" && j.refresh_token ? j.refresh_token : prevRefresh ?? "";
@@ -174,7 +175,7 @@ export async function getAccessToken(
   const resolved = resolve(connectionId);
   const bundle = parseBundle(resolved?.secret);
   if (!bundle || !bundle.refresh) {
-    throw new Error("Google: cần Reconnect (chưa có refresh token hợp lệ)");
+    throw new Error(vt("Google: cần Reconnect (chưa có refresh token hợp lệ)"));
   }
   if (bundle.access && now < bundle.expiry - EXPIRY_SKEW_MS) {
     return bundle.access;
@@ -204,10 +205,10 @@ export async function googleAccessFor(
 ): Promise<string> {
   const secret = resolve(connectionId)?.secret;
   if (!parseBundle(secret)?.refresh) {
-    throw new Error(`${service}: chưa đăng nhập Google — vào Cài đặt › Kết nối, bấm "Cấp quyền Google"`);
+    throw new Error(vt("{service}: chưa đăng nhập Google — vào Cài đặt › Kết nối, bấm \"Cấp quyền Google\"", { service }));
   }
   if (bundleLacksScope(secret, needScope)) {
-    throw new Error(`${service}: tài khoản Google chưa cấp quyền cho dịch vụ này — vào Cài đặt › Kết nối, bấm "Cấp quyền Google"`);
+    throw new Error(vt("{service}: tài khoản Google chưa cấp quyền cho dịch vụ này — vào Cài đặt › Kết nối, bấm \"Cấp quyền Google\"", { service }));
   }
   return getAccessToken(connectionId, resolve, persist, deps);
 }
@@ -221,10 +222,10 @@ export async function googleGetJson(service: string, url: string, access: string
     return await httpGetJson(url, { Authorization: `Bearer ${access}` });
   } catch (e) {
     if (!(e instanceof HttpStatusError)) throw e;
-    if (e.status === 401) throw new Error(`${service}: phiên đăng nhập Google hết hạn — kết nối lại ở Cài đặt › Kết nối`);
-    if (e.status === 403) throw new Error(`${service}: Google từ chối — chưa cấp quyền, hoặc chưa bật API ${service} trong Google Cloud`);
-    if (e.status === 429) throw new Error(`${service}: Google đang giới hạn tần suất — thử lại sau ít phút`);
-    throw new Error(`${service} ${e.status}: lỗi khi tải dữ liệu`);
+    if (e.status === 401) throw new Error(vt("{service}: phiên đăng nhập Google hết hạn — kết nối lại ở Cài đặt › Kết nối", { service }));
+    if (e.status === 403) throw new Error(vt("{service}: Google từ chối — chưa cấp quyền, hoặc chưa bật API {v1} trong Google Cloud", { service, v1: service }));
+    if (e.status === 429) throw new Error(vt("{service}: Google đang giới hạn tần suất — thử lại sau ít phút", { service }));
+    throw new Error(vt("{service} {status}: lỗi khi tải dữ liệu", { service, status: e.status }));
   }
 }
 
@@ -244,7 +245,7 @@ async function postToken(params: Record<string, string>, prevRefresh: string | u
   });
   if (res.status < 200 || res.status >= 300) {
     // KHÔNG lộ body (có thể chứa token/mã lỗi nhạy cảm) — chỉ status.
-    throw new Error(`Google OAuth ${res.status}: đổi/refresh token thất bại (có thể cần Reconnect)`);
+    throw new Error(vt("Google OAuth {status}: đổi/refresh token thất bại (có thể cần Reconnect)", { status: res.status }));
   }
   return parseTokenResponse(res.json, now, prevRefresh);
 }
@@ -322,10 +323,10 @@ export async function runLoopbackAuth(
   try {
     http = window.require?.("http") as LoopbackHttp | undefined;
   } catch {
-    throw new Error("Google: đăng nhập loopback chưa hỗ trợ trên mobile (dùng bản desktop)");
+    throw new Error(vt("Google: đăng nhập loopback chưa hỗ trợ trên mobile (dùng bản desktop)"));
   }
   if (!http?.createServer) {
-    throw new Error("Google: đăng nhập loopback chưa hỗ trợ trên mobile (dùng bản desktop)");
+    throw new Error(vt("Google: đăng nhập loopback chưa hỗ trợ trên mobile (dùng bản desktop)"));
   }
 
   return await new Promise((resolve, reject) => {
@@ -340,18 +341,18 @@ export async function runLoopbackAuth(
       const code = url.searchParams.get("code");
       const state = url.searchParams.get("state");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end("<html><body>Đã kết nối Google. Bạn có thể đóng tab này và quay lại Obsidian.</body></html>");
+      res.end(vt("<html><body>Đã kết nối Google. Bạn có thể đóng tab này và quay lại Obsidian.</body></html>"));
       window.clearTimeout(timer);
       server.close();
       if (!code || state !== expectedState) {
-        reject(new Error("Google: callback thiếu code hoặc state không khớp (nghi giả mạo)"));
+        reject(new Error(vt("Google: callback thiếu code hoặc state không khớp (nghi giả mạo)")));
         return;
       }
       resolve({ code, redirectUri });
     });
     const timer = window.setTimeout(() => {
       server.close();
-      reject(new Error("Google: hết thời gian chờ đăng nhập (120s)"));
+      reject(new Error(vt("Google: hết thời gian chờ đăng nhập (120s)")));
     }, LOOPBACK_TIMEOUT_MS);
     server.on("error", (e: Error) => {
       window.clearTimeout(timer);
@@ -369,7 +370,7 @@ export async function runLoopbackAuth(
 /** Orchestrate đăng nhập: pkce → loopback → exchange → TokenBundle (kèm scope đã cấp). */
 export async function authorizeGoogle(cfg: GoogleOAuthConfig, scopes: string[]): Promise<TokenBundle> {
   if (!cfg.clientId) {
-    throw new Error("Google: thiếu OAuth Client ID — điền ở thẻ Tài khoản Google (Cài đặt › Kết nối)");
+    throw new Error(vt("Google: thiếu OAuth Client ID — điền ở thẻ Tài khoản Google (Cài đặt › Kết nối)"));
   }
   const { verifier, challenge } = await pkceChallenge();
   const state = base64UrlEncode(crypto.getRandomValues(new Uint8Array(16)));

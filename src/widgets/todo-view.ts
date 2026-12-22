@@ -1,23 +1,24 @@
 import { h as lh, lifeCard } from "./life-kit";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /* Danh sách checkbox theo wTodo (gallery Personal Life) — tách khỏi builtin-widgets.ts
    (ngân sách 1350 dòng của gate verify:registry-split); chỉ listWidget dùng. */
 
 /** 6 việc mẫu của prototype (wTodo) — hiện khi danh sách checkbox chưa có mục nào. */
 const SAMPLE_TODO = [
-  { text: "Viết báo cáo tuần", done: true },
-  { text: "Gọi cho khách hàng A", done: true },
-  { text: "Tập gym 45 phút", done: true },
-  { text: "Đọc 20 trang sách", done: false },
-  { text: "Chuẩn bị slide họp", done: false },
-  { text: "Dọn hộp thư đến", done: false },
+  { text: vt("Viết báo cáo tuần"), done: true },
+  { text: vt("Gọi cho khách hàng A"), done: true },
+  { text: vt("Tập gym 45 phút"), done: true },
+  { text: vt("Đọc 20 trang sách"), done: false },
+  { text: vt("Chuẩn bị slide họp"), done: false },
+  { text: vt("Dọn hộp thư đến"), done: false },
 ];
 
 /** Danh sách checkbox theo wTodo (gallery Personal Life): thanh tiến độ + hàng tick; tick là state transient (AD-2). */
 export function renderTodo(el: HTMLElement, c: Record<string, unknown>): void {
   const items: Array<{ text: string; done: boolean }> = (Array.isArray(c.items) && c.items.length ? c.items : SAMPLE_TODO).map((it: { text?: unknown; done?: unknown }) => ({ text: toText(it.text || ""), done: !!it.done }));
-  const body = lifeCard(el, { title: c.title ? toText(c.title) : "Việc cần làm hôm nay", icon: "list-ordered", type: "Danh sách việc", sub: "Tiến độ + danh sách công việc", cls: "pdw-lp-todo" });
+  const body = lifeCard(el, { title: c.title ? toText(c.title) : vt("Việc cần làm hôm nay"), icon: "list-ordered", type: vt("Danh sách việc"), sub: vt("Tiến độ + danh sách công việc"), cls: "pdw-lp-todo" });
   const top = lh(body, "div", "display:flex;align-items:center;gap:10px;margin-bottom:10px");
   const count = lh(top, "span", "font-size:20px;font-weight:800", "", "pdw-lp-mono");
   const track = lh(top, "span", "flex:1;height:8px;border-radius:99px;background:var(--pd-hair);overflow:hidden");

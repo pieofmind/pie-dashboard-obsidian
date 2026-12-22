@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // S14.19 — Danh mục icon lucide dùng cho bộ chọn icon (thay ô gõ tay tên icon). File THUẦN,
 // không đụng Obsidian/DOM (test được thẳng trong Node — xem scripts/verify-icon-picker.mjs).
 //
@@ -15,7 +16,7 @@ export interface IconGroup {
 
 export const ICON_CATALOG: IconGroup[] = [
   {
-    group: "Học tập",
+    group: vt("Học tập"),
     icons: [
       "graduation-cap", "book-open", "book-marked", "book-plus", "library", "pencil",
       "notebook", "clipboard-list", "target", "lightbulb", "calculator", "school",
@@ -23,7 +24,7 @@ export const ICON_CATALOG: IconGroup[] = [
     ],
   },
   {
-    group: "Công việc",
+    group: vt("Công việc"),
     icons: [
       "briefcase", "briefcase-business", "building", "building-2", "kanban",
       "layout-dashboard", "bar-chart-3", "pie-chart", "trending-up", "line-chart",
@@ -32,14 +33,14 @@ export const ICON_CATALOG: IconGroup[] = [
     ],
   },
   {
-    group: "Thời gian",
+    group: vt("Thời gian"),
     icons: [
       "clock", "calendar", "calendar-days", "calendar-range", "hourglass", "timer",
       "alarm-clock", "sunrise", "sunset", "history",
     ],
   },
   {
-    group: "Tệp & thư mục",
+    group: vt("Tệp & thư mục"),
     icons: [
       "file", "file-text", "file-plus", "file-check", "folder", "folder-open",
       "folder-plus", "archive", "inbox", "paperclip", "clipboard", "clipboard-check",
@@ -47,14 +48,14 @@ export const ICON_CATALOG: IconGroup[] = [
     ],
   },
   {
-    group: "Giao tiếp",
+    group: vt("Giao tiếp"),
     icons: [
       "mail", "message-circle", "message-square", "send", "phone", "share-2",
       "link", "link-2", "globe", "wifi", "bell", "video", "mic", "github",
     ],
   },
   {
-    group: "Khác",
+    group: vt("Khác"),
     icons: [
       "star", "bookmark", "heart", "activity", "flag", "home", "settings", "search", "trash-2",
       "plus", "x", "check", "check-circle", "circle", "sparkles", "zap", "gift",

@@ -2,6 +2,7 @@ import { TFile, parseYaml } from "obsidian";
 import { fileToRaw } from "./native";
 import { BasesSource, DataSourceAdapter, RawRecord } from "./source-types";
 import { at } from "./json-read";
+import { vt } from "../i18n";
 
 function inFolder(path: string, folder?: string): boolean {
   if (!folder) return true;
@@ -21,7 +22,7 @@ export const basesAdapter: DataSourceAdapter = {
   async query(app, source) {
     const s = source as BasesSource;
     const file = app.vault.getAbstractFileByPath(s.file);
-    if (!(file instanceof TFile)) throw new Error("Không thấy file .base: " + s.file);
+    if (!(file instanceof TFile)) throw new Error(vt("Không thấy file .base: ") + s.file);
     const def: unknown = parseYaml(await app.vault.cachedRead(file)) || {};
     const clauses = (at(def, "filters", "and") || []) as unknown[];
 

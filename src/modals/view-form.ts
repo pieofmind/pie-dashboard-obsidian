@@ -6,6 +6,7 @@ import { fieldHint, fieldShell, selectField, selectInput, textareaInput, textFie
 import { nonEmpty } from "../config-fields";
 import { effectiveFields } from "../data/effective-schema";
 import { isObj } from "../data/json-read";
+import { vt } from "../i18n";
 
 function splitProps(value: string | undefined): string[] | undefined {
   const raw = nonEmpty(value || "");
@@ -103,7 +104,7 @@ export function renderViewFormFields(
       }
     };
 
-    textFld("Tên view", "name", "Kanban, Timeline, Calendar...");
+    textFld(vt("Tên view"), "name", "Kanban, Timeline, Calendar...");
 
     // Entity — editable (tạo mới): dropdown thật; đổi Entity kéo theo cột của property dropdown
     // khác nên phải renderAll() lại. readonly (sửa): chỉ xem, KHÔNG cho đổi (AC4 S22.1).
@@ -119,11 +120,11 @@ export function renderViewFormFields(
       });
     } else {
       const entityName = collections.find((c) => c.id === draft.collectionId)?.name || draft.collectionId;
-      fieldHint(entityField, `${entityName} — không đổi được (View gắn cố định vào Entity)`);
+      fieldHint(entityField, vt("{entityName} — không đổi được (View gắn cố định vào Entity)", { entityName }));
     }
 
     // Kiểu view — đổi kiểu view kéo theo field nào hiện/ẩn (gallery/board/calendar) nên vẽ lại.
-    selectFld("Kiểu view", "view", ["list", "table", "gallery", "calendar", "board", "timeline"], "list", () =>
+    selectFld(vt("Kiểu view"), "view", ["list", "table", "gallery", "calendar", "board", "timeline"], "list", () =>
       renderAll()
     );
 
@@ -159,7 +160,7 @@ export function renderViewFormFields(
     const advanced = host.createEl("details", { cls: "pd-cfg-advanced" });
     if (advancedOpen) advanced.setAttribute("open", "");
     advanced.addEventListener("toggle", () => (advancedOpen = advanced.open));
-    advanced.createEl("summary", { cls: "pd-cfg-advanced-summary", text: "Nâng cao (tuỳ chọn)" });
+    advanced.createEl("summary", { cls: "pd-cfg-advanced-summary", text: vt("Nâng cao (tuỳ chọn)") });
     const { field: propTypesField } = fieldShell(advanced, "Property types JSON");
     textareaInput(propTypesField, {
       value: draft.propTypes || "",
@@ -189,7 +190,7 @@ export function buildViewConfigFromDraft(
   try {
     propTypes = parsePropTypes(draft.propTypes);
   } catch (e) {
-    return { error: "Property types JSON không hợp lệ: " + (e as Error).message };
+    return { error: vt("Property types JSON không hợp lệ: ") + (e as Error).message };
   }
   const query: CollectionQuery = {
     ...(filterProp

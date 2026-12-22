@@ -1,5 +1,6 @@
 import { getAllTags } from "obsidian";
 import { DataSourceAdapter, VaultFileSource } from "./source-types";
+import { vt } from "../i18n";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -16,7 +17,7 @@ function localStamp(ms: number): string {
  */
 export const vaultFileAdapter: DataSourceAdapter = {
   kind: "vaultfile",
-  label: "Tệp trong vault",
+  label: vt("Tệp trong vault"),
   isAvailable: () => true,
   async query(app, source) {
     const folder = (source as VaultFileSource).folder?.replace(/\/$/, "");

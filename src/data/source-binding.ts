@@ -3,6 +3,7 @@
 import { MissingCollectionError } from "./errors";
 import type { CollectionDef } from "../types";
 import type { DataSourceDef } from "./source-types";
+import { vt } from "../i18n";
 
 /** Đổi Entity thì View cũ (thuộc Entity cũ), dấu vân nguồn cũ và key nguồn khai phẳng sót lại (dữ liệu cũ) không còn đúng. */
 const STALE_ON_REBIND = [
@@ -56,9 +57,9 @@ export function resolveFieldTypesSource(
   const own = typeof cfg.collectionId === "string" && cfg.collectionId ? cfg : undefined;
   const borrowed = typeof fallbackCfg?.collectionId === "string" && fallbackCfg.collectionId ? fallbackCfg : undefined;
   const picked = own ?? borrowed;
-  if (!picked) return { error: "widget chưa nối Entity" };
+  if (!picked) return { error: vt("widget chưa nối Entity") };
   const collectionId = picked.collectionId as string;
-  if (!store) return { error: "không có kho dữ liệu để tìm Entity" };
+  if (!store) return { error: vt("không có kho dữ liệu để tìm Entity") };
   const entity = store.getCollection(collectionId);
   if (!entity) return { error: new MissingCollectionError(collectionId).message };
   return { source: entity.source, collectionId };

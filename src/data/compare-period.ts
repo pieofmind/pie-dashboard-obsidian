@@ -4,6 +4,7 @@
 import type { DataSpec, DateGranularity, DatePeriod, DateRange, FilterClause } from "./source-types";
 import type { AggRow } from "./query";
 import { dayStamp, parseDayStamp, resolveDateRange } from "./date-range";
+import { vt } from "../i18n";
 
 export type CompareMode = "off" | "previous" | "yoy";
 export type ComparePeriod = "week" | "month" | "quarter" | "year";
@@ -18,8 +19,8 @@ export interface DayWindow {
 
 export const COMPARE_MODES: CompareMode[] = ["off", "previous", "yoy"];
 export const COMPARE_PERIODS: ComparePeriod[] = ["week", "month", "quarter", "year"];
-export const COMPARE_MODE_LABEL: Record<CompareMode, string> = { off: "Tắt", previous: "Kỳ trước", yoy: "Cùng kỳ năm trước" };
-export const COMPARE_PERIOD_LABEL: Record<ComparePeriod, string> = { week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm" };
+export const COMPARE_MODE_LABEL: Record<CompareMode, string> = { off: vt("Tắt"), previous: vt("Kỳ trước"), yoy: vt("Cùng kỳ năm trước") };
+export const COMPARE_PERIOD_LABEL: Record<ComparePeriod, string> = { week: vt("Tuần"), month: vt("Tháng"), quarter: vt("Quý"), year: vt("Năm") };
 const OFF: CompareSetting = { mode: "off", period: "month" };
 
 /** Kết quả so sánh adapter đưa vào ngữ cảnh mô hình (cùng cách `baseline`). */
@@ -96,7 +97,7 @@ export function priorWindow(cur: DayWindow, mode: "previous" | "yoy", period?: D
   return { from: prev.from!, to: to > end ? end : to };
 }
 
-const WEEKDAY = ["Chủ Nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"];
+const WEEKDAY = [vt("Chủ Nhật"), vt("thứ Hai"), vt("thứ Ba"), vt("thứ Tư"), vt("thứ Năm"), vt("thứ Sáu"), vt("thứ Bảy")];
 
 /** "1–23/11", "1/7–23/8", "thứ Hai 16/11"; năm khác năm của `now` thì ghi thêm năm. */
 export function windowText(w: DayWindow, now: Date): string {
@@ -125,9 +126,9 @@ export function deltaTone(pct: number, dir: "up" | "down" | undefined): "ok" | "
 
 /** Chênh lệch của giá trị `cur` so với số kỳ trước `prev` theo kết quả so sánh. */
 export function deltaOf(cur: number | null | undefined, prev: number | null | undefined, cmp: CompareResult): Delta {
-  if (cmp.unavailable) return { pct: null, text: "So sánh không dùng được", note: cmp.unavailable };
+  if (cmp.unavailable) return { pct: null, text: vt("So sánh không dùng được"), note: cmp.unavailable };
   const pct = pctChange(cur, prev);
-  if (pct === null) return { pct: null, text: "—", note: "kỳ trước chưa có dữ liệu" };
+  if (pct === null) return { pct: null, text: "—", note: vt("kỳ trước chưa có dữ liệu") };
   const tone = deltaTone(pct, cmp.dir);
   return { pct, text: pctText(pct), note: cmp.priorText ?? "", ...(tone ? { tone } : {}) };
 }
@@ -166,7 +167,7 @@ export function compareQuery(globals: FilterClause[], cmp: CompareSetting, now: 
     current: fixed ? globals : [...rest, ...rangeOf(cur, prop)],
     prior: [...rest, ...rangeOf(prior, fixed ? datedProp : prop)],
     currentText: windowText(cur, now),
-    priorText: `so với ${windowText(prior, now)}`,
+    priorText: vt("so với {v0}", { v0: windowText(prior, now) }),
     ...(fixed ? {} : { dateRange: { period: cmp.period, offset: 0 } }),
     shiftDays: daysBetween(prior.from, cur.from),
   };

@@ -4,6 +4,7 @@
 import type { CollectionItem } from "../data/source-types";
 import { addDays, itemDay, lastMonths, parseHm, readNum } from "../data/day-series";
 import { str as toText } from "../data/json-read";
+import { vt, monthShort, weekdayShort } from "../i18n";
 
 /** Như `String(v ?? "")` cho giá trị property: mảng nối phẩy, object ra "". */
 const propStr = (v: unknown): string => (Array.isArray(v) ? v.join(",") : toText(v));
@@ -34,13 +35,13 @@ function sumBy(items: CollectionItem[], key: (it: CollectionItem) => string | nu
   return out;
 }
 const top = (m: Map<string, number>, n: number) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
-const monthLabel = (ym: string) => `T${Number(ym.slice(5))}`;
+const monthLabel = (ym: string) => monthShort(Number(ym.slice(5)));
 
 /* ---------- 25. Waterfall ---------- */
 export type StepKind = "base" | "pos" | "neg" | "end";
 export interface WaterfallModel { steps: { label: string; value: number; kind: StepKind }[] }
 export const SAMPLE_WATERFALL: WaterfallModel = {
-  steps: ([["Đầu kỳ", 6200, "base"], ["Lương", 3400, "pos"], ["Thưởng", 900, "pos"], ["Thuê nhà", -2100, "neg"], ["Ăn uống", -1250, "neg"], ["Đầu tư", -1800, "neg"], ["Cuối kỳ", 5350, "end"]] as const).map(([l, v, k]) => ({ label: l, value: v, kind: k })),
+  steps: ([[vt("Đầu kỳ"), 6200, "base"], [vt("Lương"), 3400, "pos"], [vt("Thưởng"), 900, "pos"], [vt("Thuê nhà"), -2100, "neg"], [vt("Ăn uống"), -1250, "neg"], [vt("Đầu tư"), -1800, "neg"], [vt("Cuối kỳ"), 5350, "end"]] as const).map(([l, v, k]) => ({ label: l, value: v, kind: k })),
 };
 /** Giao dịch tháng này gộp theo danh mục (có loại thì theo loại, không thì theo dấu); đầu kỳ cấu hình tay. */
 export function waterfallModel(items: CollectionItem[], today: string, o: { dateProp: string; amountProp: string; categoryProp: string; typeProp: string; incomeValues: string[]; opening: number }): WaterfallModel {
@@ -53,7 +54,7 @@ export function waterfallModel(items: CollectionItem[], today: string, o: { date
     if (!day || day.slice(0, 7) !== month || a === null) continue;
     const t = o.typeProp ? propStr(it.properties?.[o.typeProp]).trim().toLowerCase() : "";
     const signed = t ? (income.has(t) ? Math.abs(a) : -Math.abs(a)) : a;
-    const cat = label(it, o.categoryProp) || "Khác";
+    const cat = label(it, o.categoryProp) || vt("Khác");
     sums.set(cat, (sums.get(cat) ?? 0) + signed);
   }
   return waterfallFromSums(sums, o.opening);
@@ -65,9 +66,9 @@ export function waterfallFromSums(sums: Map<string, number>, opening: number): W
   const end = mid.reduce((a, [, v]) => a + v, o.opening);
   return {
     steps: [
-      { label: "Đầu kỳ", value: o.opening, kind: "base" },
+      { label: vt("Đầu kỳ"), value: o.opening, kind: "base" },
       ...mid.map(([l, v]): WaterfallModel["steps"][number] => ({ label: l, value: v, kind: v >= 0 ? "pos" : "neg" })),
-      { label: "Cuối kỳ", value: end, kind: "end" },
+      { label: vt("Cuối kỳ"), value: end, kind: "end" },
     ],
   };
 }
@@ -101,8 +102,8 @@ export function monthlyGroups(items: CollectionItem[], today: string, o: { dateP
   };
 }
 export const SAMPLE_RIBBON: { periods: string[]; cats: { name: string; ranks: number[] }[] } = {
-  periods: ["T1", "T2", "T3", "T4", "T5"],
-  cats: [{ name: "Sản phẩm A", ranks: [1, 1, 2, 1, 1] }, { name: "Sản phẩm B", ranks: [2, 3, 1, 2, 3] }, { name: "Sản phẩm C", ranks: [3, 2, 3, 4, 2] }, { name: "Sản phẩm D", ranks: [4, 4, 4, 3, 4] }],
+  periods: [monthShort(1), monthShort(2), monthShort(3), monthShort(4), monthShort(5)],
+  cats: [{ name: vt("Sản phẩm A"), ranks: [1, 1, 2, 1, 1] }, { name: vt("Sản phẩm B"), ranks: [2, 3, 1, 2, 3] }, { name: vt("Sản phẩm C"), ranks: [3, 2, 3, 4, 2] }, { name: vt("Sản phẩm D"), ranks: [4, 4, 4, 3, 4] }],
 };
 /** Thứ hạng (1 = lớn nhất) của mỗi nhóm trong từng kỳ. */
 export function ribbonModel(g: GroupSeries): typeof SAMPLE_RIBBON {
@@ -116,7 +117,7 @@ export function ribbonModel(g: GroupSeries): typeof SAMPLE_RIBBON {
 
 /* ---------- 27. Combo ---------- */
 export interface ComboModel { periods: string[]; bars: number[]; line: number[] }
-export const SAMPLE_COMBO: ComboModel = { periods: ["T2", "T3", "T4", "T5", "T6", "T7"], bars: [42, 55, 48, 63, 58, 71], line: [3.2, 3.6, 3.1, 4.2, 3.9, 4.6] };
+export const SAMPLE_COMBO: ComboModel = { periods: [monthShort(2), monthShort(3), monthShort(4), monthShort(5), monthShort(6), monthShort(7)], bars: [42, 55, 48, 63, 58, 71], line: [3.2, 3.6, 3.1, 4.2, 3.9, 4.6] };
 /** 6 tháng: cột = tổng `barProp`, đường = trung bình `lineProp`. */
 export function comboModel(items: CollectionItem[], today: string, o: { dateProp: string; barProp: string; lineProp: string }): ComboModel {
   const months = lastMonths(today, 6);
@@ -150,7 +151,7 @@ export function heatCalFromSums(sums: Map<string, number>, today: string): HeatC
   const months: HeatCalModel["months"] = [];
   const cells = Array.from({ length: 18 }, (_, w) => {
     const first = addDays(start, w * 7);
-    if (w === 0 || first.slice(5, 7) !== addDays(first, -7).slice(5, 7)) months.push({ col: w, text: `Th${Number(first.slice(5, 7))}` });
+    if (w === 0 || first.slice(5, 7) !== addDays(first, -7).slice(5, 7)) months.push({ col: w, text: vt("Th{n}", { n: Number(first.slice(5, 7)) }) });
     return Array.from({ length: 7 }, (_, d) => {
       const day = addDays(first, d);
       return day > today ? null : (sums.get(day) ?? 0) / mx;
@@ -161,7 +162,7 @@ export function heatCalFromSums(sums: Map<string, number>, today: string): HeatC
 
 /* ---------- 29. Heat matrix giờ × ngày ---------- */
 export const MATRIX_COLS = ["00h", "04h", "08h", "12h", "16h", "20h"];
-export const MATRIX_ROWS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const MATRIX_ROWS = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
 export const SAMPLE_MATRIX: number[][] = (() => {
   const r = rng(11);
   return MATRIX_ROWS.map(() => MATRIX_COLS.map(() => r()));
@@ -189,8 +190,8 @@ export function heatMatrixFrom(entries: { day: string | null; time: unknown; dat
 /* ---------- 31. Treemap ---------- */
 export interface TreeRect { x: number; y: number; w: number; h: number; label: string; pct: string; color: number }
 export const SAMPLE_TREEMAP: TreeRect[] = [
-  [0, 0, 150, 100, "Kỹ thuật", "32%"], [150, 0, 150, 60, "Sản phẩm", "19%"], [150, 60, 90, 40, "Bán hàng", "12%"], [240, 60, 60, 40, "CSKH", "8%"],
-  [0, 100, 90, 70, "Marketing", "14%"], [90, 100, 110, 70, "Vận hành", "10%"], [200, 100, 100, 70, "Khác", "5%"],
+  [0, 0, 150, 100, vt("Kỹ thuật"), "32%"], [150, 0, 150, 60, vt("Sản phẩm"), "19%"], [150, 60, 90, 40, vt("Bán hàng"), "12%"], [240, 60, 60, 40, "CSKH", "8%"],
+  [0, 100, 90, 70, "Marketing", "14%"], [90, 100, 110, 70, vt("Vận hành"), "10%"], [200, 100, 100, 70, vt("Khác"), "5%"],
 ].map(([x, y, w, h, l, p], i) => ({ x: +x, y: +y, w: +w, h: +h, label: String(l), pct: String(p), color: i }));
 /** Lá = (cha[/con]) gộp tổng; tô màu theo cha; xếp kiểu squarified trong khung 300×170. */
 export function treemapModel(items: CollectionItem[], o: { groupProp: string; subProp: string; valueProp: string }): TreeRect[] {

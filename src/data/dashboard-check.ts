@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 /* Kiểm dashboard (đợt 1 của kế hoạch Gói dashboard) — phần THUẦN, không Obsidian/DOM.
    Lý do tồn tại: agent dựng dashboard bằng cách GHI FILE (ADR-0008) nhưng KHÔNG nhìn thấy dashboard.
    Những lỗi dưới đây đều "sai lặng lẽ" — nhìn file thì đúng, mở lên thì widget biến mất hoặc trống trơn.
@@ -39,28 +40,28 @@ export function checkDashboard(input: CheckInput): CheckProblem[] {
   for (const w of input.widgets) {
     // Nặng nhất: plugin BỎ IM widget có type lạ khi nạp file → nhìn dashboard chỉ thấy thiếu.
     if (!input.knownTypes.includes(w.type)) {
-      add(w, "widget-type", `Kiểu widget "${w.type}" không có trong plugin — widget này bị bỏ khi nạp.`);
+      add(w, "widget-type", vt("Kiểu widget \"{type}\" không có trong plugin — widget này bị bỏ khi nạp.", { type: w.type }));
       continue;
     }
     if (w.collectionId && !input.knownCollectionIds.includes(w.collectionId)) {
-      add(w, "entity", `Entity "${w.collectionId}" không tồn tại — widget sẽ báo lỗi.`);
+      add(w, "entity", vt("Entity \"{collectionId}\" không tồn tại — widget sẽ báo lỗi.", { collectionId: w.collectionId }));
     }
     if (w.viewId && !input.knownViewIds.includes(w.viewId)) {
-      add(w, "view", `View "${w.viewId}" không tồn tại.`);
+      add(w, "view", vt("View \"{viewId}\" không tồn tại.", { viewId: w.viewId }));
     }
     if (!w.data) continue;
     if (!w.data.ok) {
-      add(w, "source", `Nguồn tải lỗi: ${w.data.error}`);
+      add(w, "source", vt("Nguồn tải lỗi: {error}", { error: w.data.error }));
       continue;
     }
     if (w.data.count === 0) {
-      add(w, "empty", "Nguồn chưa có bản ghi nào — widget hiện trạng thái trống.");
+      add(w, "empty", vt("Nguồn chưa có bản ghi nào — widget hiện trạng thái trống."));
       continue;
     }
     const seen = w.data.propsSeen;
     for (const p of dedupe(w.props ?? [])) {
       if (!seen.includes(p)) {
-        add(w, "property", `Property "${p}" không có trong bản ghi nào (${w.data.count} bản ghi) — widget sẽ trống.`);
+        add(w, "property", vt("Property \"{p}\" không có trong bản ghi nào ({count} bản ghi) — widget sẽ trống.", { p, count: w.data.count }));
       }
     }
   }
@@ -82,17 +83,17 @@ export function renderCheckReport(results: DashboardResult[], now: string): stri
     "pie-dashboard-check: true",
     "---",
     "",
-    "<!-- Note do plugin Pie Dashboard tự ghi sau mỗi lần nạp/đổi dashboard. Sửa tay sẽ bị ghi đè. -->",
+    vt("<!-- Note do plugin Pie Dashboard tự ghi sau mỗi lần nạp/đổi dashboard. Sửa tay sẽ bị ghi đè. -->"),
     "",
-    "# Kiểm dashboard",
+    vt("# Kiểm dashboard"),
     "",
-    `Lúc ${now} · ${results.length} dashboard · ${total === 0 ? "không thấy lỗi nào" : `${total} lỗi`}`,
+    vt("Lúc {now} · {length} dashboard · {v2}", { now, length: results.length, v2: total === 0 ? vt("không thấy lỗi nào") : vt("{total} lỗi", { total }) }),
     "",
   ];
   for (const r of results) {
-    const scope = r.dataChecked ? "" : " _(còn widget chưa đọc được dữ liệu)_";
+    const scope = r.dataChecked ? "" : vt(" _(còn widget chưa đọc được dữ liệu)_");
     lines.push(`## ${r.name}${scope}`, "");
-    if (!r.problems.length) lines.push("- Không thấy lỗi nào.", "");
+    if (!r.problems.length) lines.push(vt("- Không thấy lỗi nào."), "");
     else {
       for (const p of r.problems) lines.push(`- \`${p.widgetType}\` (${p.widgetId}) · ${p.kind} — ${p.text}`);
       lines.push("");

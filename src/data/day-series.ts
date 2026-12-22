@@ -37,7 +37,7 @@ export function readDone(item: CollectionItem, prop: string): boolean {
   if (typeof v !== "string") return false;
   const t = v.trim().toLowerCase();
   if (!t) return false;
-  if (["yes", "y", "x", "done", "true", "✓", "✅", "có", "co", "rồi"].includes(t)) return true;
+  if (["yes", "y", "x", "done", "true", "✓", "✅", "có", "co", "rồi"].includes(t)) return true; // i18n-ignore: giá trị khớp dữ liệu
   const n = Number(t.replace(",", "."));
   return Number.isFinite(n) && n > 0;
 }

@@ -2,6 +2,7 @@ import { setIcon } from "obsidian";
 import { hueRole } from "./chart-models";
 import { h, icon, lifeCard, mono } from "./life-kit";
 import { asArr, str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /* ============================================================
    Workspace render — phần vẽ của các widget board theo thiết kế
@@ -38,7 +39,7 @@ export function kpiTile(el: HTMLElement, o: { label: string; value: string; tren
 
 /* ---------- List thường (wList) ---------- */
 export function plainList(el: HTMLElement, c: Record<string, unknown>): void {
-  const body = c.title ? lifeCard(el, { title: toText(c.title), icon: (c.icon || "list") as string, type: "Danh sách", sub: "", cls: "pdw-list" }) : el;
+  const body = c.title ? lifeCard(el, { title: toText(c.title), icon: (c.icon || "list") as string, type: vt("Danh sách"), sub: "", cls: "pdw-list" }) : el;
   el.addClass("pdw", "pdw-list");
   if (c.footer) {
     const add = h(body, "div", "display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--pd-faint);padding:7px 10px;border:1px dashed var(--pd-hair);border-radius:var(--pd-radius-sm);margin-bottom:6px", undefined, "pdw-list-add");
@@ -77,7 +78,7 @@ export function linkList(el: HTMLElement, c: Record<string, unknown>, rows: Link
     });
     return;
   }
-  const body = c.title ? lifeCard(el, { title: toText(c.title), icon: (c.icon || "link") as string, type: "Liên kết", sub: "", cls: "pdw-linklist" }) : el;
+  const body = c.title ? lifeCard(el, { title: toText(c.title), icon: (c.icon || "link") as string, type: vt("Liên kết"), sub: "", cls: "pdw-linklist" }) : el;
   const grid = h(body, "div", "display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px");
   rows.forEach((r) => {
     const card = h(grid, "div", `display:flex;align-items:center;gap:10px;padding:10px 11px;background:${INSET};border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm);min-width:0`, undefined, "pdw-link-row pdw-link-card");
@@ -116,13 +117,13 @@ export function periodBars(body: HTMLElement, keys: string[]): Array<{ key: stri
 export function timetable(el: HTMLElement, c: Record<string, unknown>): void {
   el.addClass("pdw", "pdw-tt", "pdw-timetable");
   const body = lifeCard(el, {
-    title: toText(c.title || "Thời khoá biểu"),
+    title: toText(c.title || vt("Thời khoá biểu")),
     icon: (c.icon || "calendar-clock") as string,
     type: toText(c.sourceTag || "Weekly timetable"),
     sub: "",
     cls: "pdw-timetable",
   });
-  const days: string[] = Array.isArray(c.days) && c.days.length ? (c.days as string[]) : ["Hai", "Ba", "Tư", "Năm", "Sáu"];
+  const days: string[] = Array.isArray(c.days) && c.days.length ? (c.days as string[]) : [vt("Hai", undefined, "weekday"), vt("Ba", undefined, "weekday"), vt("Tư", undefined, "weekday"), vt("Năm", undefined, "weekday"), vt("Sáu", undefined, "weekday")];
   const rows = asArr(c.rows) as Record<string, unknown>[];
   const wd = (new Date().getDay() + 6) % 7; // T2 = 0
   const today = wd < days.length ? wd : -1;
@@ -171,7 +172,7 @@ export function stickerTile(el: HTMLElement, c: Record<string, unknown>, media?:
 }
 
 /* ---------- Thanh tiến độ kỳ (wClockRail): nhãn | thanh | % ---------- */
-export const PERIOD_VI: Record<string, string> = { year: "Năm", month: "Tháng", week: "Tuần", day: "Ngày" };
+export const PERIOD_VI: Record<string, string> = { year: vt("Năm"), month: vt("Tháng"), week: vt("Tuần"), day: vt("Ngày") };
 /** .prog-bar của "Pie Dashboard - Student Life OS.html": thanh dày 15px có viền. */
 const PERIOD_TRACK = "height:15px;border-radius:calc(5 * var(--pd-ru));background:var(--pd-hair);overflow:hidden;border:1px solid var(--pd-card-border)";
 export function periodRows(body: HTMLElement, keys: string[]): Array<{ key: string; fill: HTMLElement; pct: HTMLElement }> {

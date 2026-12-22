@@ -3,6 +3,7 @@
 // nên số hiển thị y như trước migration. Migration (`migrateLifeConfig`) chỉ ghi dataSpec, chạy lại không đổi gì.
 import type { DataCapability } from "./data-panel";
 import type { DataSpec } from "./source-types";
+import { vt } from "../i18n";
 
 /** "prop:Nhãn, …" → cặp (bỏ phần thiếu prop). life-models re-export hàm này. */
 export function parsePropLabels(v: unknown): { prop: string; label: string }[] {
@@ -37,31 +38,31 @@ const byLabel = (n: [number, number], breakdown = false): DataCapability => ({ d
 const many: DataCapability = { dimensions: 1, measures: [1, 12], dimensionKind: "date" };
 
 export const LIFE_DATA: Record<string, LifeData> = {
-  "life-water": { measures: [{ key: "valueProp", fallback: "water" }], agg: "sum", cap: one(["Số ly"]) },
-  "life-workout": { measures: [{ key: "valueProp", fallback: "workout" }], agg: "sum", cap: one(["Phút tập"]) },
-  "life-focus": { measures: [{ key: "minutesProp", fallback: "focus" }, { key: "sessionsProp", fallback: "pomodoros" }], agg: "sum", cap: one(["Phút tập trung", "Số phiên"]) },
-  "life-streak": { measures: [{ key: "valueProp", fallback: "" }], agg: "sum", countWhenEmpty: true, cap: one(["Thói quen"]) },
-  "life-heatmap": { measures: [{ key: "valueProp", fallback: "" }], agg: "sum", countWhenEmpty: true, cap: one(["Giá trị"]) },
-  "life-mood-week": { measures: [{ key: "valueProp", fallback: "mood" }], agg: "avg", cap: one(["Tâm trạng"]) },
-  "life-mood-month": { measures: [{ key: "valueProp", fallback: "mood" }], agg: "avg", cap: one(["Tâm trạng"]) },
+  "life-water": { measures: [{ key: "valueProp", fallback: "water" }], agg: "sum", cap: one([vt("Số ly")]) },
+  "life-workout": { measures: [{ key: "valueProp", fallback: "workout" }], agg: "sum", cap: one([vt("Phút tập")]) },
+  "life-focus": { measures: [{ key: "minutesProp", fallback: "focus" }, { key: "sessionsProp", fallback: "pomodoros" }], agg: "sum", cap: one([vt("Phút tập trung"), vt("Số phiên")]) },
+  "life-streak": { measures: [{ key: "valueProp", fallback: "" }], agg: "sum", countWhenEmpty: true, cap: one([vt("Thói quen")]) },
+  "life-heatmap": { measures: [{ key: "valueProp", fallback: "" }], agg: "sum", countWhenEmpty: true, cap: one([vt("Giá trị")]) },
+  "life-mood-week": { measures: [{ key: "valueProp", fallback: "mood" }], agg: "avg", cap: one([vt("Tâm trạng")]) },
+  "life-mood-month": { measures: [{ key: "valueProp", fallback: "mood" }], agg: "avg", cap: one([vt("Tâm trạng")]) },
   "life-lang-streak": { measures: [{ key: "valueProp", fallback: "xp" }], agg: "sum", cap: one(["XP"]) },
-  "life-cashflow": { measures: [{ key: "amountProp", fallback: "amount" }], agg: "sum", breakdown: { key: "typeProp", fallback: "type" }, cap: { ...one(["Số tiền"]), supportsBreakdown: true } },
+  "life-cashflow": { measures: [{ key: "amountProp", fallback: "amount" }], agg: "sum", breakdown: { key: "typeProp", fallback: "type" }, cap: { ...one([vt("Số tiền")]), supportsBreakdown: true } },
   "life-habit-grid": { measures: [], list: "habits", agg: "sum", cap: many },
   "life-screen-time": { measures: [], list: "categories", agg: "sum", cap: many },
   // phần 2 — giờ ngủ/dậy là chữ HH:mm (widget tự đổi ra phút) nên ở lại ô riêng; Chỉ số = phút từng pha.
-  "life-sleep": { measures: [{ key: "deepProp", fallback: "sleep_deep", label: "Sâu" }, { key: "remProp", fallback: "sleep_rem", label: "REM" }, { key: "lightProp", fallback: "sleep_light", label: "Nông" }, { key: "awakeProp", fallback: "sleep_awake", label: "Thức" }], agg: "sum", cap: one(["Sâu", "REM", "Nông", "Thức"]) },
-  "life-heart": { measures: [{ key: "restProp", fallback: "heart_rest", agg: "avg" }], list: "zones", listFallback: "hr_rest:Nghỉ, hr_light:Nhẹ, hr_cardio:Cardio, hr_peak:Đỉnh", agg: "sum", cap: { ...many, measureNames: ["Nhịp nghỉ"] } },
-  "life-steps": { measures: [{ key: "valueProp", fallback: "steps" }], agg: "sum", cap: one(["Số bước"]) },
-  "life-weight": { measures: [{ key: "valueProp", fallback: "weight" }], agg: "avg", cap: one(["Cân nặng"]) },
-  "life-networth": { measures: [{ key: "valueProp", fallback: "net_worth" }], agg: "avg", cap: one(["Tài sản ròng"]) },
-  "life-energy": { measures: [{ key: "valueProp", fallback: "energy" }], agg: "avg", cap: one(["Năng lượng"]) },
-  "life-budget": { measures: [{ key: "amountProp", fallback: "amount" }], agg: "sum", dimension: { key: "categoryProp", fallback: "category" }, keepDate: true, breakdown: { key: "typeProp", fallback: "type" }, cap: { ...byLabel([1, 1], true), measureNames: ["Số tiền"] } },
-  "life-savings": { measures: [{ key: "savedProp", fallback: "saved" }, { key: "targetProp", fallback: "target" }], agg: "sum", dimension: { fallback: "title" }, cap: { ...byLabel([2, 2]), measureNames: ["Đã để dành", "Số tiền đích"] } },
+  "life-sleep": { measures: [{ key: "deepProp", fallback: "sleep_deep", label: vt("Sâu") }, { key: "remProp", fallback: "sleep_rem", label: "REM" }, { key: "lightProp", fallback: "sleep_light", label: vt("Nông") }, { key: "awakeProp", fallback: "sleep_awake", label: vt("Thức") }], agg: "sum", cap: one([vt("Sâu"), "REM", vt("Nông"), vt("Thức")]) },
+  "life-heart": { measures: [{ key: "restProp", fallback: "heart_rest", agg: "avg" }], list: "zones", listFallback: vt("hr_rest:Nghỉ, hr_light:Nhẹ, hr_cardio:Cardio, hr_peak:Đỉnh"), agg: "sum", cap: { ...many, measureNames: [vt("Nhịp nghỉ")] } },
+  "life-steps": { measures: [{ key: "valueProp", fallback: "steps" }], agg: "sum", cap: one([vt("Số bước")]) },
+  "life-weight": { measures: [{ key: "valueProp", fallback: "weight" }], agg: "avg", cap: one([vt("Cân nặng")]) },
+  "life-networth": { measures: [{ key: "valueProp", fallback: "net_worth" }], agg: "avg", cap: one([vt("Tài sản ròng")]) },
+  "life-energy": { measures: [{ key: "valueProp", fallback: "energy" }], agg: "avg", cap: one([vt("Năng lượng")]) },
+  "life-budget": { measures: [{ key: "amountProp", fallback: "amount" }], agg: "sum", dimension: { key: "categoryProp", fallback: "category" }, keepDate: true, breakdown: { key: "typeProp", fallback: "type" }, cap: { ...byLabel([1, 1], true), measureNames: [vt("Số tiền")] } },
+  "life-savings": { measures: [{ key: "savedProp", fallback: "saved" }, { key: "targetProp", fallback: "target" }], agg: "sum", dimension: { fallback: "title" }, cap: { ...byLabel([2, 2]), measureNames: [vt("Đã để dành"), vt("Số tiền đích")] } },
   // #48 — widget Chuyên dụng ngoài bộ Life đi cùng khuôn (ô property cũ → dataSpec, vẽ riêng giữ nguyên).
   "dc-stacked": { measures: [], list: "categories", agg: "sum", cap: many },
-  "heatmap-cal": { measures: [{ key: "valueProp", fallback: "" }], agg: "sum", countWhenEmpty: true, cap: one(["Giá trị"]) },
-  "goal-tracker": { measures: [{ key: "valueProp", fallback: "progress" }], agg: "sum", dimension: { fallback: "title" }, cap: { ...byLabel([1, 1]), measureNames: ["Tiến độ %"] } },
-  radar: { measures: [{ key: "valueProp", fallback: "score" }], agg: "sum", dimension: { fallback: "title" }, cap: { ...byLabel([1, 1]), measureNames: ["Điểm"] } },
+  "heatmap-cal": { measures: [{ key: "valueProp", fallback: "" }], agg: "sum", countWhenEmpty: true, cap: one([vt("Giá trị")]) },
+  "goal-tracker": { measures: [{ key: "valueProp", fallback: "progress" }], agg: "sum", dimension: { fallback: "title" }, cap: { ...byLabel([1, 1]), measureNames: [vt("Tiến độ %")] } },
+  radar: { measures: [{ key: "valueProp", fallback: "score" }], agg: "sum", dimension: { fallback: "title" }, cap: { ...byLabel([1, 1]), measureNames: [vt("Điểm")] } },
 };
 
 /** Life thuộc nhóm Bản ghi (vẽ từng bản ghi, không khai Chỉ số). */
@@ -106,5 +107,5 @@ export function lifeConfig(type: string, cfg: Config): Config {
 /** #44 — Life "Hợp" chỉ khi Entity có Field đúng nghĩa (Field mặc định của Chỉ số đầu). */
 export function lifeFitHint(type: string, fieldKeys: string[] | undefined): string | undefined {
   const key = LIFE_DATA[type]?.measures[0]?.fallback;
-  return key && fieldKeys?.includes(key) ? `Có Field ${key}` : undefined;
+  return key && fieldKeys?.includes(key) ? vt("Có Field {key}", { key }) : undefined;
 }

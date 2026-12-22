@@ -9,6 +9,7 @@ import { fieldHint, selectInput, textInput } from "../config-field-kit";
 import { mergeViewField, type ViewFieldSource } from "../data/view-merge";
 import { collectPropertyKeys, ListInputSuggest } from "../views/suggest-utils";
 import type { WidgetConfigHost } from "./widget-config-host";
+import { vt } from "../i18n";
 
 /**
  * S21.5 (AC2/AC3) — badge nguồn gốc cạnh nhãn field + nút "Trả về theo View" khi field đang
@@ -19,8 +20,8 @@ export function renderMergeProvenance(h: WidgetConfigHost, host: HTMLElement, so
   if (source === "default") return;
   const row = host.createDiv({ cls: "pd-cfg-prov" });
   if (source === "override") {
-    row.createSpan({ cls: "pd-cfg-badge is-override", text: "Riêng widget" });
-    const reset = row.createDiv({ cls: "pd-cfg-prov-reset", attr: { role: "button", "aria-label": "Trả về theo View", title: "Trả về theo View" } });
+    row.createSpan({ cls: "pd-cfg-badge is-override", text: vt("Riêng widget") });
+    const reset = row.createDiv({ cls: "pd-cfg-prov-reset", attr: { role: "button", "aria-label": vt("Trả về theo View"), title: vt("Trả về theo View") } });
     setIcon(reset, "rotate-ccw");
     // AC3 (chiều "trả về") — xoá hẳn ghi đè của widget, quay lại thừa hưởng từ View.
     reset.onclick = () => {
@@ -28,7 +29,7 @@ export function renderMergeProvenance(h: WidgetConfigHost, host: HTMLElement, so
       h.renderBody();
     };
   } else {
-    row.createSpan({ cls: "pd-cfg-badge is-view", text: `Từ View "${savedView.name}"` });
+    row.createSpan({ cls: "pd-cfg-badge is-view", text: vt("Từ View \"{name}\"", { name: savedView.name }) });
   }
 }
 
@@ -55,7 +56,7 @@ export function renderPropertySuggestField(
   h.ensureFieldTypes();
   // LỖI đọc nguồn → ô chữ + gợi ý toàn vault, kèm lý do (AC4 — không cụt đường).
   if (h.fieldTypesError) {
-    fieldHint(field, `Không đọc được cột của nguồn (${h.fieldTypesError}) — dùng ô chữ tạm thời.`);
+    fieldHint(field, vt("Không đọc được cột của nguồn ({fieldTypesError}) — dùng ô chữ tạm thời.", { fieldTypesError: h.fieldTypesError }));
     const inp = textInput(field, { value: val, placeholder: f.placeholder, onInput: (v) => { h.cfg[f.key] = v; notifyDependents(); } });
     new ListInputSuggest(h.app, inp, () => collectPropertyKeys(h.app), (v) => {
       inp.value = v;
@@ -66,7 +67,7 @@ export function renderPropertySuggestField(
   }
   // CHƯA NẠP → nói rõ, ô chữ khoá (AC3 — KHÔNG dropdown rỗng, trông y "nguồn không có cột nào").
   if (!h.fieldTypes) {
-    fieldHint(field, "Đang nạp danh sách cột của nguồn…");
+    fieldHint(field, vt("Đang nạp danh sách cột của nguồn…"));
     textInput(field, { value: val, disabled: true });
     return;
   }
@@ -78,10 +79,10 @@ export function renderPropertySuggestField(
   // Ô trống mà widget dùng tên mặc định cứng không có trong nguồn → nói rõ + gợi ý cột đúng nhóm, một chạm để dùng.
   const sug = suggestForSlot({ key: f.key, label: f.label, placeholder: f.placeholder, value: val }, known, { fields: h.fieldMeta ?? {} });
   if (sug) {
-    fieldHint(field, `Để trống thì widget tìm cột «${sug.missing}» — nguồn không có cột này nên số liệu sẽ trống.`);
+    fieldHint(field, vt("Để trống thì widget tìm cột «{missing}» — nguồn không có cột này nên số liệu sẽ trống.", { missing: sug.missing }));
     if (sug.suggest) {
       const pick = sug.suggest;
-      const btn = field.createEl("button", { cls: "pd-sug-apply", text: `Dùng «${pick}»` });
+      const btn = field.createEl("button", { cls: "pd-sug-apply", text: vt("Dùng «{pick}»", { pick }) });
       btn.addEventListener("click", () => { h.cfg[f.key] = pick; notifyDependents(); h.renderBody(); });
     }
   }
@@ -111,7 +112,7 @@ export function renderPropertyMultiField(h: WidgetConfigHost, container: HTMLEle
     // AC4 — rơi về ô chữ + gợi ý toàn vault như cũ, kèm lý do.
     container
       .createDiv({ cls: "pd-config-hint is-err" })
-      .setText(`Không đọc được cột của nguồn (${h.fieldTypesError}) — dùng ô chữ tạm thời.`);
+      .setText(vt("Không đọc được cột của nguồn ({fieldTypesError}) — dùng ô chữ tạm thời.", { fieldTypesError: h.fieldTypesError }));
     // AC1 — kể cả nhánh lỗi vẫn hiện GIÁ TRỊ HOÀ (merged.value), không phải h.cfg trần.
     const val = displayFieldValue(merged ? merged.value : h.cfg[f.key]);
     new Setting(container).addText((t) => {
@@ -154,9 +155,9 @@ export function renderPropertyMultiField(h: WidgetConfigHost, container: HTMLEle
 
   const paint = () => {
     host.empty();
-    if (!h.fieldTypes) host.createDiv({ cls: "pd-config-hint", text: "Đang nạp danh sách cột của nguồn…" });
+    if (!h.fieldTypes) host.createDiv({ cls: "pd-config-hint", text: vt("Đang nạp danh sách cột của nguồn…") });
     const selected = read();
-    if (!selected.length) host.createDiv({ cls: "pd-config-hint", text: "Chưa chọn cột nào." });
+    if (!selected.length) host.createDiv({ cls: "pd-config-hint", text: vt("Chưa chọn cột nào.") });
     // AC2 (cùng lý do áp cho property-suggest) — cột đang lưu nhưng KHÔNG còn trong nguồn vẫn
     // phải hiện + đánh dấu, KHÔNG lọc bỏ trước khi vẽ (lọc trước = âm thầm mất mục khi vẽ lại).
     selected.forEach((key, i) => {
@@ -164,9 +165,9 @@ export function renderPropertyMultiField(h: WidgetConfigHost, container: HTMLEle
       const row = host.createDiv({ cls: "pd-pm-row" + (stale ? " is-stale" : "") });
       setIcon(row.createSpan({ cls: "pd-pm-grip", attr: { "aria-hidden": "true" } }), "grip-vertical");
       row.createSpan({ cls: "pd-pm-key", text: key });
-      if (stale) row.createSpan({ cls: "pd-pm-hint", text: "(không còn trong nguồn)" });
+      if (stale) row.createSpan({ cls: "pd-pm-hint", text: vt("(không còn trong nguồn)") });
       const tools = row.createDiv({ cls: "pd-pm-tools" });
-      const remove = tools.createDiv({ cls: "pd-navbtn is-danger", attr: { "aria-label": "Bỏ cột", role: "button" } });
+      const remove = tools.createDiv({ cls: "pd-navbtn is-danger", attr: { "aria-label": vt("Bỏ cột"), role: "button" } });
       setIcon(remove, "x");
       remove.onclick = () => write(selected.filter((_, idx) => idx !== i));
     });
@@ -182,14 +183,14 @@ export function renderPropertyMultiField(h: WidgetConfigHost, container: HTMLEle
         sel.addEventListener("change", () => (pick = sel.value));
         const addBtn = addRow.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
         setIcon(addBtn.createSpan(), "plus");
-        addBtn.createSpan({ text: "Thêm cột" });
+        addBtn.createSpan({ text: vt("Thêm cột") });
         addBtn.onclick = () => write([...selected, pick]);
       }
     } else {
-      const input = addRow.createEl("input", { cls: "pd-pm-add-input", attr: { type: "text", placeholder: "tên cột" } });
+      const input = addRow.createEl("input", { cls: "pd-pm-add-input", attr: { type: "text", placeholder: vt("tên cột") } });
       const addBtn = addRow.createDiv({ cls: "pd-navg-add", attr: { role: "button" } });
       setIcon(addBtn.createSpan(), "plus");
-      addBtn.createSpan({ text: "Thêm cột" });
+      addBtn.createSpan({ text: vt("Thêm cột") });
       addBtn.onclick = () => {
         const v = input.value.trim();
         if (!v) return;

@@ -5,30 +5,31 @@ import type { WidgetDef, WidgetField } from "../registry";
 import { resolveWidgetShell } from "../registry";
 import { KIND_GROUPS } from "../data/kind-merge";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /** Nhãn biến thể trong ô Kiểu dáng (không dùng title cũ: hai Kiểu "Thao tác nhanh" trùng tên). */
 const STYLE_LABELS: Record<string, string> = {
-  quote: "Trích dẫn",
-  "quote-author": "Có tác giả + ảnh",
-  "quote-gradient": "Nền gradient",
-  affirmation: "Lời khẳng định",
-  verse: "Vần thơ",
-  "word-of-day": "Từ vựng hôm nay",
-  clock: "Đồng hồ",
-  "world-clock": "Giờ thế giới",
-  "period-progress": "Thanh Năm/Tháng/Tuần",
-  "life-progress": "Tiến trình thời gian",
-  "link-list": "Danh sách link",
-  "quick-actions": "Lưới thao tác",
-  "quick-action": "Một thao tác",
+  quote: vt("Trích dẫn"),
+  "quote-author": vt("Có tác giả + ảnh"),
+  "quote-gradient": vt("Nền gradient"),
+  affirmation: vt("Lời khẳng định"),
+  verse: vt("Vần thơ"),
+  "word-of-day": vt("Từ vựng hôm nay"),
+  clock: vt("Đồng hồ"),
+  "world-clock": vt("Giờ thế giới"),
+  "period-progress": vt("Thanh Năm/Tháng/Tuần"),
+  "life-progress": vt("Tiến trình thời gian"),
+  "link-list": vt("Danh sách link"),
+  "quick-actions": vt("Lưới thao tác"),
+  "quick-action": vt("Một thao tác"),
   banner: "Banner",
   hero: "Hero",
-  image: "Ảnh",
-  "photo-featured": "Ảnh nổi bật",
-  "photo-of-day": "Ảnh của ngày",
-  "mood-image": "Cảm hứng thị giác",
-  "search-bar": "Thanh tìm kiếm",
-  "plugin-search": "Kết quả Omnisearch",
+  image: vt("Ảnh"),
+  "photo-featured": vt("Ảnh nổi bật"),
+  "photo-of-day": vt("Ảnh của ngày"),
+  "mood-image": vt("Cảm hứng thị giác"),
+  "search-bar": vt("Thanh tìm kiếm"),
+  "plugin-search": vt("Kết quả Omnisearch"),
 };
 
 const variantsOf = new Map<string, Record<string, WidgetDef>>();
@@ -65,7 +66,7 @@ function mergeKind(styleKey: string, variants: Array<[string, WidgetDef]>): Widg
   return {
     ...base,
     fields: [
-      { key: styleKey, label: "Kiểu dáng", type: "select", options: variants.map(([s]) => s), optionLabels: Object.fromEntries(variants.map(([s]) => [s, STYLE_LABELS[s] ?? s])) },
+      { key: styleKey, label: vt("Kiểu dáng"), type: "select", options: variants.map(([s]) => s), optionLabels: Object.fromEntries(variants.map(([s]) => [s, STYLE_LABELS[s] ?? s])) },
       ...variantFields(styleKey, variants),
     ],
     integrates: integrates.length ? integrates : undefined,

@@ -7,6 +7,7 @@ import { computeDateRange, round2, mapGarminDaily, mapGarminSleep, mapGarminActi
 import { bodyBatteryReportUrl, parseBodyBatteryReport, trySeries, latestDate, attach, listOf, row } from "./garmin-series";
 import { GARMIN_SCHEMAS, describeGarminResource, listGarminResources } from "./garmin-schemas";
 import type { SeriesPoint } from "./garmin-series";
+import { vt } from "../i18n";
 
 export { GARMIN_BASE_URL, GARMIN_TOKEN_URL, clearGarminTokenCache, clearGarminCache, exchangeGarminToken };
 export { computeDateRange, mapGarminDaily, mapGarminSleep, mapGarminActivity };
@@ -28,7 +29,7 @@ export function makeGarminAdapter(resolve: ConnResolver): DataSourceAdapter {
       const connId = String(s.connectionId || "");
       const res = resolve(connId);
       if (!res?.secret) {
-        throw new Error("Garmin Connect: Chưa cấu hình Personal API Key cho kết nối này");
+        throw new Error(vt("Garmin Connect: Chưa cấu hình Personal API Key cho kết nối này"));
       }
 
       const resourceType = String(s.resourceType || "daily-summary");
@@ -189,20 +190,20 @@ export function makeGarminAdapter(resolve: ConnResolver): DataSourceAdapter {
 
         records = [
           {
-            title: "Vận động",
-            frontmatter: { label: "Vận động", progress: calPct, value: calActive, goal: calGoal, unit: "kcal" },
+            title: vt("Vận động"),
+            frontmatter: { label: vt("Vận động"), progress: calPct, value: calActive, goal: calGoal, unit: "kcal" },
             tags: ["garmin", "ring"],
             links: [],
           },
           {
-            title: "Bài tập",
-            frontmatter: { label: "Bài tập", progress: intPct, value: intMin, goal: intGoal, unit: "phút" },
+            title: vt("Bài tập"),
+            frontmatter: { label: vt("Bài tập"), progress: intPct, value: intMin, goal: intGoal, unit: vt("phút") },
             tags: ["garmin", "ring"],
             links: [],
           },
           {
-            title: "Số bước",
-            frontmatter: { label: "Số bước", progress: stepsPct, value: stepsVal, goal: stepsGoal, unit: "bước" },
+            title: vt("Số bước"),
+            frontmatter: { label: vt("Số bước"), progress: stepsPct, value: stepsVal, goal: stepsGoal, unit: vt("bước") },
             tags: ["garmin", "ring"],
             links: [],
           },
@@ -239,14 +240,14 @@ export const garminConnectionType: ConnectionType = {
   label: "Garmin Connect",
   icon: "activity",
   configFields: [
-    { key: "ttlSec", label: "TTL cache (giây)", type: "number", default: 900 },
-    { key: "daysBack", label: "Số ngày lấy dữ liệu (1-30)", type: "number", default: 7 },
+    { key: "ttlSec", label: vt("TTL cache (giây)"), type: "number", default: 900 },
+    { key: "daysBack", label: vt("Số ngày lấy dữ liệu (1-30)"), type: "number", default: 7 },
   ],
   secretFields: [{ key: "apiKey", label: "Personal API Key", type: "password" }],
   resourceFields: [
     {
       key: "resourceType",
-      label: "Loại dữ liệu",
+      label: vt("Loại dữ liệu"),
       type: "select",
       options: ["daily-summary", "sleep", "body-battery", "activity-rings", "vo2-max", "hrv", "weight", "activities", "body-battery-intraday"],
       default: "daily-summary",

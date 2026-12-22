@@ -259,7 +259,7 @@ input.pd-bgc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px c
 .pds-btn.is-ghost { background: none; box-shadow: none; color: var(--text-muted); }
 .pds-btn.is-ghost:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
 .pds-btn.is-warn:hover { color: var(--text-error); }
-.pds-chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--background-modifier-hover); color: var(--text-muted); }
+.pds-chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--background-modifier-hover); color: var(--text-muted); white-space: nowrap; display: inline-block; }
 .pds-chip.is-ok { color: var(--color-green); background: color-mix(in srgb, var(--color-green) 14%, transparent); }
 .pds-chip.is-err { color: var(--text-error); background: color-mix(in srgb, var(--text-error) 14%, transparent); }
 .pds-chip.is-warn { color: var(--color-orange); background: color-mix(in srgb, var(--color-orange) 14%, transparent); }

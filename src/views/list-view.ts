@@ -4,6 +4,7 @@ import { toLocalYmd } from "../data/local-date";
 import { openItem } from "./open-item";
 import { shortDate } from "./property-renderers";
 import { isLate, stateIcon, taskState } from "./task-tones";
+import { vt } from "../i18n";
 
 const DATE_KEYS = new Set(["due", "date", "scheduled", "start"]);
 const dueOf = (it: CollectionItem) => (it.properties.due as string | undefined) ?? it.date;
@@ -29,7 +30,7 @@ export function renderList(el: HTMLElement, items: CollectionItem[], view: Colle
     const due = dueOf(it);
     if (due) {
       const late = task && taskState(statusOf(it)) !== "doing" && isLate(due, today);
-      r.createSpan({ cls: "pdw-coll-due" + (late ? " is-late" : ""), text: `${late ? "trễ từ" : task ? "hạn" : ""} ${shortDate(due)}`.trim() });
+      r.createSpan({ cls: "pdw-coll-due" + (late ? " is-late" : ""), text: `${late ? vt("trễ từ") : task ? vt("hạn") : ""} ${shortDate(due)}`.trim() });
     }
     if (it.path) {
       r.addClass("is-clickable");
@@ -43,7 +44,7 @@ export function renderList(el: HTMLElement, items: CollectionItem[], view: Colle
   const rest = items.filter((it) => !doing.includes(it));
   const late = rest.filter((it) => isLate(dueOf(it), today)).sort(byDue);
   const next = rest.filter((it) => !late.includes(it)).sort(byDue);
-  const groups: Array<[string, CollectionItem[]]> = [["Đang làm", doing], ["Đã trễ", late], ["Sắp tới", next]];
+  const groups: Array<[string, CollectionItem[]]> = [[vt("Đang làm"), doing], [vt("Đã trễ"), late], [vt("Sắp tới"), next]];
   const shown = groups.filter(([, g]) => g.length);
   for (const [name, g] of shown) {
     if (shown.length > 1) {

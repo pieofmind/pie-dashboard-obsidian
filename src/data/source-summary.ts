@@ -8,6 +8,7 @@
 // hình, gõ vào ô trống là widget TÁCH khỏi Entity (đúng đường vòng S16.3 đã bịt).
 import type { CollectionDef } from "../types";
 import type { DataSourceDef } from "./source-types";
+import { vt } from "../i18n";
 
 /**
  * MỘT danh sách duy nhất các key config thuộc nhóm "nguồn" (AD-12 R8: một khi widget đã trỏ
@@ -68,16 +69,16 @@ function describeSource(source: DataSourceDef): string {
     case "property": {
       const { property, equals } = source;
       const hasEquals = equals !== undefined && equals !== null && String(equals) !== "";
-      return hasEquals ? `${property} = ${equals}` : `${property} tồn tại`;
+      return hasEquals ? `${property} = ${equals}` : vt("{property} tồn tại", { property });
     }
     case "folder":
-      return `Thư mục "${source.path}"`;
+      return vt("Thư mục \"{path}\"", { path: source.path });
     case "tag":
       return `Tag #${source.tag}`;
     case "task":
-      return source.path ? `Task trong "${source.path}"` : "Task (toàn vault)";
+      return source.path ? vt("Task trong \"{path}\"", { path: source.path }) : vt("Task (toàn vault)");
     case "vaultfile":
-      return source.folder ? `Tệp trong thư mục "${source.folder}"` : "Tệp trong vault (toàn vault)";
+      return source.folder ? vt("Tệp trong thư mục \"{folder}\"", { folder: source.folder }) : vt("Tệp trong vault (toàn vault)");
     case "bases":
       return `File .base "${source.file}"`;
     case "jsonfile":
@@ -85,9 +86,9 @@ function describeSource(source: DataSourceDef): string {
     case "dataview":
       return `Dataview: ${source.query}`;
     case "nocodb":
-      return `NocoDB · bảng ${source.tableName || source.tableId || "?"}`;
+      return vt("NocoDB · bảng {v0}", { v0: source.tableName || source.tableId || "?" });
     default:
       // Kind lạ/hỏng (state rác, chưa từng thấy) — không ném, trả chuỗi trung tính (tất định).
-      return "Nguồn không xác định";
+      return vt("Nguồn không xác định");
   }
 }

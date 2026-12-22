@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // Trạng thái plugin khác trong vault + nhãn tích hợp của widget. Thuần (nhận `app` dạng duck-type)
 // để test trong Node; dùng chung cho widget tích hợp, khung Thêm widget và trang cài đặt.
 
@@ -30,10 +31,10 @@ export function integrationBadges(
 ): { text: string; warn: boolean }[] {
   return (list ?? []).flatMap<{ text: string; warn: boolean }>((it) => {
     const s = state(it.id);
-    if (it.required && s !== "on") return [{ text: s === "off" ? `Cần bật ${it.name}` : `Cần cài ${it.name}`, warn: true }];
-    if (!it.required && s === "on") return [{ text: `Dùng ${it.name}`, warn: false }];
+    if (it.required && s !== "on") return [{ text: s === "off" ? vt("Cần bật {name}", { name: it.name }) : vt("Cần cài {name}", { name: it.name }), warn: true }];
+    if (!it.required && s === "on") return [{ text: vt("Dùng {name}", { name: it.name }), warn: false }];
     return [];
   });
 }
 
-export const STATE_LABEL: Record<PluginState, string> = { on: "Đang bật", off: "Đã cài, đang tắt", missing: "Chưa cài" };
+export const STATE_LABEL: Record<PluginState, string> = { on: vt("Đang bật"), off: vt("Đã cài, đang tắt"), missing: vt("Chưa cài") };

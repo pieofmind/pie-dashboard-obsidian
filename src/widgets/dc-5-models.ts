@@ -4,6 +4,7 @@
 import type { CollectionItem } from "../data/source-types";
 import { readDone, readNum } from "../data/day-series";
 import { readLabel, readLabels } from "./dc-kit";
+import { vt, weekdayShort } from "../i18n";
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const natural = (a: string, b: string) => a.localeCompare(b, "vi", { numeric: true });
@@ -20,10 +21,10 @@ export function pivotTexts(m: PivotModel, fmt: (n: number) => string): PivotMode
   };
 }
 export const SAMPLE_PIVOT: PivotModel = {
-  cols: ["Q1", "Q2", "Q3", "Q4", "Tổng"],
+  cols: ["Q1", "Q2", "Q3", "Q4", vt("Tổng")],
   groups: [
-    { g: "Miền Bắc", sub: [["Laptop", [42, 48, 51, 60, 201]], ["Phụ kiện", [18, 20, 22, 25, 85]]], tot: [60, 68, 73, 85, 286] },
-    { g: "Miền Nam", sub: [["Laptop", [55, 60, 58, 70, 243]], ["Phụ kiện", [22, 24, 26, 30, 102]]], tot: [77, 84, 84, 100, 345] },
+    { g: vt("Miền Bắc"), sub: [["Laptop", [42, 48, 51, 60, 201]], [vt("Phụ kiện"), [18, 20, 22, 25, 85]]], tot: [60, 68, 73, 85, 286] },
+    { g: vt("Miền Nam"), sub: [["Laptop", [55, 60, 58, 70, 243]], [vt("Phụ kiện"), [22, 24, 26, 30, 102]]], tot: [77, 84, 84, 100, 345] },
   ],
   grand: [137, 152, 157, 185, 631],
 };
@@ -52,8 +53,8 @@ export function pivotModel(items: CollectionItem[], o: { groupProp: string; subP
     const tot = cols.map((_, i) => sum(sub.map(([, v]) => v[i])));
     return { g, sub, tot: [...tot, sum(tot)] };
   });
-  const grand = [...cols, "Tổng"].map((_, i) => sum(groups.map((g) => g.tot[i])));
-  return { cols: [...cols, "Tổng"], groups, grand };
+  const grand = [...cols, vt("Tổng")].map((_, i) => sum(groups.map((g) => g.tot[i])));
+  return { cols: [...cols, vt("Tổng")], groups, grand };
 }
 
 /* ---------- 34. Bảng thanh dữ liệu ---------- */
@@ -82,8 +83,8 @@ export function dataBarModel(items: CollectionItem[], o: { labelProp: string; va
 /* ---------- 35. Bảng nhiệt điều kiện ---------- */
 export interface HeatTableModel { cols: string[]; rows: { label: string; values: (number | null)[]; /** Chữ đã định dạng theo widget (dữ liệu thật); thiếu = mẫu, in số làm tròn. */ texts?: string[] }[] }
 export const SAMPLE_HEATTABLE: HeatTableModel = {
-  cols: ["T2", "T3", "T4", "T5", "T6"],
-  rows: [["Đơn hàng", [0.9, 0.7, 0.5, 0.85, 0.95]], ["Doanh thu", [0.6, 0.8, 0.4, 0.7, 0.9]], ["Hoàn tất", [0.75, 0.5, 0.3, 0.6, 0.8]], ["Hài lòng", [0.85, 0.9, 0.7, 0.88, 0.92]]].map(([label, v]) => ({ label: String(label), values: (v as number[]).map((x) => x * 100) })),
+  cols: [0, 1, 2, 3, 4].map(weekdayShort),
+  rows: [[vt("Đơn hàng"), [0.9, 0.7, 0.5, 0.85, 0.95]], [vt("Doanh thu"), [0.6, 0.8, 0.4, 0.7, 0.9]], [vt("Hoàn tất"), [0.75, 0.5, 0.3, 0.6, 0.8]], [vt("Hài lòng"), [0.85, 0.9, 0.7, 0.88, 0.92]]].map(([label, v]) => ({ label: String(label), values: (v as number[]).map((x) => x * 100) })),
 };
 /** Hàng = chỉ số (property số), cột = giá trị colProp (sắp tự nhiên), ô = trung bình chỉ số trong cột. */
 export function heatTableModel(items: CollectionItem[], o: { colProp: string; metrics: { prop: string; label: string }[] }): HeatTableModel {
@@ -107,9 +108,9 @@ export function heatScale(m: HeatTableModel, sample: boolean): number[] {
 /* ---------- 36. Tile map ---------- */
 /** Ô lưới 5×6 của prototype: [cột, hàng, mã, tên đầy đủ]. */
 export const MAP_TILES: [number, number, string, string][] = [
-  [2, 0, "HN", "Hà Nội"], [3, 0, "HP", "Hải Phòng"], [1, 1, "ĐB", "Điện Biên"], [2, 1, "BN", "Bắc Ninh"], [3, 1, "QN", "Quảng Ninh"],
-  [2, 2, "TH", "Thanh Hóa"], [3, 2, "NA", "Nghệ An"], [2, 3, "ĐN", "Đà Nẵng"], [3, 3, "KH", "Khánh Hòa"], [1, 4, "BD", "Bình Dương"],
-  [2, 4, "HCM", "Hồ Chí Minh"], [3, 4, "VT", "Vũng Tàu"], [1, 5, "CT", "Cần Thơ"], [2, 5, "CM", "Cà Mau"],
+  [2, 0, "HN", vt("Hà Nội")], [3, 0, "HP", vt("Hải Phòng")], [1, 1, vt("ĐB"), vt("Điện Biên")], [2, 1, "BN", vt("Bắc Ninh")], [3, 1, "QN", vt("Quảng Ninh")],
+  [2, 2, "TH", vt("Thanh Hóa")], [3, 2, "NA", vt("Nghệ An")], [2, 3, vt("ĐN"), vt("Đà Nẵng")], [3, 3, "KH", vt("Khánh Hòa")], [1, 4, "BD", vt("Bình Dương")],
+  [2, 4, "HCM", vt("Hồ Chí Minh")], [3, 4, "VT", vt("Vũng Tàu")], [1, 5, "CT", vt("Cần Thơ")], [2, 5, "CM", vt("Cà Mau")],
 ];
 export interface MapModel { level: Record<string, number>; others: { label: string; value: number; /** Chữ theo Định dạng số của widget (dữ liệu thật); thiếu = in số nhóm nghìn. */ text?: string }[] }
 export const SAMPLE_MAP: MapModel = { level: { HN: 0.9, HP: 0.6, ĐB: 0.4, BN: 0.55, QN: 0.5, TH: 0.45, NA: 0.35, ĐN: 0.7, KH: 0.5, BD: 0.85, HCM: 1, VT: 0.6, CT: 0.5, CM: 0.3 }, others: [] };
@@ -144,7 +145,7 @@ export function mapFrom(entries: { region: string; v: number | null }[]): MapMod
 
 /* ---------- 37. Cây phân tích ---------- */
 export interface DecompModel { root: string; total: number; children: { label: string; value: number; pct: number }[] }
-export const SAMPLE_DECOMP: DecompModel = { root: "Tổng doanh thu", total: 8.4e9, children: [["Miền Bắc", 3.1e9, 37], ["Miền Trung", 1.8e9, 21], ["Miền Nam", 3.5e9, 42]].map(([label, value, pct]) => ({ label: String(label), value: Number(value), pct: Number(pct) })) };
+export const SAMPLE_DECOMP: DecompModel = { root: vt("Tổng doanh thu"), total: 8.4e9, children: [[vt("Miền Bắc"), 3.1e9, 37], [vt("Miền Trung"), 1.8e9, 21], [vt("Miền Nam"), 3.5e9, 42]].map(([label, value, pct]) => ({ label: String(label), value: Number(value), pct: Number(pct) })) };
 /** Gốc = tổng valueProp; nhánh = tổng theo splitProp (lớn trước, tối đa 5) + % so tổng. */
 export function decompModel(items: CollectionItem[], o: { root: string; splitProp: string; valueProp: string }): DecompModel {
   const acc = new Map<string, number>();
@@ -162,7 +163,7 @@ export function decompModel(items: CollectionItem[], o: { root: string; splitPro
 
 /* ---------- 38. Yếu tố ảnh hưởng chính ---------- */
 export interface InfluenceModel { factors: { label: string; lift: number }[] }
-export const SAMPLE_INFLUENCE: InfluenceModel = { factors: [["Phản hồi < 2 giờ", 2.4], ["Có video demo", 1.8], ["Giá dưới ₫5tr", 1.5], ["Kênh: giới thiệu", 1.2], ["Khu vực: TP.HCM", 0.9]].map(([label, lift]) => ({ label: String(label), lift: Number(lift) })) };
+export const SAMPLE_INFLUENCE: InfluenceModel = { factors: [[vt("Phản hồi < 2 giờ"), 2.4], [vt("Có video demo"), 1.8], [vt("Giá dưới ₫5tr"), 1.5], [vt("Kênh: giới thiệu"), 1.2], [vt("Khu vực: TP.HCM"), 0.9]].map(([label, lift]) => ({ label: String(label), lift: Number(lift) })) };
 /**
  * Với mỗi giá trị v của từng property yếu tố: lift = tỉ lệ đạt (outcomeProp đúng) khi có v ÷ tỉ lệ khi không có v.
  * Làm trơn Laplace (+1/+2) để nhóm nhỏ không ra ∞; cần ≥2 bản ghi có v. Lấy 5 lift cao nhất.

@@ -4,6 +4,7 @@ import { TFile, TFolder, type App, type TAbstractFile } from "obsidian";
 import type { WidgetCtx } from "../registry";
 import { findSnippet } from "./home-models";
 import { fileKind, fuzzyScore, histLabel, type FileKind } from "./search-models";
+import { vt } from "../i18n";
 
 export type Chip = "all" | "folder" | FileKind;
 export type IconKey = Chip | "text" | "tag" | "cmd" | "calc" | "hist" | "search" | "web" | "dash" | "tip";
@@ -27,9 +28,9 @@ export interface Item {
 export interface Group { title: string; count?: string; items: Item[]; /** Kết quả chưa hiện; nút "Xem thêm" lấy dần. */ more?: Item[]; calc?: { expr: string; value: string; raw: number } }
 
 export const CHIPS: Array<[Chip, string]> = [
-  ["all", "Tất cả"], ["folder", "Thư mục"], ["note", "Note"], ["draw", "Excalidraw"], ["canvas", "Canvas"],
-  ["base", "Bases"], ["img", "Ảnh"], ["video", "Video"], ["audio", "Âm thanh"], ["pdf", "PDF"],
-  ["doc", "Tài liệu"], ["sheet", "Bảng tính"], ["slide", "Slide"], ["model", "3D"], ["other", "Khác"],
+  ["all", vt("Tất cả")], ["folder", vt("Thư mục")], ["note", "Note"], ["draw", "Excalidraw"], ["canvas", "Canvas"],
+  ["base", "Bases"], ["img", vt("Ảnh")], ["video", "Video"], ["audio", vt("Âm thanh")], ["pdf", "PDF"],
+  ["doc", vt("Tài liệu")], ["sheet", vt("Bảng tính")], ["slide", "Slide"], ["model", "3D"], ["other", vt("Khác")],
 ];
 export const ICON: Record<IconKey, string> = {
   all: "circle-dot", folder: "folder", note: "file-text", draw: "pen-tool", canvas: "layout-dashboard", base: "database",
@@ -76,7 +77,7 @@ function fileItem(f: TFile | TFolder, op: Openers, mark?: string): Item {
 export function browseGroup(app: App, chip: Exclude<Chip, "all">, total: number, label: string, op: Openers): Group {
   const all = app.vault.getAllLoadedFiles().filter((f): f is TFile | TFolder => (f instanceof TFile || f instanceof TFolder) && chipOf(f) === chip);
   const items = all.map((f) => fileItem(f, op)).sort((a, b) => a.title.localeCompare(b.title, "vi")).slice(0, BROWSE_MAX);
-  return { title: `Tất cả ${label.toLowerCase()}, A đến Z`, count: fmtCount(total), items };
+  return { title: vt("Tất cả {v0}, A đến Z", { v0: label.toLowerCase() }), count: fmtCount(total), items };
 }
 
 /** `allowed` = các loại được tìm khi đang ở "Tất cả" (null = mọi loại). */
@@ -86,7 +87,7 @@ export function nameGroups(ctx: WidgetCtx, q: string, chip: Chip, showDash: bool
     const d = (ctx.store?.getAll() ?? [])
       .map((x) => ({ x, r: fuzzyScore(q, x.name) }))
       .filter((y) => y.r !== null).sort((a, b) => b.r! - a.r!).slice(0, 3)
-      .map(({ x }): Item => ({ icon: "dash", title: x.name, path: "Dashboard", mark: q, verb: "Chuyển", run: () => void op.dash(x.id) }));
+      .map(({ x }): Item => ({ icon: "dash", title: x.name, path: "Dashboard", mark: q, verb: vt("Chuyển"), run: () => void op.dash(x.id) }));
     if (d.length) out.push({ title: "Dashboard", items: d });
   }
   const scored: Array<{ f: TFile | TFolder; r: number }> = [];
@@ -99,7 +100,7 @@ export function nameGroups(ctx: WidgetCtx, q: string, chip: Chip, showDash: bool
   scored.sort((a, b) => b.r - a.r);
   if (scored.length) {
     out.push({
-      title: chip === "all" ? "Theo tên" : `${label} khớp "${q}"`,
+      title: chip === "all" ? vt("Theo tên") : vt("{label} khớp \"{q}\"", { label, q }),
       count: fmtCount(scored.length),
       items: scored.slice(0, MAX).map(({ f }) => fileItem(f, op, q)),
       more: scored.slice(MAX).map(({ f }) => fileItem(f, op, q)),
@@ -143,7 +144,7 @@ export function propGroup(app: App, key: string, value: string, op: Openers): Gr
     n++;
     if (hits.length < MAX * 2) hits.push({ ...fileItem(f, op), acc: s.length > 18 ? s.slice(0, 17) + "…" : s });
   }
-  return { title: `Thuộc tính ${key}: ${value}`, count: fmtCount(n), items: hits };
+  return { title: vt("Thuộc tính {key}: {value}", { key, value }), count: fmtCount(n), items: hits };
 }
 
 /** `app.commands` là API nội bộ của Obsidian (không có trong typings). */
@@ -154,27 +155,27 @@ export function commandGroup(app: App, q: string): Group {
   const items = cmds
     .map((c) => ({ c, r: fuzzyScore(q, c.name) }))
     .filter((x) => x.r !== null).sort((a, b) => b.r! - a.r!).slice(0, MAX)
-    .map(({ c }): Item => ({ icon: "cmd", title: c.name, mark: q, verb: "Chạy", run: () => commandsOf(app)!.executeCommandById(c.id) }));
-  return { title: "Lệnh", count: String(items.length), items };
+    .map(({ c }): Item => ({ icon: "cmd", title: c.name, mark: q, verb: vt("Chạy"), run: () => commandsOf(app)!.executeCommandById(c.id) }));
+  return { title: vt("Lệnh"), count: String(items.length), items };
 }
 
 export const TIPS: Array<[IconKey, string, string]> = [
-  ["tag", "#project", "Note có tag"],
-  ["note", "status:doing", "Theo thuộc tính"],
-  ["cmd", ">reload", "Chạy lệnh"],
-  ["calc", "12*350k", "Tính nhẩm, k nghìn, tr triệu"],
-  ["web", "100 usd vnd", "Đổi tiền"],
-  ["web", "wiki Hà Nội", "Tóm tắt Wikipedia"],
+  ["tag", "#project", vt("Note có tag")],
+  ["note", "status:doing", vt("Theo thuộc tính")],
+  ["cmd", ">reload", vt("Chạy lệnh")],
+  ["calc", "12*350k", vt("Tính nhẩm, k nghìn, tr triệu")],
+  ["web", "100 usd vnd", vt("Đổi tiền")],
+  ["web", vt("wiki Hà Nội"), vt("Tóm tắt Wikipedia")],
 ];
 export function tipsGroup(): Group {
-  return { title: "Gõ được gì", items: TIPS.map(([icon, title, path]) => ({ icon, title, path, fill: title, verb: "Dùng" })) };
+  return { title: vt("Gõ được gì"), items: TIPS.map(([icon, title, path]) => ({ icon, title, path, fill: title, verb: vt("Dùng") })) };
 }
 
 export interface Hist { q: string; at: number }
 export function historyGroup(list: Hist[]): Group | null {
   if (!list.length) return null;
   const now = Date.now();
-  return { title: "Tìm gần đây", items: list.map((h) => ({ icon: "hist", title: h.q, acc: histLabel(h.at, now), fill: h.q, verb: "Tìm lại" })) };
+  return { title: vt("Tìm gần đây"), items: list.map((h) => ({ icon: "hist", title: h.q, acc: histLabel(h.at, now), fill: h.q, verb: vt("Tìm lại") })) };
 }
 
 const CONTENT_MIN = 3;
@@ -190,7 +191,7 @@ export async function scanContent(app: App, q: string, skip: Set<string>, alive:
     if (m && alive()) {
       found++;
       const line = text.slice(0, m.index).split("\n").length;
-      onHit({ icon: "text", title: f.basename, path: `${f.parent?.isRoot() ? "/" : f.parent?.path} · dòng ${line}`, snippet: m.snippet, mark: q, file: f, run: (how) => void op.at(f, text, m.index, how) });
+      onHit({ icon: "text", title: f.basename, path: vt("{v0} · dòng {line}", { v0: f.parent?.isRoot() ? "/" : f.parent?.path ?? "", line }), snippet: m.snippet, mark: q, file: f, run: (how) => void op.at(f, text, m.index, how) });
     }
     if (++n % 200 === 0) await new Promise((r) => window.setTimeout(r, 0));
   }

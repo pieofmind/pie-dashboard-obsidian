@@ -5,6 +5,7 @@
 import type { AppliedEntry } from "./filter-session";
 import { relationKey, splitRelRef, type RelationDef } from "./relations";
 import type { FilterClause } from "./source-types";
+import { vt } from "../i18n";
 
 /** Tra Entity (collectionId) của Widget phát clause; undefined = chưa Bind hoặc đã gỡ khỏi dashboard. */
 export type EntityOf = (ownerId: string | undefined) => string | undefined;
@@ -82,7 +83,7 @@ export function relationTasks(entries: AppliedEntry[], entityOf: EntityOf, rels:
 
 export interface CrossImpact {
   on: boolean;
-  why: "cùng Entity" | "qua Quan hệ" | "khác Entity" | "khác Entity, không có Quan hệ" | "chưa rõ Entity";
+  why: string;
   /** Cross-filter đang lọc Widget này. */
   clauses: FilterClause[];
 }
@@ -93,9 +94,9 @@ export function crossImpact(entries: AppliedEntry[], entityOf: EntityOf, widgetE
   if (!cross.length) return undefined;
   const hit = scopedEntries(cross, entityOf, widgetEntity, rels);
   const why: CrossImpact["why"] = !hit.length
-    ? rels.length ? "khác Entity, không có Quan hệ" : "khác Entity"
+    ? rels.length ? vt("khác Entity, không có Quan hệ") : vt("khác Entity")
     : hit.some((e) => ownEntity(e, entityOf).entity === widgetEntity)
-      ? "cùng Entity"
-      : hit.some((e) => relationVia(e, entityOf, widgetEntity, rels)) ? "qua Quan hệ" : "chưa rõ Entity";
+      ? vt("cùng Entity")
+      : hit.some((e) => relationVia(e, entityOf, widgetEntity, rels)) ? vt("qua Quan hệ") : vt("chưa rõ Entity");
   return { on: hit.length > 0, why, clauses: hit.map((e) => e.clause) };
 }

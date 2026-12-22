@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // Máy tính bỏ túi (wCalc/pdCalc của prototype) — prototype tính bằng `Function()`, bị gate
 // verify:no-eval cấm. Ở đây là bộ phân tích đệ quy nhỏ: + − × ÷ %, số thập phân, dấu âm đơn ngôi,
 // ngoặc. File THUẦN (không Obsidian/DOM) để test trong Node.
@@ -58,14 +59,17 @@ export function evalCalc(display: string): number | null {
   return result === null || i !== src.length || !Number.isFinite(result) ? null : result;
 }
 
+/** Màn hình máy tính khi phép tính lỗi; so sánh và sinh cùng một hằng để khớp ở mọi ngôn ngữ. */
+const ERR = vt("Lỗi");
+
 /** Một lần bấm phím (y pdCalc): trả về chuỗi hiển thị mới. */
 export function calcPress(display: string, key: string): string {
   if (key === "C") return "0";
-  if (key === "⌫") return display.length > 1 && display !== "Lỗi" ? display.slice(0, -1) : "0";
+  if (key === "⌫") return display.length > 1 && display !== ERR ? display.slice(0, -1) : "0";
   if (key === "=") {
     const r = evalCalc(display);
-    return r === null ? "Lỗi" : String(Math.round(r * 1e6) / 1e6);
+    return r === null ? ERR : String(Math.round(r * 1e6) / 1e6);
   }
-  if (display === "Lỗi" || display === "0") return /[0-9.]/.test(key) ? key : "0" + key;
+  if (display === ERR || display === "0") return /[0-9.]/.test(key) ? key : "0" + key;
   return display + key;
 }

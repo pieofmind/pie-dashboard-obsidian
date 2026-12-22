@@ -5,6 +5,7 @@ import { exprFieldRefs, parseExpr } from "./expr";
 import { keyCollisions, manyKey, oneSideIndex, pairTaken, relationsOf, splitRelRef, validateRelation, type RelationDef, type ResolveLink } from "./relations";
 import type { CollectionItem } from "./source-types";
 import type { CollectionDef, DashboardDef, SavedViewDef, WidgetInstance } from "../types";
+import { vt } from "../i18n";
 
 /** Field có mặt trong ít nhất một bản ghi; "title" (tên note) luôn có. */
 export function fieldsOf(rows: CollectionItem[]): Set<string> {
@@ -259,25 +260,25 @@ export interface DraftCheck {
 
 /** Kiểm sống hộp Tạo/Sửa Quan hệ: cùng Entity, khoá duy nhất (tự đảo chiều), kiểu cột, nhiều link, cặp đã có. */
 export function checkDraft(d: RelationDraft, rowsOf: (id: string) => CollectionItem[] | undefined, others: RelationDef[]): DraftCheck {
-  if (d.fromEntity === d.toEntity) return { draft: d, error: ["Hai phía là cùng một Entity. Chọn Entity khác cho một phía."] };
+  if (d.fromEntity === d.toEntity) return { draft: d, error: [vt("Hai phía là cùng một Entity. Chọn Entity khác cho một phía.")] };
   let draft = d;
   let swapped = false;
   if (!uniqueKey(rowsOf(d.toEntity), d.toField) && uniqueKey(rowsOf(d.fromEntity), d.fromField)) {
     draft = { fromEntity: d.toEntity, fromField: d.toField, toEntity: d.fromEntity, toField: d.fromField };
     swapped = true;
   }
-  const label = (f: string) => (f === "title" ? "Tên note" : f);
+  const label = (f: string) => (f === "title" ? vt("Tên note") : f);
   if (!uniqueKey(rowsOf(draft.toEntity), draft.toField)) {
-    return { draft, error: ["Không bên nào có khoá duy nhất. ", [label(d.fromField)], " và ", [label(d.toField)], " đều lặp lại giữa các bản ghi, nên không biết bên nào là phía một. Thả lên cột định danh (vd ", ["Tên note"], ") của Entity phía một."] };
+    return { draft, error: [vt("Không bên nào có khoá duy nhất. "), [label(d.fromField)], vt(" và "), [label(d.toField)], vt(" đều lặp lại giữa các bản ghi, nên không biết bên nào là phía một. Thả lên cột định danh (vd "), [vt("Tên note")], vt(") của Entity phía một.")] };
   }
   const many = rowsOf(draft.fromEntity) ?? [];
   const kind = fieldKind(many, draft.fromField);
   if (kind === "num" || kind === "date") {
-    return { draft, swapped, error: ["Cột ", [label(draft.fromField)], ` là ${kind === "date" ? "ngày" : "số"}, không khớp với tên note. Khoá phía nhiều phải là chữ hoặc wikilink.`] };
+    return { draft, swapped, error: [vt("Cột "), [label(draft.fromField)], vt(" là {v0}, không khớp với tên note. Khoá phía nhiều phải là chữ hoặc wikilink.", { v0: kind === "date" ? vt("ngày") : vt("số") })] };
   }
   const multi = many.filter((r) => isMulti(readKey(r, draft.fromField))).length;
-  if (multi) return { draft, swapped, error: ["Cột ", [label(draft.fromField)], " có ", [`${multi} bản ghi chứa nhiều link`], " — nhiều–nhiều, chưa hỗ trợ."] };
-  if (pairTaken(others, draft)) return { draft, swapped, error: ["Hai Entity này đã có Quan hệ."] };
+  if (multi) return { draft, swapped, error: [vt("Cột "), [label(draft.fromField)], vt(" có "), [vt("{multi} bản ghi chứa nhiều link", { multi })], vt(" — nhiều–nhiều, chưa hỗ trợ.")] };
+  if (pairTaken(others, draft)) return { draft, swapped, error: [vt("Hai Entity này đã có Quan hệ.")] };
   return swapped ? { draft, swapped } : { draft };
 }
 

@@ -28,6 +28,7 @@ import { renderWidgetError } from "./widgets/widget-error";
 import type { WidgetIntegration } from "./widgets/plugin-status";
 import { effectiveFields } from "./data/effective-schema";
 import { isObj, type JsonObj } from "./data/json-read";
+import { vt } from "./i18n";
 
 /** Context truyền vào mỗi widget khi render. */
 export type WidgetShell = "standard" | "flush" | "bare";
@@ -256,7 +257,7 @@ export class WidgetRegistry {
    ============================================================ */
 
 /** #48 — ô nguồn của widget có Bind: chỉ trỏ Entity (`collectionId`); panel Sửa vẽ khối Nguồn riêng, không vẽ ô này. */
-export const SOURCE_FIELD: WidgetField = { key: "collectionId", label: "Nguồn dữ liệu", type: "text" };
+export const SOURCE_FIELD: WidgetField = { key: "collectionId", label: vt("Nguồn dữ liệu"), type: "text" };
 
 /** Widget đã gắn Entity chưa. */
 export function hasBinding(c: Record<string, unknown> | undefined): boolean {
@@ -342,7 +343,7 @@ export function resolveCollectionSpec(
     typeof c.collectionId === "string" ? ctx.store?.getCollection(c.collectionId) : undefined;
   // #48 — widget chỉ đọc nguồn qua Entity (collectionId). Entity không phân giải được → NỔ lỗi rõ (S16.3 AC6),
   // không có đường đọc nguồn khai phẳng để rơi về (dữ liệu phẳng cũ đã chuyển ở migration v17).
-  assertCollectionResolvable({ collectionId: c.collectionId || "(chưa gắn)" }, !!savedCollection);
+  assertCollectionResolvable({ collectionId: c.collectionId || vt("(chưa gắn)") }, !!savedCollection);
   const savedView = typeof c.viewId === "string" ? ctx.store?.getView(c.viewId) : undefined;
   const source = savedCollection!.source;
   const fields = effectiveFields(ctx.data, savedCollection); // Schema hiệu lực: ngưỡng, định dạng, quy tắc theo Field

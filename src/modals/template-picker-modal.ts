@@ -3,6 +3,7 @@ import { App, setIcon } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { builtinTemplates, DashboardTemplate } from "../templates/builtin-templates";
 import { SavedDashboardTemplate } from "../types";
+import { vt } from "../i18n";
 
 /** Modal chọn template khi tạo dashboard mới. */
 export class TemplatePickerModal extends PdModal {
@@ -17,14 +18,14 @@ export class TemplatePickerModal extends PdModal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.addClass("pd-add-modal");
-    contentEl.createEl("h3", { text: "Tạo dashboard mới" });
+    contentEl.createEl("h3", { text: vt("Tạo dashboard mới") });
     const grid = contentEl.createDiv({ cls: "pd-add-grid" });
 
     const blank = grid.createDiv({ cls: "pd-add-card" });
     setIcon(blank.createDiv({ cls: "pd-add-ic" }), "file-plus");
     const bt = blank.createDiv({ cls: "pd-add-t" });
-    bt.createDiv({ cls: "pd-add-title", text: "Trống" });
-    bt.createDiv({ cls: "pd-add-desc", text: "Bắt đầu từ số 0" });
+    bt.createDiv({ cls: "pd-add-title", text: vt("Trống") });
+    bt.createDiv({ cls: "pd-add-desc", text: vt("Bắt đầu từ số 0") });
     blank.onclick = () => {
       void this.onPick(null);
       this.close();
@@ -61,7 +62,7 @@ export class TemplatePickerModal extends PdModal {
         const title = t.createDiv({ cls: "pd-add-title" });
         title.createSpan({ text: tpl.name });
         title.createSpan({ cls: "pd-template-dot" });
-        t.createDiv({ cls: "pd-add-desc", text: tpl.desc || "Template đã lưu" });
+        t.createDiv({ cls: "pd-add-desc", text: tpl.desc || vt("Template đã lưu") });
         t.createDiv({ cls: "pd-template-meta", text: tpl.themeId || "custom" });
         card.onclick = () => {
           void this.onPick(tpl);

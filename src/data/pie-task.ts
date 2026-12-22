@@ -1,3 +1,4 @@
+import { vt } from "../i18n";
 // S20.2 — Parser THUẦN cho token metadata Pie Tasks (cú pháp: TASKS.sample.md của plugin Pie
 // Tasks 2.1.0). KHÔNG import "obsidian" — test được trong Node trần (scripts/verify-pie-task.mjs).
 //
@@ -14,25 +15,25 @@
  *  checkbox. Token khác (không khớp) bị bỏ qua như status, nhưng vẫn có thể khớp quy tắc khác
  *  (vd `key: value` chung) hoặc rơi lại vào title nếu không nhận diện được gì cả. */
 export const PIE_TASK_STATUS_LABELS = [
-  "Đang chờ",
-  "Đang làm",
-  "Chờ duyệt",
-  "Hoàn thành",
-  "Chưa hoàn thành",
-  "Không hoàn thành",
-  "Tạm dừng",
-  "Hủy",
-  "Dự kiến",
-  "Đã đóng",
-  "Lỗi",
+  "Đang chờ", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Đang làm", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Chờ duyệt", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Hoàn thành", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Chưa hoàn thành", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Không hoàn thành", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Tạm dừng", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Hủy", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Dự kiến", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Đã đóng", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Lỗi", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
   // Nhãn còn lại trong LABELS của plugin Pie Tasks (bộ trạng thái 1Office) — thiếu thì token
   // dính lại trong title (TASKS.md thật dùng `Đang thực hiện`).
-  "Đang thực hiện",
-  "Đang đánh giá",
-  "Mới",
-  "Huỷ",
-  "Đóng",
-  "Báo lỗi",
+  "Đang thực hiện", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Đang đánh giá", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Mới", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Huỷ", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Đóng", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
+  "Báo lỗi", // i18n-ignore: nhãn trạng thái Pie Tasks, khớp dữ liệu
 ] as const;
 
 const STATUS_LABEL_SET = new Set<string>(PIE_TASK_STATUS_LABELS);
@@ -218,7 +219,7 @@ export function buildPieTaskRecord(input: BuildPieTaskRecordInput): {
 
   // AC8: status suy từ checkbox trước, token hợp lệ (nếu có) ghi đè sau qua spread.
   const properties: Record<string, unknown> = {
-    status: input.done ? "xong" : "chưa",
+    status: input.done ? "xong" : "chưa", // i18n-ignore: giá trị trạng thái lưu trong dữ liệu
     done: input.done,
     ...parsed.properties,
   };
@@ -230,6 +231,6 @@ export function buildPieTaskRecord(input: BuildPieTaskRecordInput): {
     properties.subtasksDone = input.subtasks.done;
   }
 
-  const title = parsed.title || input.text.trim() || "(task rỗng)";
+  const title = parsed.title || input.text.trim() || vt("(task rỗng)");
   return { title, properties };
 }

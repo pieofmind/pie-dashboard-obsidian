@@ -4,6 +4,7 @@ import { Notice } from "obsidian";
 import type { DashboardStore } from "../store";
 import { getDataModelHost } from "./data-model-host";
 import { EntityDeleteConfirmModal } from "./entity-delete-confirm-modal";
+import { vt } from "../i18n";
 
 export interface EntityDeleteResult {
   ok: boolean;
@@ -45,8 +46,8 @@ async function remove(store: DashboardStore, id: string, force: boolean, onChang
   if (!res.ok || !res.removed || (!rels.length && !detachedFrom.length && !force)) return res;
   const removed = res.removed;
   const frag = createFragment((f) => {
-    f.createSpan({ text: rels.length ? `Đã xoá Entity ${removed.name} và ${rels.length} Quan hệ ` : `Đã xoá Entity ${removed.name} ` });
-    const undo = f.createEl("button", { text: "Hoàn tác" });
+    f.createSpan({ text: rels.length ? vt("Đã xoá Entity {name} và {length} Quan hệ ", { name: removed.name, length: rels.length }) : vt("Đã xoá Entity {name} ", { name: removed.name }) });
+    const undo = f.createEl("button", { text: vt("Hoàn tác") });
     undo.onclick = async () => {
       notice.hide();
       await store.restoreCollection(removed, rels, detachedFrom);

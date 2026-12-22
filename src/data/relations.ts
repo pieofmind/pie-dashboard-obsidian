@@ -8,6 +8,7 @@ import { sortRows } from "./sort-rows";
 import { isRollupItems } from "./rollup";
 import { RollupUnsupportedError } from "./errors";
 import type { CollectionItem, DataSpec, FilterClause, Measure } from "./source-types";
+import { vt } from "../i18n";
 
 /** Quan hệ lưu ở `data.json` cạnh `collections`, trỏ Entity theo id (Q5). Phía nhiều `from` → phía một `to`. */
 export interface RelationDef {
@@ -20,7 +21,7 @@ export interface RelationDef {
   toField: string;
 }
 
-export const UNMATCHED_LABEL = "Không khớp";
+export const UNMATCHED_LABEL = vt("Không khớp");
 
 /** Phân giải đích wikilink ra đường dẫn file thật như Obsidian; undefined = không có file. */
 export type ResolveLink = (linkpath: string) => string | undefined;
@@ -107,7 +108,7 @@ export function matchStats(rows: CollectionItem[], rel: RelationDef, idx: Map<st
     const k = manyKey(r, rel, resolveLink);
     if (k !== undefined && idx.has(k)) matched += 1;
     else {
-      const raw = String(rawKey(r, rel.fromField) ?? "").trim() || "(trống)";
+      const raw = String(rawKey(r, rel.fromField) ?? "").trim() || vt("(trống)");
       un.set(raw, (un.get(raw) || 0) + 1);
     }
   }
@@ -130,9 +131,9 @@ export type RelationCheck ={ ok: true } | { ok: false; error: string };
 
 /** Kiểm Quan hệ trên dữ liệu thật phía nhiều: hai phía khác Entity, không có bản ghi nhiều link. */
 export function validateRelation(rel: RelationDef, manyRows: CollectionItem[]): RelationCheck {
-  if (rel.fromEntity === rel.toEntity) return { ok: false, error: "Hai phía của Quan hệ phải là hai Entity khác nhau." };
+  if (rel.fromEntity === rel.toEntity) return { ok: false, error: vt("Hai phía của Quan hệ phải là hai Entity khác nhau.") };
   const multi = manyRows.filter((r) => rawKey(r, rel.fromField) === "multi").length;
-  if (multi) return { ok: false, error: `Cột ${rel.fromField} có ${multi} bản ghi chứa nhiều link. Đây là quan hệ nhiều–nhiều, chưa hỗ trợ.` };
+  if (multi) return { ok: false, error: vt("Cột {fromField} có {multi} bản ghi chứa nhiều link. Đây là quan hệ nhiều–nhiều, chưa hỗ trợ.", { fromField: rel.fromField, multi }) };
   return { ok: true };
 }
 
@@ -308,7 +309,7 @@ export class RelationJoinError extends Error {}
 function parseMeasureExpr(m: Measure, params: ParamValues): ExprNode {
   const p = parseExpr(m.expr);
   const b = p.ok ? bindParams(p.ast, params) : p;
-  if (!b.ok) throw new RelationJoinError(`Biểu thức "${m.label ?? m.expr}" sai: ${b.error}`);
+  if (!b.ok) throw new RelationJoinError(vt("Biểu thức \"{v0}\" sai: {error}", { v0: m.label ?? m.expr, error: b.error }));
   return b.ast;
 }
 
@@ -336,7 +337,7 @@ export function applyRowExprMeasures<S extends Pick<DataSpec, "measures">>(items
   const key = (i: number) => `__pd_expr_${i}`;
   const asts = new Map(rowIdx.map((i) => {
     const m = spec.measures[i];
-    if (/\[[^[\]]+ › [^[\]]+\]/.test(m.expr!)) throw new RelationJoinError(`"${m.label ?? m.expr}": Trên từng dòng chỉ dùng được Field của chính Entity — chọn Sau khi gộp.`);
+    if (/\[[^[\]]+ › [^[\]]+\]/.test(m.expr!)) throw new RelationJoinError(vt("\"{v0}\": Trên từng dòng chỉ dùng được Field của chính Entity — chọn Sau khi gộp.", { v0: m.label ?? m.expr }));
     return [i, parseMeasureExpr(m, params)] as const;
   }));
   return {
@@ -359,19 +360,19 @@ export function joinSpec(
     throw new RelationJoinError(m);
   };
   const dim = splitRelRef(spec.dimension?.prop);
-  if (!dim) fail("Chỉ số qua Quan hệ cần Phương diện là Field qua Quan hệ (vd Kênh › Tên note).");
-  const own = rels.find((r) => r.fromEntity === entity && r.toEntity === dim!.entity) ?? fail(`Không còn Quan hệ từ Entity của widget tới ${dim!.entity} — mở Mô hình dữ liệu để nối lại.`);
-  const oneRows = rowsOf[dim!.entity] ?? fail(`Không còn Entity ${dim!.entity} ở phía một của Quan hệ.`);
-  if (spec.breakdown || spec.column) fail("Chi tiết theo / Cột (ma trận) chưa dùng được với Field qua Quan hệ.");
-  if (spec.measures.some((m) => m.agg === "last")) fail("Phép Gần nhất chưa dùng được với Field qua Quan hệ.");
-  if (spec.measures.some((m) => m.agg === "percent-of-total")) fail("Phép tỉ trọng (% tổng) chưa dùng được với Field qua Quan hệ.");
-  if (typeof spec.limit === "object" && spec.limit?.others) fail("Gộp nhóm \"Khác\" chưa dùng được với Field qua Quan hệ.");
+  if (!dim) fail(vt("Chỉ số qua Quan hệ cần Phương diện là Field qua Quan hệ (vd Kênh › Tên note)."));
+  const own = rels.find((r) => r.fromEntity === entity && r.toEntity === dim!.entity) ?? fail(vt("Không còn Quan hệ từ Entity của widget tới {entity} — mở Mô hình dữ liệu để nối lại.", { entity: dim!.entity }));
+  const oneRows = rowsOf[dim!.entity] ?? fail(vt("Không còn Entity {entity} ở phía một của Quan hệ.", { entity: dim!.entity }));
+  if (spec.breakdown || spec.column) fail(vt("Chi tiết theo / Cột (ma trận) chưa dùng được với Field qua Quan hệ."));
+  if (spec.measures.some((m) => m.agg === "last")) fail(vt("Phép Gần nhất chưa dùng được với Field qua Quan hệ."));
+  if (spec.measures.some((m) => m.agg === "percent-of-total")) fail(vt("Phép tỉ trọng (% tổng) chưa dùng được với Field qua Quan hệ."));
+  if (typeof spec.limit === "object" && spec.limit?.others) fail(vt("Gộp nhóm \"Khác\" chưa dùng được với Field qua Quan hệ."));
   const sides: JoinSide[] = [{ rows: rowsOf[entity] ?? [], relation: own, measures: [] }];
   const oneMeasures: Measure[] = [];
   const slot: Array<[number, number] | undefined> = []; // [side (-1 = phía một), vị trí]; undefined = Chỉ số biểu thức
   for (const m of spec.measures) {
     if (isExpr(m)) {
-      if (m.stage === "row" && /\[[^[\]]+ › [^[\]]+\]/.test(m.expr!)) fail(`"${m.label ?? m.expr}": Trên từng dòng chỉ dùng được Field của chính Entity — chọn Sau khi gộp.`);
+      if (m.stage === "row" && /\[[^[\]]+ › [^[\]]+\]/.test(m.expr!)) fail(vt("\"{v0}\": Trên từng dòng chỉ dùng được Field của chính Entity — chọn Sau khi gộp.", { v0: m.label ?? m.expr }));
       slot.push(undefined);
       continue;
     }
@@ -384,8 +385,8 @@ export function joinSpec(
       slot.push([0, sides[0].measures.push(m) - 1]);
       continue;
     }
-    const sib = rels.find((r) => r.fromEntity === ref.entity && r.toEntity === dim!.entity) ?? fail(`Chỉ số ${m.prop} không nối được với Phương diện ${spec.dimension!.prop} (không có Quan hệ tới ${dim!.entity}).`);
-    if (!rowsOf[ref.entity]) fail(`Không còn Entity ${ref.entity} của Chỉ số ${m.prop}.`);
+    const sib = rels.find((r) => r.fromEntity === ref.entity && r.toEntity === dim!.entity) ?? fail(vt("Chỉ số {prop} không nối được với Phương diện {v1} (không có Quan hệ tới {entity}).", { prop: m.prop, v1: spec.dimension!.prop, entity: dim!.entity }));
+    if (!rowsOf[ref.entity]) fail(vt("Không còn Entity {entity} của Chỉ số {prop}.", { entity: ref.entity, prop: m.prop }));
     let si = sides.findIndex((s) => s.relation === sib);
     if (si < 0) si = sides.push({ rows: rowsOf[ref.entity]!, relation: sib, measures: [] }) - 1;
     slot.push([si, sides[si].measures.push({ ...m, prop: ref.field }) - 1]);

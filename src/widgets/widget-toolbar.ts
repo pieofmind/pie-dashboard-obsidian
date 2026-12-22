@@ -9,6 +9,7 @@ import type { FieldSpec } from "../types";
 import type { SortSpec } from "../data/sort-rows";
 import { optionLabel } from "../option-labels";
 import type { DrillState } from "../data/drill";
+import { vt } from "../i18n";
 
 export interface ToolbarButton {
   act: string;
@@ -32,7 +33,7 @@ export function renderWidgetToolbar(el: HTMLElement, buttons: ToolbarButton[], m
   const more: ToolbarButton = {
     act: "more",
     icon: "more-vertical",
-    tooltip: "Thêm",
+    tooltip: vt("Thêm"),
     run(evt) {
       const m = new Menu();
       for (const it of menu) m.addItem((i) => i.setTitle(it.title).setIcon(it.icon).onClick(() => it.run()));
@@ -59,7 +60,7 @@ export function aggRowsToCsv(rows: AggRow[], spec: DataSpec, fields: FieldSpec[]
   const head = [
     ...(spec.dimension ? [label(spec.dimension.prop)] : []),
     ...(spec.breakdown ? [label(spec.breakdown.prop)] : []),
-    ...spec.measures.map((m) => m.label || (m.prop ? label(m.prop) : "Số dòng")),
+    ...spec.measures.map((m) => m.label || (m.prop ? label(m.prop) : vt("Số dòng"))),
   ];
   const lines = rows.map((r) => [
     ...(spec.dimension ? [r.dimension] : []),
@@ -83,15 +84,15 @@ export function downloadCsv(name: string, csv: string): void {
 export function drillButtons(st: DrillState, name: (level: string) => string, set: (level: string | undefined) => void): ToolbarButton[] {
   const go = (level: string) => set(level === st.def ? undefined : level);
   const btn = (act: string, icon: string, to: string | undefined, dir: string): ToolbarButton => ({
-    act, icon, disabled: !to, tooltip: to ? `${dir}: ${name(to)}` : "Hết mức", run: () => to && go(to),
+    act, icon, disabled: !to, tooltip: to ? `${dir}: ${name(to)}` : vt("Hết mức"), run: () => to && go(to),
   });
-  return [btn("drill-up", "arrow-up", st.up, "Lên mức"), btn("drill-down", "arrow-down", st.down, "Xuống mức")];
+  return [btn("drill-up", "arrow-up", st.up, vt("Lên mức")), btn("drill-down", "arrow-down", st.down, vt("Xuống mức"))];
 }
 
 /** #52 — đầu thẻ khi đang ở mức khác mặc định: ↶ Đặt lại + tên mức. */
 export function renderDrillReset(bar: HTMLElement, label: string, reset: () => void): void {
   bar.addClass("pd-widget-tb--reset"); // thanh luôn hiện khi đang ở mức khác mặc định
-  const b = bar.createEl("button", { cls: "pd-drill-reset", text: `↶ Đặt lại · ${label}`, attr: { "aria-label": "Về mức chi tiết mặc định" } });
+  const b = bar.createEl("button", { cls: "pd-drill-reset", text: vt("↶ Đặt lại · {label}", { label }), attr: { "aria-label": vt("Về mức chi tiết mặc định") } });
   b.onclick = (evt) => {
     evt.stopPropagation();
     reset();
@@ -103,12 +104,12 @@ export function sortButton(spec: DataSpec, fields: FieldSpec[], current: SortSpe
   const label = (key: string) => fields.find((f) => f.key === key)?.label || key;
   const targets: Array<{ name: string; by: SortSpec["by"]; measureIndex?: number }> = [
     ...(spec.dimension ? [{ name: label(spec.dimension.prop), by: "dimension" as const }] : []),
-    ...spec.measures.map((m, i) => ({ name: m.label || (m.prop ? label(m.prop) : "Số dòng"), by: "measure" as const, measureIndex: i })),
+    ...spec.measures.map((m, i) => ({ name: m.label || (m.prop ? label(m.prop) : vt("Số dòng")), by: "measure" as const, measureIndex: i })),
   ];
   return {
     act: "sort",
     icon: "arrow-down-a-z",
-    tooltip: "Sắp xếp",
+    tooltip: vt("Sắp xếp"),
     run(evt) {
       const m = new Menu();
       for (const t of targets)
@@ -119,7 +120,7 @@ export function sortButton(spec: DataSpec, fields: FieldSpec[], current: SortSpe
         }
       if (current) {
         m.addSeparator();
-        m.addItem((i) => i.setTitle("Về sắp xếp mặc định").setIcon("undo-2").onClick(() => set(undefined)));
+        m.addItem((i) => i.setTitle(vt("Về sắp xếp mặc định")).setIcon("undo-2").onClick(() => set(undefined)));
       }
       m.showAtMouseEvent(evt);
     },
@@ -131,7 +132,7 @@ export function metricsButton(names: string[], drawn: number[], set: (pick: numb
   return {
     act: "metrics",
     icon: "list-checks",
-    tooltip: "Chỉ số",
+    tooltip: vt("Chỉ số"),
     run(evt) {
       const m = new Menu();
       names.forEach((name, i) => {

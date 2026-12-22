@@ -5,6 +5,7 @@ import { DashboardCoverConfig, DashboardDef, DashboardThemeConfig, DashboardThem
 import { THEME_PRESETS, getThemePreset } from "../themes";
 import { ImageSuggestModal } from "./image-suggest-modal";
 import { nonEmpty } from "../config-fields";
+import { vt } from "../i18n";
 
 export class DashboardAppearanceModal extends PdModal {
   private themeId: string;
@@ -55,13 +56,13 @@ export class DashboardAppearanceModal extends PdModal {
     const srcSetting = new Setting(contentEl).setName("Cover src");
     srcSetting.addText((t) => {
       srcInput = t;
-      t.setPlaceholder("vault path hoặc https://...");
+      t.setPlaceholder(vt("vault path hoặc https://..."));
       t.setValue(this.coverSrc).onChange((v) => (this.coverSrc = v));
     });
     srcSetting.addExtraButton((b) =>
       b
         .setIcon("image")
-        .setTooltip("Chọn ảnh trong vault")
+        .setTooltip(vt("Chọn ảnh trong vault"))
         .onClick(() =>
           new ImageSuggestModal(this.app, (path) => {
             this.coverSrc = path;
@@ -81,8 +82,8 @@ export class DashboardAppearanceModal extends PdModal {
     });
 
     new Setting(contentEl)
-      .addButton((b) => b.setButtonText("Lưu giao diện").setCta().onClick(() => this.save()))
-      .addButton((b) => b.setButtonText("Huỷ").onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(vt("Lưu giao diện")).setCta().onClick(() => this.save()))
+      .addButton((b) => b.setButtonText(vt("Huỷ")).onClick(() => this.close()));
   }
 
   private save(): void {

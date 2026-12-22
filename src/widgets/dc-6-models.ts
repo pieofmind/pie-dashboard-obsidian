@@ -7,6 +7,7 @@ import { formatMeasure } from "../data/format-number";
 import type { CollectionItem, FilterClause } from "../data/source-types";
 import { itemDay, readNum } from "../data/day-series";
 import { str as toText } from "../data/json-read";
+import { vt } from "../i18n";
 
 /** Nhãn của property (mảng → nối phẩy, rỗng → "—"). */
 function propText(it: CollectionItem, prop: string): string {
@@ -30,9 +31,9 @@ export function weight(it: CollectionItem, valueProp: string): number | null {
 /* ---------- 40. Sunburst: cha → con ---------- */
 export interface SunGroup { n: string; v: number; ch: [string, number][] }
 export const SAMPLE_SUNBURST: SunGroup[] = [
-  { n: "Sản phẩm", v: 46, ch: [["Phần cứng", 26], ["Phần mềm", 20]] },
-  { n: "Dịch vụ", v: 33, ch: [["Tư vấn", 18], ["Hỗ trợ", 15]] },
-  { n: "Khác", v: 21, ch: [["Đào tạo", 12], ["Cho thuê", 9]] },
+  { n: vt("Sản phẩm"), v: 46, ch: [[vt("Phần cứng"), 26], [vt("Phần mềm"), 20]] },
+  { n: vt("Dịch vụ"), v: 33, ch: [[vt("Tư vấn"), 18], [vt("Hỗ trợ"), 15]] },
+  { n: vt("Khác"), v: 21, ch: [[vt("Đào tạo"), 12], [vt("Cho thuê"), 9]] },
 ];
 /** Gộp theo 2 tầng property; nhóm cha xếp giảm dần, tối đa 6 (phần dư gộp "Khác"). `v` = % tổng (làm tròn). */
 export function sunburstModel(items: CollectionItem[], o: { parentProp: string; childProp: string; valueProp: string }): SunGroup[] {
@@ -55,7 +56,7 @@ export function sunburstModel(items: CollectionItem[], o: { parentProp: string; 
   const top = groups.slice(0, 5);
   if (groups.length > 5) {
     const rest = groups.slice(5);
-    top.push({ n: "Khác", sum: rest.reduce((a, g) => a + g.sum, 0), ch: rest.map((g) => [g.n, g.sum] as [string, number]) });
+    top.push({ n: vt("Khác"), sum: rest.reduce((a, g) => a + g.sum, 0), ch: rest.map((g) => [g.n, g.sum] as [string, number]) });
   }
   return top.map((g) => ({ n: g.n, v: Math.round((g.sum / total) * 100), ch: g.ch.map(([n, v]) => [n, v] as [string, number]) }));
 }
@@ -112,8 +113,8 @@ export const ddmm = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
 /* ---------- 42. Sankey: nguồn → đích ---------- */
 export interface SankeyModel { src: [string, number][]; dst: [string, number][]; flows: number[][] }
 export const SAMPLE_SANKEY: SankeyModel = {
-  src: [["Trực tiếp", 60], ["Online", 90], ["Đại lý", 50]],
-  dst: [["Chốt", 110], ["Rớt", 90]],
+  src: [[vt("Trực tiếp"), 60], ["Online", 90], [vt("Đại lý"), 50]],
+  dst: [[vt("Chốt"), 110], [vt("Rớt"), 90]],
   flows: [60, 90, 50].map((v) => [v * 0.55, v * 0.45]),
 };
 /** Gom bản ghi theo (nguồn, đích). Tối đa 5 nguồn / 4 đích (phần dư gộp "Khác"), xếp theo tổng giảm dần. */
@@ -135,7 +136,7 @@ export function sankeyFromPairs(pairs: [string, string, number][]): SankeyModel 
     pairs.forEach((p) => tot.set(p[idx], (tot.get(p[idx]) ?? 0) + p[2]));
     const sorted = [...tot.entries()].sort((a, b) => b[1] - a[1]);
     const keep = sorted.slice(0, max - (sorted.length > max ? 1 : 0)).map((e) => e[0]);
-    return (k: string) => (keep.includes(k) ? k : "Khác");
+    return (k: string) => (keep.includes(k) ? k : vt("Khác"));
   };
   const fs = rank(0, 5);
   const fd = rank(1, 4);
@@ -159,12 +160,12 @@ export function sankeyFromPairs(pairs: [string, string, number][]): SankeyModel 
 /** Đoạn câu: t = chữ thường, hl = số nhấn (màu accent), b = tên đậm. */
 export type Seg = { k: "t" | "hl" | "b"; s: string };
 export const SAMPLE_NARRATIVE: Seg[] = [
-  { k: "t", s: "Doanh thu tháng đạt " }, { k: "hl", s: "₫8.42B" }, { k: "t", s: ", tăng " }, { k: "hl", s: "+12%" },
-  { k: "t", s: " so với kỳ trước và vượt mục tiêu " }, { k: "hl", s: "₫9B" }, { k: "t", s: " tới " }, { k: "hl", s: "94%" },
-  { k: "t", s: ". Khu vực " }, { k: "b", s: "Miền Nam" }, { k: "t", s: " đóng góp lớn nhất với " }, { k: "hl", s: "42%" },
-  { k: "t", s: ", trong khi " }, { k: "b", s: "Miền Trung" }, { k: "t", s: " giảm " }, { k: "hl", s: "4%" },
-  { k: "t", s: " — điểm cần lưu ý. Kênh " }, { k: "b", s: "giới thiệu" }, { k: "t", s: " có tỉ lệ chốt cao nhất " },
-  { k: "hl", s: "2.4×" }, { k: "t", s: " so với trung bình." },
+  { k: "t", s: vt("Doanh thu tháng đạt ") }, { k: "hl", s: "₫8.42B" }, { k: "t", s: vt(", tăng ") }, { k: "hl", s: "+12%" },
+  { k: "t", s: vt(" so với kỳ trước và vượt mục tiêu ") }, { k: "hl", s: "₫9B" }, { k: "t", s: vt(" tới ") }, { k: "hl", s: "94%" },
+  { k: "t", s: vt(". Khu vực ") }, { k: "b", s: vt("Miền Nam") }, { k: "t", s: vt(" đóng góp lớn nhất với ") }, { k: "hl", s: "42%" },
+  { k: "t", s: vt(", trong khi ") }, { k: "b", s: vt("Miền Trung") }, { k: "t", s: vt(" giảm ") }, { k: "hl", s: "4%" },
+  { k: "t", s: vt(" — điểm cần lưu ý. Kênh ") }, { k: "b", s: vt("giới thiệu") }, { k: "t", s: vt(" có tỉ lệ chốt cao nhất ") },
+  { k: "hl", s: "2.4×" }, { k: "t", s: vt(" so với trung bình.") },
 ];
 /**
  * Tóm tắt tháng chứa `today` so với tháng trước: tổng, % đổi, % mục tiêu (nếu có), nhóm đóng góp
@@ -179,13 +180,13 @@ export function narrativeModel(items: CollectionItem[], today: string, o: { labe
   if (!nowItems.length) return [];
   const now = total(nowItems);
   const prev = total(byMonth(prevD));
-  const seg: Seg[] = [{ k: "t", s: `${o.label} tháng này đạt ` }, { k: "hl", s: formatMeasure(now) }];
+  const seg: Seg[] = [{ k: "t", s: vt("{label} tháng này đạt ", { label: o.label }) }, { k: "hl", s: formatMeasure(now) }];
   if (prev > 0) {
     const pct = Math.round(((now - prev) / prev) * 100);
-    seg.push({ k: "t", s: pct >= 0 ? ", tăng " : ", giảm " }, { k: "hl", s: `${pct >= 0 ? "+" : ""}${pct}%` }, { k: "t", s: " so với tháng trước" });
+    seg.push({ k: "t", s: pct >= 0 ? vt(", tăng ") : vt(", giảm ") }, { k: "hl", s: `${pct >= 0 ? "+" : ""}${pct}%` }, { k: "t", s: vt(" so với tháng trước") });
   }
   if (o.target && o.target > 0) {
-    seg.push({ k: "t", s: " và đạt " }, { k: "hl", s: `${Math.round((now / o.target) * 100)}%` }, { k: "t", s: " mục tiêu " }, { k: "hl", s: formatMeasure(o.target) });
+    seg.push({ k: "t", s: vt(" và đạt ") }, { k: "hl", s: `${Math.round((now / o.target) * 100)}%` }, { k: "t", s: vt(" mục tiêu ") }, { k: "hl", s: formatMeasure(o.target) });
   }
   seg.push({ k: "t", s: "." });
   if (o.groupProp) seg.push(...groupSegs(nowItems, byMonth(prevD), o, now));
@@ -201,12 +202,12 @@ function groupSegs(nowItems: CollectionItem[], prevItems: CollectionItem[], o: {
   const b = sumBy(prevItems);
   const top = [...a.entries()].sort((x, y) => y[1] - x[1])[0];
   const out: Seg[] = [];
-  if (top && now > 0) out.push({ k: "t", s: " Nhóm " }, { k: "b", s: top[0] }, { k: "t", s: " đóng góp lớn nhất với " }, { k: "hl", s: `${Math.round((top[1] / now) * 100)}%` });
+  if (top && now > 0) out.push({ k: "t", s: vt(" Nhóm ") }, { k: "b", s: top[0] }, { k: "t", s: vt(" đóng góp lớn nhất với ") }, { k: "hl", s: `${Math.round((top[1] / now) * 100)}%` });
   const drops = [...b.entries()]
     .filter(([g, v]) => v > 0 && (a.get(g) ?? 0) < v)
     .map(([g, v]) => [g, Math.round((((a.get(g) ?? 0) - v) / v) * 100)] as [string, number])
     .sort((x, y) => x[1] - y[1]);
-  if (drops.length) out.push({ k: "t", s: top ? ", trong khi " : " Nhóm " }, { k: "b", s: drops[0][0] }, { k: "t", s: " giảm " }, { k: "hl", s: `${Math.abs(drops[0][1])}%` }, { k: "t", s: " — điểm cần lưu ý." });
+  if (drops.length) out.push({ k: "t", s: top ? vt(", trong khi ") : vt(" Nhóm ") }, { k: "b", s: drops[0][0] }, { k: "t", s: vt(" giảm ") }, { k: "hl", s: `${Math.abs(drops[0][1])}%` }, { k: "t", s: vt(" — điểm cần lưu ý.") });
   else if (out.length) out.push({ k: "t", s: "." });
   return out;
 }

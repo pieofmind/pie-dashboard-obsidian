@@ -4,6 +4,7 @@ import { Setting } from "obsidian";
 import type { DateRange } from "../data/source-types";
 import { DATE_PRESETS, rangeLabel } from "../data/date-range";
 import { readDateScope } from "../data/date-scope";
+import { vt } from "../i18n";
 
 export interface DateRangeSettingCtx {
   cfg: Record<string, unknown>;
@@ -20,10 +21,10 @@ const PRESETS = DATE_PRESETS.filter((p) => !("all" in p.range));
 export function renderDateRangeSetting(container: HTMLElement, ctx: DateRangeSettingCtx): void {
   const scope = readDateScope(ctx.cfg);
   new Setting(container)
-    .setName("Phương diện phạm vi ngày")
-    .setDesc("Field ngày mà bộ lọc khoảng ngày áp vào Widget này.")
+    .setName(vt("Phương diện phạm vi ngày"))
+    .setDesc(vt("Field ngày mà bộ lọc khoảng ngày áp vào Widget này."))
     .addDropdown((d) => {
-      d.addOption("", "Theo Field của bộ lọc");
+      d.addOption("", vt("Theo Field của bộ lọc"));
       const keys = scope.prop && !ctx.dateFields.includes(scope.prop) ? [scope.prop, ...ctx.dateFields] : ctx.dateFields;
       keys.forEach((k) => { d.addOption(k, k); });
       d.setValue(scope.prop ?? "").onChange((v) => {
@@ -36,12 +37,12 @@ export function renderDateRangeSetting(container: HTMLElement, ctx: DateRangeSet
   const isFixed = !!cur && "from" in cur;
   const mode = !cur ? AUTO : isFixed ? FIXED : JSON.stringify(cur);
   new Setting(container)
-    .setName("Bộ lọc phạm vi ngày mặc định")
-    .setDesc("Áp khi Dashboard chưa chọn bộ lọc khoảng ngày nào.")
+    .setName(vt("Bộ lọc phạm vi ngày mặc định"))
+    .setDesc(vt("Áp khi Dashboard chưa chọn bộ lọc khoảng ngày nào."))
     .addDropdown((d) => {
-      d.addOption(AUTO, "Tự động (mọi ngày có dữ liệu)");
+      d.addOption(AUTO, vt("Tự động (mọi ngày có dữ liệu)"));
       PRESETS.forEach((p) => { d.addOption(JSON.stringify(p.range), p.label); });
-      d.addOption(FIXED, "Khoảng cố định");
+      d.addOption(FIXED, vt("Khoảng cố định"));
       d.setValue(mode).onChange((v) => {
         const next: DateRange | undefined = v === AUTO ? undefined : v === FIXED ? { from: cur && "from" in cur ? cur.from : "", to: cur && "to" in cur ? cur.to : "" } : (JSON.parse(v) as DateRange);
         ctx.cfg.dateRangeDefault = next;
@@ -50,7 +51,7 @@ export function renderDateRangeSetting(container: HTMLElement, ctx: DateRangeSet
     });
   if (!isFixed || !cur || !("from" in cur)) return;
   const fixed = cur;
-  const row = new Setting(container).setName("Khoảng cố định").setDesc(rangeLabel(fixed));
+  const row = new Setting(container).setName(vt("Khoảng cố định")).setDesc(rangeLabel(fixed));
   const pick = (key: "from" | "to") =>
     row.addText((t) => {
       t.inputEl.type = "date";

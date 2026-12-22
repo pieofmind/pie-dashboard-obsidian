@@ -5,6 +5,7 @@
 import type { CollectionItem } from "../data/source-types";
 import { readNum, sumByDay, weekOf } from "../data/day-series";
 import { str as toText } from "../data/json-read";
+import { vt, weekdayShort } from "../i18n";
 
 /** Nhãn bản ghi: property `labelProp` (rỗng/"title" → tên note). */
 function label(it: CollectionItem, labelProp: string): string {
@@ -30,12 +31,12 @@ export function pctRows(items: CollectionItem[], o: { labelProp: string; valuePr
 }
 
 /* ---------- 17. Vòng hoạt động ---------- */
-export const SAMPLE_RINGS: PctRow[] = [["Vận động", 0.86], ["Dinh dưỡng", 0.72], ["Giấc ngủ", 0.94]].map(([l, f]) => ({ label: String(l), frac: Number(f) }));
+export const SAMPLE_RINGS: PctRow[] = [[vt("Vận động"), 0.86], [vt("Dinh dưỡng"), 0.72], [vt("Giấc ngủ"), 0.94]].map(([l, f]) => ({ label: String(l), frac: Number(f) }));
 
 /* ---------- 18. Radar ---------- */
 export interface RadarModel { axes: string[]; a: number[]; b: number[] | null }
 export const SAMPLE_RADAR: RadarModel = {
-  axes: ["Tốc độ", "Sức bền", "Sức mạnh", "Linh hoạt", "Phục hồi", "Kỹ thuật"],
+  axes: [vt("Tốc độ"), vt("Sức bền"), vt("Sức mạnh"), vt("Linh hoạt"), vt("Phục hồi"), vt("Kỹ thuật")],
   a: [0.9, 0.72, 0.6, 0.85, 0.78, 0.68],
   b: [0.65, 0.85, 0.9, 0.55, 0.6, 0.8],
 };
@@ -48,14 +49,14 @@ export function radarModel(items: CollectionItem[], o: { labelProp: string; aPro
 }
 
 /* ---------- 19. Radial bars ---------- */
-export const SAMPLE_RADIAL: PctRow[] = [["Ngủ", 0.9], ["Tập", 0.72], ["Ăn", 0.64], ["Đọc", 0.5], ["Thiền", 0.82], ["Nước", 0.68]].map(([l, f]) => ({ label: String(l), frac: Number(f) }));
+export const SAMPLE_RADIAL: PctRow[] = [[vt("Ngủ"), 0.9], [vt("Tập"), 0.72], [vt("Ăn"), 0.64], [vt("Đọc"), 0.5], [vt("Thiền"), 0.82], [vt("Nước"), 0.68]].map(([l, f]) => ({ label: String(l), frac: Number(f) }));
 
 /* ---------- 20. Mini gauges ---------- */
-export const SAMPLE_GAUGES: PctRow[] = [["CPU", 0.42], ["RAM", 0.68], ["Ổ đĩa", 0.81], ["Băng thông", 0.35]].map(([l, f]) => ({ label: String(l), frac: Number(f) }));
+export const SAMPLE_GAUGES: PctRow[] = [["CPU", 0.42], ["RAM", 0.68], [vt("Ổ đĩa"), 0.81], [vt("Băng thông"), 0.35]].map(([l, f]) => ({ label: String(l), frac: Number(f) }));
 
 /* ---------- 21. Bullet ---------- */
 export interface BulletRow { label: string; value: number; target: number; max: number; /** Chữ giá trị / mục tiêu theo Định dạng số của widget (dữ liệu thật); thiếu = in số như cũ. */ text?: string; targetText?: string }
-export const SAMPLE_BULLET: BulletRow[] = [["Doanh thu", 78, 72], ["Đơn hàng", 64, 70], ["NPS", 88, 80], ["Tỉ lệ giữ chân", 54, 65]].map(([l, v, t]) => ({ label: String(l), value: Number(v), target: Number(t), max: 100 }));
+export const SAMPLE_BULLET: BulletRow[] = [[vt("Doanh thu"), 78, 72], [vt("Đơn hàng"), 64, 70], ["NPS", 88, 80], [vt("Tỉ lệ giữ chân"), 54, 65]].map(([l, v, t]) => ({ label: String(l), value: Number(v), target: Number(t), max: 100 }));
 /** Mỗi note = 1 KPI: giá trị + mục tiêu; thang `maxProp` trên note, thiếu thì `max` chung. */
 export function bulletModel(items: CollectionItem[], o: { labelProp: string; valueProp: string; targetProp: string; maxProp: string; max: number }): BulletRow[] {
   return items
@@ -66,7 +67,7 @@ export function bulletModel(items: CollectionItem[], o: { labelProp: string; val
 
 /* ---------- 22. Dumbbell ---------- */
 export interface DumbbellRow { label: string; start: number; end: number }
-export const SAMPLE_DUMBBELL: DumbbellRow[] = [["Kinh doanh", 42, 88], ["Kỹ thuật", 55, 72], ["Marketing", 30, 65], ["Vận hành", 60, 91], ["CSKH", 48, 79]].map(([l, s, e]) => ({ label: String(l), start: Number(s), end: Number(e) }));
+export const SAMPLE_DUMBBELL: DumbbellRow[] = [[vt("Kinh doanh"), 42, 88], [vt("Kỹ thuật"), 55, 72], ["Marketing", 30, 65], [vt("Vận hành"), 60, 91], ["CSKH", 48, 79]].map(([l, s, e]) => ({ label: String(l), start: Number(s), end: Number(e) }));
 /** Mỗi note = 1 hạng mục có 2 mốc số (đầu kỳ / hiện tại); thiếu một trong hai thì bỏ. */
 export function dumbbellModel(items: CollectionItem[], o: { labelProp: string; startProp: string; endProp: string }): DumbbellRow[] {
   return items
@@ -76,7 +77,7 @@ export function dumbbellModel(items: CollectionItem[], o: { labelProp: string; s
 
 /* ---------- 23. Slope ---------- */
 export interface SlopeRow { label: string; r0: number; r1: number }
-export const SAMPLE_SLOPE: SlopeRow[] = [["Giấc ngủ", 3, 1], ["Vận động", 1, 2], ["Dinh dưỡng", 4, 3], ["Tâm trí", 2, 4], ["Nước", 5, 5]].map(([l, a, b]) => ({ label: String(l), r0: Number(a), r1: Number(b) }));
+export const SAMPLE_SLOPE: SlopeRow[] = [[vt("Giấc ngủ"), 3, 1], [vt("Vận động"), 1, 2], [vt("Dinh dưỡng"), 4, 3], [vt("Tâm trí"), 2, 4], [vt("Nước"), 5, 5]].map(([l, a, b]) => ({ label: String(l), r0: Number(a), r1: Number(b) }));
 /** Thứ hạng (1 = cao nhất) theo giá trị giảm dần; hoà điểm giữ thứ tự nguồn. */
 export function ranks(vals: number[]): number[] {
   const order = vals.map((v, i) => ({ v, i })).sort((x, y) => y.v - x.v || x.i - y.i);
@@ -106,7 +107,7 @@ export function rng(seed: number): () => number {
 export interface StackedModel { cats: string[]; days: string[]; data: number[][] }
 export const SAMPLE_STACKED: StackedModel = (() => {
   const cats = ["Zone1", "Zone2", "Zone3", "HIIT", "Yoga"];
-  const days = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+  const days = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort);
   const rand = rng(7);
   return { cats, days, data: days.map(() => cats.map(() => Math.round(rand() * 40 + 8))) };
 })();
@@ -116,7 +117,7 @@ export function stackedModel(items: CollectionItem[], today: string, o: { datePr
   const sums = o.cats.map((c) => sumByDay(items, c.prop, o.dateProp));
   return {
     cats: o.cats.map((c) => c.label),
-    days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+    days: [0, 1, 2, 3, 4, 5, 6].map(weekdayShort),
     data: week.map((d) => sums.map((m) => m.get(d) ?? 0)),
   };
 }

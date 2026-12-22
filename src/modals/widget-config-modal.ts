@@ -37,6 +37,7 @@ import { mountRelationPicker } from "./relation-field-picker";
 import { renderDataPanel } from "./widget-data-panel";
 import { renderMergeProvenance, renderPropertyMultiField, renderPropertySuggestField } from "./widget-property-fields";
 import type { WidgetConfigHost } from "./widget-config-host";
+import { vt } from "../i18n";
 
 /** Chart đã đọc DataSpec (S9.2b) → field ad-hoc trùng vai trò bị panel "Dữ liệu" thay thế, ẩn khỏi form. */
 const DATA_PANEL_TYPES = ["donut", "bar-rank", "line-area", "gauge", "rings"];
@@ -170,7 +171,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
   /** Mỗi lần đổi: vẽ lại xem trước + hẹn tự lưu (gom nhiều lần gõ thành 1 lần lưu). */
   changed(): void {
     this.preview?.refresh();
-    this.footer?.setStatus("Đang lưu…");
+    this.footer?.setStatus(vt("Đang lưu…"));
     window.clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => this.autoSave(), 600);
   }
@@ -180,9 +181,9 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     window.clearTimeout(this.saveTimer);
     this.saveTimer = 0;
     const conflict = this.measureUnitConflict();
-    if (conflict.length) { this.footer?.setStatus(`Chưa lưu: chỉ số khác đơn vị (${conflict.join(", ")})`); return false; }
+    if (conflict.length) { this.footer?.setStatus(vt("Chưa lưu: chỉ số khác đơn vị ({v0})", { v0: conflict.join(", ") })); return false; }
     void this.onSave(this.cfg, this.def.type); attachPickedEntity(this.store, this.cfg, this.attachOnSave);
-    this.footer?.setStatus("Đã lưu tự động");
+    this.footer?.setStatus(vt("Đã lưu tự động"));
     return true;
   }
 
@@ -209,7 +210,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
       this.renderTabsAndBody();
       if (this.def.data) mountRelationPicker(split, this.modalEl, { store: this.store, data: this.dataService, entity: this.cfg.collectionId, app: this.app, spec: () => this.currentSpec(), apply: (n) => { this.applySpec(n, true); this.changed(); }, openModel: () => openDataManager(this.sourceCtx()), rerender: () => this.renderBody() });
     } else {
-      contentEl.createEl("p", { cls: "pd-config-hint", text: "Widget này cấu hình bằng JSON:" });
+      contentEl.createEl("p", { cls: "pd-config-hint", text: vt("Widget này cấu hình bằng JSON:") });
       const ta = contentEl.createEl("textarea", { cls: "pd-config-json" });
       ta.value = JSON.stringify(this.cfg, null, 2);
       ta.rows = 14;
@@ -278,20 +279,20 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     // Sắp xếp, đánh số. Nguồn LÊN TRÊN CÙNG (trước là view picker chen lên trước nút đổi nguồn).
     if (boundToEntity && collectionId) {
       // Nguồn — thẻ tóm tắt, ngay dưới là View đang gắn (cùng một khối), rồi nút đổi Entity/tạo nguồn.
-      this.renderSectionKick(this.bodyEl, "Nguồn dữ liệu");
+      this.renderSectionKick(this.bodyEl, vt("Nguồn dữ liệu"));
       renderSourceSummary(this.bodyEl, collectionId, this.sourceCtx());
       // S22.2 (AC4): view picker CÙNG nhánh `if (boundToEntity && collectionId)` với renderSourceSummary.
       renderViewPicker(this.bodyEl, collectionId, this.sourceCtx());
       if (bindable) this.renderConnectSourceButton(this.bodyEl, this.bodyEl.querySelector<HTMLElement>(".pd-source-summary"));
       // 3 · Hiển thị — AC2: ẩn field nguồn phẳng khi đã bind (trơ vì collectionId thắng, AD-12 R8).
       this.bodyEl.createDiv({ cls: "pd-config-divider" });
-      this.renderSectionKick(this.bodyEl, "Hiển thị");
+      this.renderSectionKick(this.bodyEl, vt("Hiển thị"));
       if (this.def.data) renderDataPanel(this, this.bodyEl);
       this.renderFieldGroup(this.bodyEl, dataFields.filter((f) => !isSourceField(f.key)), fields);
       // 4 · Sắp xếp & giới hạn
       if (sortFields.length) {
         this.bodyEl.createDiv({ cls: "pd-config-divider" });
-        this.renderSectionKick(this.bodyEl, "Sắp xếp & giới hạn");
+        this.renderSectionKick(this.bodyEl, vt("Sắp xếp & giới hạn"));
         this.renderFieldGroup(this.bodyEl, sortFields, fields);
       }
       return;
@@ -304,7 +305,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     this.renderFieldGroup(this.bodyEl, dataFields.filter((f) => !isSourceField(f.key)), fields);
     if (sortFields.length) {
       this.bodyEl.createDiv({ cls: "pd-config-divider" });
-      this.bodyEl.createDiv({ cls: "pd-config-section-label", text: "Sắp xếp & giới hạn" });
+      this.bodyEl.createDiv({ cls: "pd-config-section-label", text: vt("Sắp xếp & giới hạn") });
       this.renderFieldGroup(this.bodyEl, sortFields, fields);
     }
   }
@@ -367,7 +368,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
           await this.store.addCollection({ id: collectionId, name, entityType: source.kind, source });
         }
         this.cfg = bindEntityToConfig(this.cfg, collectionId);
-        new Notice(`Đã áp dụng nguồn: ${name}`);
+        new Notice(vt("Đã áp dụng nguồn: {name}", { name }));
         this.renderBody(); // nguồn mới ⇒ ensureFieldTypes() đọc lại Schema hiệu lực của Entity mới
       }).open();
     };
@@ -384,7 +385,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
       // AC3 — GỌI bindEntityToConfig(), CẤM tự viết `cfg.collectionId = ...` tay: View cũ thuộc Entity cũ phải bỏ.
       this.cfg = bindEntityToConfig(this.cfg, collection.id);
       this.attachOnSave = attachOnSaveId(this.store, collection.id);
-      new Notice(`Đã chọn Entity: ${collection.name}`);
+      new Notice(vt("Đã chọn Entity: {name}", { name: collection.name }));
       this.renderBody();
     };
     if (this.store) renderEntitySourceField(container, card ?? null, entitySourceCtx(this.store, this.cfg, pick));
@@ -399,11 +400,11 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     };
 
     if (card && this.store) {
-      const change = card.createEl("button", { cls: "pd-source-summary-change", text: "Đổi nguồn" });
+      const change = card.createEl("button", { cls: "pd-source-summary-change", text: vt("Đổi nguồn") });
       change.onclick = (e) => {
         const menu = new Menu();
-        menu.addItem((i) => i.setTitle("Dùng Entity có sẵn…").setIcon("list").onClick(openPicker));
-        menu.addItem((i) => i.setTitle("Tạo nguồn mới…").setIcon("database").onClick(openWizard));
+        menu.addItem((i) => i.setTitle(vt("Dùng Entity có sẵn…")).setIcon("list").onClick(openPicker));
+        menu.addItem((i) => i.setTitle(vt("Tạo nguồn mới…")).setIcon("database").onClick(openWizard));
         menu.showAtMouseEvent(e);
       };
       row.remove();
@@ -413,13 +414,13 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     if (this.store) {
       const pickBtn = row.createEl("button", { cls: "pd-config-connect-btn pd-config-connect-existing" });
       setIcon(pickBtn.createSpan({ cls: "pd-config-connect-ic" }), "list");
-      pickBtn.createSpan({ text: "Dùng Entity có sẵn…" });
+      pickBtn.createSpan({ text: vt("Dùng Entity có sẵn…") });
       pickBtn.onclick = openPicker;
     }
     // Nút 2 — tạo nguồn mới. LUÔN hiện, kể cả vault mới chưa có Entity nào (không cụt đường).
     const newBtn = row.createEl("button", { cls: "pd-config-connect-btn pd-config-connect-new" });
     setIcon(newBtn.createSpan({ cls: "pd-config-connect-ic" }), "database");
-    newBtn.createSpan({ text: this.store ? "Tạo nguồn mới…" : "Kết nối nguồn dữ liệu…" });
+    newBtn.createSpan({ text: this.store ? vt("Tạo nguồn mới…") : vt("Kết nối nguồn dữ liệu…") });
     newBtn.onclick = openWizard;
   }
 
@@ -524,7 +525,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     // Nguồn riêng thắng; chưa có thì mượn nguồn của widget khác trên dashboard (control bộ lọc).
     const resolved = resolveFieldTypesSource(this.cfg, this.store, this.fallbackSourceCfg);
     const entity = resolved.error === undefined ? this.store?.getCollection(resolved.collectionId) : undefined;
-    if (!entity) return void (this.fieldTypesError = resolved.error ?? "Entity không tồn tại");
+    if (!entity) return void (this.fieldTypesError = resolved.error ?? vt("Entity không tồn tại"));
     const schemas = effectiveSchemasFor(this.dataService);
     const read = schemas.read(entity);
     this.fieldTypesError = read.error;
@@ -539,7 +540,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     this.fieldAggs = Object.fromEntries(fields.map((f) => [f.key, f.defaultAgg]));
     // ADR-0003 — role + type đã hoà của Entity: picker dc-* xếp CHỈ SỐ / PHƯƠNG DIỆN / NGÀY theo đây, không tự suy.
     this.fieldMeta = Object.fromEntries(fields.map((f) => [f.key, { type: f.type, role: f.role }]));
-    if (!fields.length) this.fieldTypesError = "nguồn đọc được nhưng không có field nào";
+    if (!fields.length) this.fieldTypesError = vt("nguồn đọc được nhưng không có field nào");
   }
 
   /**
@@ -707,8 +708,8 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
       textInput(field, { value: val, type: "number", onInput: (v) => (this.cfg[f.key] = v === "" ? "" : Number(v)) });
     } else if (f.type === "vault-image") {
       const wrap = field.createDiv({ cls: "pd-cfg-inline" });
-      const inp = textInput(wrap, { value: val, placeholder: "tên-anh.png hoặc https://…", onInput: (v) => (this.cfg[f.key] = v) });
-      const btn = wrap.createDiv({ cls: "pd-cfg-iconbtn", attr: { role: "button", "aria-label": "Chọn ảnh trong vault" } });
+      const inp = textInput(wrap, { value: val, placeholder: vt("tên-anh.png hoặc https://…"), onInput: (v) => (this.cfg[f.key] = v) });
+      const btn = wrap.createDiv({ cls: "pd-cfg-iconbtn", attr: { role: "button", "aria-label": vt("Chọn ảnh trong vault") } });
       setIcon(btn, "image");
       btn.onclick = () => new ImageSuggestModal(this.app, (path) => { this.cfg[f.key] = path; inp.value = path; }).open();
     } else if (f.type === "property-suggest") {
@@ -738,7 +739,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
       try {
         this.cfg = JSON.parse(this.jsonEl.value) as Record<string, unknown>;
       } catch (e) {
-        new Notice("JSON không hợp lệ: " + (e as Error).message);
+        new Notice(vt("JSON không hợp lệ: ") + (e as Error).message);
         return;
       }
     }
@@ -749,7 +750,7 @@ export class WidgetConfigModal extends PdModal implements WidgetConfigHost {
     const unitConflict = this.measureUnitConflict();
     if (unitConflict.length) {
       new Notice(
-        `Không lưu được: các chỉ số đang khác đơn vị (${unitConflict.join(", ")}). Sửa lại cùng đơn vị hoặc bớt bớt chỉ số trước khi lưu.`
+        vt("Không lưu được: các chỉ số đang khác đơn vị ({v0}). Sửa lại cùng đơn vị hoặc bớt bớt chỉ số trước khi lưu.", { v0: unitConflict.join(", ") })
       );
       return;
     }

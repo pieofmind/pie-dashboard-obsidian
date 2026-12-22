@@ -1,5 +1,6 @@
 // Sao lưu toàn bộ dashboard ra một file JSON trong vault và nhập lại kiểu chỉ-thêm (không ghi đè cái đang có).
 import type { PluginData } from "../types";
+import { vt } from "../i18n";
 
 export const BACKUP_FORMAT = "pie-dashboard-backup";
 
@@ -17,7 +18,7 @@ export function buildBackup(data: PluginData, now = new Date()): DashboardBackup
 
 export function parseBackup(raw: unknown): DashboardBackup {
   const b = raw as Partial<DashboardBackup> | null;
-  if (!b || b.format !== BACKUP_FORMAT || !Array.isArray(b.data?.dashboards)) throw new Error("Không phải file sao lưu Pie Dashboard");
+  if (!b || b.format !== BACKUP_FORMAT || !Array.isArray(b.data?.dashboards)) throw new Error(vt("Không phải file sao lưu Pie Dashboard"));
   return b as DashboardBackup;
 }
 

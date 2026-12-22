@@ -4,6 +4,7 @@
 // Chỉ số tuỳ chọn, mặc định chỉ vẽ Chỉ số đầu, các Chỉ số còn lại là dự phòng.
 import type { DataSpec, Measure } from "./source-types";
 import type { AggRow } from "./query";
+import { vt } from "../i18n";
 
 export interface TempMetrics {
   /** Chỉ số (theo vị trí trong spec đã lưu) người xem chọn vẽ. */
@@ -33,7 +34,7 @@ export function metricSpec(spec: DataSpec, config: Record<string, unknown>, temp
 }
 
 /** Tên một Chỉ số để hiện: nhãn tự đặt → nhãn Field → "Số dòng". */
-export const measureName = (m: Measure, fieldLabel: (key: string) => string): string => m.label || (m.prop ? fieldLabel(m.prop) : "Số dòng");
+export const measureName = (m: Measure, fieldLabel: (key: string) => string): string => m.label || (m.prop ? fieldLabel(m.prop) : vt("Số dòng"));
 
 /** [nhỏ nhất, lớn nhất] của Chỉ số chính trên các nhóm; undefined khi không có giá trị số hoặc không có khoảng để kéo. */
 export function sliderBounds(rows: AggRow[]): [number, number] | undefined {

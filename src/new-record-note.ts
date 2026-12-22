@@ -1,5 +1,6 @@
 import { App, Notice, TFile, TFolder, normalizePath } from "obsidian";
 import { type NewRecordPlan, recordNoteText, recordPath, safeRecordName } from "./data/new-record";
+import { vt } from "./i18n";
 
 /* ADR-0009 — nơi DUY NHẤT plugin tạo file trong vault người dùng (ngoài file dashboard).
    Chỉ TẠO note mới; không sửa, không xoá, không ghi đè note có sẵn. */
@@ -12,7 +13,7 @@ export async function ensureFolder(app: App, folder: string): Promise<void> {
     path = path ? `${path}/${part}` : part;
     const hit = app.vault.getAbstractFileByPath(normalizePath(path));
     if (hit instanceof TFolder) continue;
-    if (hit) throw new Error(`"${path}" đang là file, không phải thư mục`);
+    if (hit) throw new Error(vt("\"{path}\" đang là file, không phải thư mục", { path }));
     await app.vault.createFolder(normalizePath(path));
   }
 }
@@ -31,7 +32,7 @@ export async function createRecordNoteSafe(app: App, plan: NewRecordPlan, rawTit
   try {
     return await createRecordNote(app, plan, rawTitle);
   } catch (err) {
-    new Notice(`Không tạo được bản ghi: ${(err as Error).message}`);
+    new Notice(vt("Không tạo được bản ghi: {message}", { message: (err as Error).message }));
     return null;
   }
 }

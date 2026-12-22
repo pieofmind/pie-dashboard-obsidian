@@ -6,6 +6,7 @@ import { svgEl, svgIn } from "./dc-kit";
 import { seriesColor } from "./chart-models";
 import { STATE_COLOR, stateIcon, taskState } from "../views/task-tones";
 import { spreadLabels, type DonutModel } from "./dc-1-models";
+import { vt } from "../i18n";
 
 export const DONUT_STYLES = ["vong", "nua-vong", "trong-tam", "nhan-ngoai", "dong-tam", "tach-cung"] as const;
 export type DonutStyle = (typeof DONUT_STYLES)[number];
@@ -24,7 +25,7 @@ export function pickable(el: Element, key: string, label: string, pick: Pick): v
   (el as HTMLElement).addClass?.("pd-chart-pick", "pd-clickable");
   el.setAttribute("data-value", key);
   el.setAttribute("role", "button");
-  el.setAttribute("aria-label", "Lọc theo " + label);
+  el.setAttribute("aria-label", vt("Lọc theo ") + label);
   (el as HTMLElement).onclick = () => pick(key);
 }
 
@@ -198,7 +199,7 @@ function paintExplode(body: HTMLElement, m: DonutModel, status: boolean, sel?: D
     bind(piece, sg);
   });
   const ft = h(body, "div", "display:flex;justify-content:space-between;font-size:var(--pd-fs-row);color:var(--pd-muted);margin-top:var(--pd-s2)");
-  h(ft, "span", "", `${segs.length} nhóm`);
+  h(ft, "span", "", vt("{length} nhóm", { length: segs.length }));
   mono(h(ft, "span", "", `${m.total} ${m.caption}`));
 }
 

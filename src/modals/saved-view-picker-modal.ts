@@ -2,6 +2,7 @@
 import { App, setIcon } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { CollectionDef, SavedViewDef } from "../types";
+import { vt } from "../i18n";
 
 export class SavedViewPickerModal extends PdModal {
   constructor(
@@ -9,7 +10,7 @@ export class SavedViewPickerModal extends PdModal {
     private views: SavedViewDef[],
     private collections: CollectionDef[],
     private onPick: (viewId: string) => void,
-    private title: string = "Chọn Saved View"
+    private title: string = vt("Chọn Saved View")
   ) {
     super(app);
   }

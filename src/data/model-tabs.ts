@@ -5,6 +5,7 @@ import { ALL_LAYOUT_ID, type ModelLayout } from "./relation-model";
 import { dashboardEntityIds } from "./dashboard-entities";
 import type { RelationDef } from "./relations";
 import type { DashboardDef, SavedViewDef } from "../types";
+import { vt } from "../i18n";
 
 /** Tiền tố id bố cục giữ vị trí thẻ của tab dashboard. */
 export const DASH_TAB_PREFIX = "dash:";
@@ -26,7 +27,7 @@ export function modelTabs(dashboards: DashboardDef[], layouts: ModelLayout[], re
     return allEntityIds.filter((id) => set.has(id));
   };
   return [
-    { id: ALL_LAYOUT_ID, kind: "all", name: "Tất cả Entity", entityIds: allEntityIds },
+    { id: ALL_LAYOUT_ID, kind: "all", name: vt("Tất cả Entity"), entityIds: allEntityIds },
     ...dashboards.map((d): ModelTab => ({ id: DASH_TAB_PREFIX + d.id, kind: "dashboard", name: d.name, entityIds: keep(dashboardEntityIds(d, rels, views)) })),
     ...layouts
       .filter((l) => l.id !== ALL_LAYOUT_ID && !isDashboardTab(l.id) && l.entityIds)
