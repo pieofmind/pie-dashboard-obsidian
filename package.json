@@ -1,6 +1,6 @@
 {
   "name": "pie-dashboard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Build drag-and-drop dashboards in Obsidian from pluggable widgets.",
   "main": "main.js",
   "scripts": {

@@ -1,7 +1,7 @@
 {
   "id": "pie-dashboard",
   "name": "Pie Dashboard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "1.10.0",
   "description": "Build drag-and-drop dashboards from more than 130 widgets, fed by your notes, Bases, Dataview or connected services such as Notion, Airtable and Google Sheets.",
   "author": "Pie of Mind",
