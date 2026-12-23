@@ -2,7 +2,25 @@
 
 Pie Dashboard lets you build drag-and-drop dashboards inside your Obsidian vault. You place widgets on a grid, point them at your notes or at an outside data source, and arrange them the way you want.
 
+![Sales dashboard with KPIs, a revenue chart, a donut chart and a deals board](https://raw.githubusercontent.com/pieofmind/pie-dashboard-obsidian/main/docs/images/sales-dashboard.png)
+
 The interface is in English and Vietnamese. It follows Obsidian's language setting: Vietnamese when Obsidian is set to Tiếng Việt, English otherwise. The three bundled dashboard packs (Study, Life OS, TaskNotes) install in the same language.
+
+## Screenshots
+
+The notes and numbers in these screenshots are sample data.
+
+**Study pack**, light theme: course progress and an assignment calendar.
+
+![Study dashboard with course progress and an assignment calendar](https://raw.githubusercontent.com/pieofmind/pie-dashboard-obsidian/main/docs/images/study-dashboard.png)
+
+**Life OS pack**, dark theme: goals and the wheel of life.
+
+![Life OS dashboard with goals and two radar charts](https://raw.githubusercontent.com/pieofmind/pie-dashboard-obsidian/main/docs/images/life-os-dashboard.png)
+
+**Add a widget** from the searchable list.
+
+![Add Widget dialog with categories and a search box](https://raw.githubusercontent.com/pieofmind/pie-dashboard-obsidian/main/docs/images/add-widget.png)
 
 ## What it does
 
