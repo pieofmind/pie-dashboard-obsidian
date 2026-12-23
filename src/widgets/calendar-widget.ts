@@ -8,7 +8,7 @@ import { sourceFields } from "./life-tracker-pack";
 import { openItem } from "../views/open-item";
 import * as C from "./calendar-models";
 import { loadBound } from "./bound-rows";
-import { vt } from "../i18n";
+import { vt, dayMonth } from "../i18n";
 
 const HOUR_PX = 44;
 const cursorById = new Map<string, string>(); // ngày đang xem của từng widget (giữ qua lần vẽ lại)
@@ -88,7 +88,7 @@ function paintList(box: HTMLElement, cursor: string, today: string, byDay: Map<s
     if (!evs.length) continue;
     any = true;
     const grp = list.createDiv({ cls: "pdw-calw-lgrp" });
-    grp.createDiv({ cls: "pdw-calw-lday" + (d === today ? " is-today" : ""), text: `${C.WEEKDAYS[C.weekdayIdx(d)]} ${Number(d.slice(8))}/${Number(d.slice(5, 7))}` });
+    grp.createDiv({ cls: "pdw-calw-lday" + (d === today ? " is-today" : ""), text: `${C.WEEKDAYS[C.weekdayIdx(d)]} ${dayMonth(d, { pad: false })}` });
     evs.forEach((ev) => eventChip(grp, ev, app, "pdw-calw-ev pdw-calw-lrow"));
   }
   if (!any) {

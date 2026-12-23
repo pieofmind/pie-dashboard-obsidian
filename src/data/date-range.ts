@@ -2,7 +2,7 @@
 // Hàm THUẦN (không DOM, không Obsidian): DataSpec.dateRange → cửa sổ thời gian
 // cụ thể {from, to, buckets} để chart biết vẽ bao nhiêu mốc và lọc từ đâu.
 import type { DateRange, DatePeriod } from "./source-types";
-import { vt } from "../i18n";
+import { vt, dayMonth } from "../i18n";
 
 export interface ResolvedDateRange {
   /** `null` = KHÔNG lọc (mọi thời điểm). */
@@ -87,8 +87,8 @@ export function rangeLabel(range: DateRange | undefined): string {
   const t = parseDayStamp(range.to);
   if (!f || !t) return vt("Tất cả");
   const [a, b] = f <= t ? [f, t] : [t, f];
-  const vn = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-  return vn(a) === vn(b) ? vn(a) : `${vn(a)} – ${vn(b)}`;
+  const [from, to] = [dayMonth(a, { year: true }), dayMonth(b, { year: true })];
+  return from === to ? from : `${from} – ${to}`;
 }
 
 /** Đầu kỳ chứa `d`, đã dịch `offset` kỳ (0 = kỳ này, -1 = kỳ trước). Tuần luôn từ Thứ Hai. */

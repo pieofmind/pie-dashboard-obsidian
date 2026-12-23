@@ -4,7 +4,7 @@
 import type { DataSpec, DateGranularity, DatePeriod, DateRange, FilterClause } from "./source-types";
 import type { AggRow } from "./query";
 import { dayStamp, parseDayStamp, resolveDateRange } from "./date-range";
-import { vt } from "../i18n";
+import { vt, dayMonth, lang } from "../i18n";
 
 export type CompareMode = "off" | "previous" | "yoy";
 export type ComparePeriod = "week" | "month" | "quarter" | "year";
@@ -102,12 +102,12 @@ const WEEKDAY = [vt("Chủ Nhật"), vt("thứ Hai"), vt("thứ Ba"), vt("thứ 
 /** "1–23/11", "1/7–23/8", "thứ Hai 16/11"; năm khác năm của `now` thì ghi thêm năm. */
 export function windowText(w: DayWindow, now: Date): string {
   const { from: a, to: b } = w;
-  const yr = (d: Date) => (d.getFullYear() !== now.getFullYear() ? `/${d.getFullYear()}` : "");
-  const dm = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`;
-  if (dayStamp(a) === dayStamp(b)) return `${WEEKDAY[a.getDay()]} ${dm(a)}${yr(a)}`;
-  if (a.getFullYear() !== b.getFullYear()) return `${dm(a)}/${a.getFullYear()}–${dm(b)}/${b.getFullYear()}`;
-  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${dm(b)}${yr(b)}`;
-  return `${dm(a)}–${dm(b)}${yr(b)}`;
+  const dm = (d: Date, year = false) => dayMonth(d, { year, pad: false });
+  const other = (d: Date) => d.getFullYear() !== now.getFullYear();
+  if (dayStamp(a) === dayStamp(b)) return `${WEEKDAY[a.getDay()]} ${dm(a, other(a))}`;
+  if (a.getFullYear() !== b.getFullYear()) return `${dm(a, true)}–${dm(b, true)}`;
+  if (a.getMonth() !== b.getMonth()) return `${dm(a)}–${dm(b, other(b))}`;
+  return lang() === "en" ? `${dm(a)}–${b.getDate()}${other(b) ? `, ${b.getFullYear()}` : ""}` : `${a.getDate()}–${dm(b, other(b))}`;
 }
 
 /** % chênh, 1 chữ số thập phân. Kỳ trước trống hoặc 0 → null ("—", không 0% hay ∞). */

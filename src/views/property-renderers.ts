@@ -2,6 +2,7 @@ import { CollectionViewConfig } from "../data/source-types";
 import { chip, h, mono } from "../widgets/life-kit";
 import { fmtGrouped } from "../widgets/dc-pure";
 import { formatNumber } from "../data/number-format";
+import { dayMonth } from "../i18n";
 import { STATUS_LABEL, statusLevel, type StatusLevel } from "../data/status-scale";
 
 /** Trạng thái = chấm + chữ (không pill nền màu). Dùng chung cho ô bảng/thẻ và KPI. */
@@ -59,8 +60,7 @@ function pct(value: unknown): number | null {
 export function shortDate(value: unknown): string {
   const date = new Date(String(value));
   if (isNaN(date.getTime())) return `${(value ?? "") as string}`;
-  const dm = `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
-  return date.getFullYear() === new Date().getFullYear() ? dm : `${dm}/${date.getFullYear()}`;
+  return dayMonth(date, { year: date.getFullYear() !== new Date().getFullYear() });
 }
 
 export function valueText(value: unknown): string {

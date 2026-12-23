@@ -6,7 +6,7 @@ import {
   COMPARE_MODE_LABEL, COMPARE_PERIOD_LABEL, COMPARE_PERIODS, compareQuery, effectiveCompare,
   type CompareMode, type ComparePeriod, type CompareSetting,
 } from "../data/compare-period";
-import { vt } from "../i18n";
+import { vt, dayMonth } from "../i18n";
 
 export interface CompareSettingCtx {
   spec: () => DataSpec;
@@ -51,7 +51,7 @@ export function renderCompareSetting(container: HTMLElement, ctx: CompareSetting
   const q = compareQuery([], eff, now, "date");
   new Setting(container)
     .setName(vt("Kỳ"))
-    .setDesc(vt("Tính từ hôm nay ({v0}/{v1}); kỳ đang dở so cùng số ngày: {currentText} {priorText}.", { v0: now.getDate(), v1: now.getMonth() + 1, currentText: q.currentText, priorText: q.priorText }))
+    .setDesc(vt("Tính từ hôm nay ({day}); kỳ đang dở so cùng số ngày: {currentText} {priorText}.", { day: dayMonth(now, { pad: false }), currentText: q.currentText, priorText: q.priorText }))
     .addDropdown((d) => {
       COMPARE_PERIODS.forEach((p) => { d.addOption(p, COMPARE_PERIOD_LABEL[p]); });
       d.setValue(eff.period).onChange((v) => {

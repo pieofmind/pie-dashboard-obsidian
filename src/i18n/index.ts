@@ -53,6 +53,26 @@ export function weekdayShort(i: number): string {
   return vt(VI_WEEKDAY[i], undefined, "weekday");
 }
 
+interface DayOpts { year?: boolean; /** Chỉ bản vi: "08/03" (mặc định) hay "8/3". */ pad?: boolean }
+
+const asDay = (d: Date | string): Date => (typeof d === "string" ? new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : d);
+
+/** Ngày gọn: vi "08/03[/2027]", en "Mar 8[, 2027]" — en dùng tên tháng vì 08/03 người Mỹ đọc là 3 tháng 8. Chuỗi vào là "YYYY-MM-DD…". */
+export function dayMonth(day: Date | string, { year = false, pad = true }: DayOpts = {}): string {
+  const d = asDay(day);
+  if (current === "en") return `${monthShort(d.getMonth() + 1)} ${d.getDate()}${year ? `, ${d.getFullYear()}` : ""}`;
+  const p = (n: number) => String(n).padStart(pad ? 2 : 1, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}${year ? `/${d.getFullYear()}` : ""}`;
+}
+
+/** Khoảng ngày trong một tuần/tháng: vi "08 – 14/03/2027", en "Mar 8 – 14, 2027". */
+export function dayRange(from: Date | string, to: Date | string): string {
+  const [a, b] = [asDay(from), asDay(to)];
+  const sameMonth = a.getMonth() === b.getMonth();
+  if (current === "en") return `${dayMonth(a)} – ${sameMonth ? "" : `${monthShort(b.getMonth() + 1)} `}${b.getDate()}, ${b.getFullYear()}`;
+  return `${sameMonth ? String(a.getDate()).padStart(2, "0") : dayMonth(a)} – ${dayMonth(b, { year: true })}`;
+}
+
 /** Đơn vị giờ/phút viết tắt trong thời lượng ("7g 24p" / "7h 24m"). */
 export const unitH = (): string => (current === "vi" ? "g" : "h");
 export const unitM = (): string => (current === "vi" ? "p" : "m");

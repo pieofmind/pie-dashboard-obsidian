@@ -2477,7 +2477,7 @@
   "Tính sau khi gộp, theo thứ tự hàng đang sắp xếp và riêng từng nhóm Breakdown. Dòng \"Khác\" không tham gia. % trên tổng chọn ở phép gộp.": "Calculated after aggregating, in the current row sort order and separately for each Breakdown group. The \"Other\" row is excluded. Choose % of total in the aggregation.",
   "Tính trên Chỉ số đầu, theo dữ liệu đang lọc. Mục tiêu để trống giá trị thì lấy ngưỡng Tốt của Chỉ số.": "Calculated on the first measure, using the filtered data. A target with no value uses the measure's Good threshold.",
   "Tính từ ": "Computed from ",
-  "Tính từ hôm nay ({v0}/{v1}); kỳ đang dở so cùng số ngày: {currentText} {priorText}.": "Counted from today ({v0}/{v1}); the unfinished period is compared over the same number of days: {currentText} {priorText}.",
+  "Tính từ hôm nay ({day}); kỳ đang dở so cùng số ngày: {currentText} {priorText}.": "Counted from today ({day}); the unfinished period is compared over the same number of days: {currentText} {priorText}.",
   "Tóm tắt Wikipedia": "Wikipedia summary",
   "Tóm tắt thông minh": "Smart summary",
   "Tóm tắt tự động": "Auto summary",

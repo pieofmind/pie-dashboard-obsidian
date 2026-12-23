@@ -6,7 +6,7 @@ import { dashboardEntityIds } from "./data/dashboard-entities";
 import type { DataSourceDef } from "./data/source-types";
 import type { DashboardDef, SavedViewDef } from "./types";
 import type { RelationDef } from "./data/relations";
-import { vt } from "./i18n";
+import { vt, dayMonth } from "./i18n";
 
 export type FreshLineState = { kind: "open" | "fresh" | "off"; at: number } | null;
 
@@ -27,7 +27,7 @@ export function clockText(t: number, now: number = Date.now()): string {
   const n = new Date(now);
   const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const sameDay = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
-  return sameDay ? hm : `${hm} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return sameDay ? hm : `${hm} ${dayMonth(d)}`;
 }
 
 type DataLike = Pick<CollectionService, "remoteStatus" | "onRemoteStatus" | "refreshRemote" | "isRemoteSource">;

@@ -5,12 +5,12 @@ import type { WidgetDef, WidgetField } from "../registry";
 import { deriveSourceTag, SOURCE_FIELD, hasBinding } from "../registry";
 import type { CollectionItem } from "../data/source-types";
 import { goalRowsFromItems } from "../data/goal-radar-map";
-import { toLocalYmd, offsetLocalYmd } from "../data/local-date";
+import { periodFraction, toLocalYmd, offsetLocalYmd } from "../data/local-date";
 import { hueRole } from "./chart-models";
 import { chip, h, icon, lifeCard, mono, str } from "./life-kit";
 import { str as toText } from "../data/json-read";
 import { loadBound } from "./bound-rows";
-import { vt, weekdayShort } from "../i18n";
+import { vt, weekdayShort, dayMonth, dayRange } from "../i18n";
 
 const INSET = "var(--pd-card-2)";
 
@@ -75,9 +75,7 @@ const DEFAULT_GOALS: GoalRow[] = [
 
 /** % thời gian đã qua của năm hiện tại (dòng "Đã qua 63% thời gian của năm" của prototype — tính thật). */
 function yearElapsedPercent(now = new Date()): number {
-  const start = new Date(now.getFullYear(), 0, 1).getTime();
-  const end = new Date(now.getFullYear() + 1, 0, 1).getTime();
-  return Math.round(((now.getTime() - start) / (end - start)) * 100);
+  return Math.floor(periodFraction("year", now) * 100);
 }
 
 function parseGoals(input: unknown): GoalRow[] {
@@ -239,7 +237,7 @@ export const reminderEventsWidget: WidgetDef = {
         const row = h(list, "div", `display:flex;align-items:center;gap:10px;padding:8px 0;${i ? "border-top:1px solid var(--pd-hair)" : ""}`);
         icon(row, "bell", 15, `color:${tone}`);
         h(row, "span", "flex:1;font-size:12.5px", ev.text);
-        if (day) mono(h(row, "span", "font-size:10.5px;color:var(--pd-faint)", `${day.slice(8, 10)}/${day.slice(5, 7)}`));
+        if (day) mono(h(row, "span", "font-size:10.5px;color:var(--pd-faint)", dayMonth(day)));
         else if (ev.date) mono(h(row, "span", "font-size:10.5px;color:var(--pd-faint)", ev.date));
         const cell = h(row, "span", "min-width:58px;flex:none;display:flex;justify-content:flex-end");
         if (left !== null) chip(cell, left === 0 ? vt("Hôm nay") : left < 0 ? vt("Quá {v0} ngày", { v0: -left }) : vt("{left} ngày", { left }), tone, "white-space:nowrap");
@@ -381,14 +379,6 @@ function statusTone(status: string | undefined): string {
   return "var(--pd-muted)";
 }
 
-/** "16 – 22/11/2026" (khác tháng: "28/11 – 04/12/2026") như thiết kế. */
-function fmtRange(monday: Date, sunday: Date): string {
-  const dd = (d: Date) => String(d.getDate()).padStart(2, "0");
-  const mm = (d: Date) => String(d.getMonth() + 1).padStart(2, "0");
-  const left = monday.getMonth() === sunday.getMonth() ? dd(monday) : `${dd(monday)}/${mm(monday)}`;
-  return `${left} – ${dd(sunday)}/${mm(sunday)}/${sunday.getFullYear()}`;
-}
-
 /** Dữ liệu mẫu khớp mockup academicHTML() — dùng khi chưa cấu hình/không có nguồn khớp tuần. */
 function sampleAcademicItems(): CollectionItem[] {
   const monday = startOfWeek(new Date());
@@ -478,7 +468,7 @@ export const academicCalendarWidget: WidgetDef = {
       base.setDate(base.getDate() + weekOffset * 7);
       const monday = startOfWeek(base);
       const today = ymd(new Date());
-      range.setText(fmtRange(monday, new Date(monday.getTime() + 6 * 86400000)));
+      range.setText(dayRange(monday, new Date(monday.getTime() + 6 * 86400000)));
 
       const byDay = new Map<string, CollectionItem[]>();
       for (const it of items) {
@@ -540,21 +530,6 @@ export const academicCalendarWidget: WidgetDef = {
 /* ---------- period-progress (Year / Month / Week) ---------- */
 
 const PERIOD_LABELS: Record<string, string> = { year: "Year", month: "Month", week: "Week", day: "Day" };
-
-function periodFraction(key: string, d: Date): number {
-  const dayF = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
-  if (key === "day") return dayF;
-  if (key === "week") return (((d.getDay() + 6) % 7) + dayF) / 7;
-  if (key === "month") {
-    const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    return (d.getDate() - 1 + dayF) / dim;
-  }
-  // year
-  const y = d.getFullYear();
-  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-  const doy = (d.getTime() - new Date(y, 0, 0).getTime()) / 86400000;
-  return doy / (leap ? 366 : 365);
-}
 
 /** E5b — Progress kỳ: thanh bar 15px (bar trái flex + nhãn phải), live 1s. Khớp mockup sb-prog. */
 export const periodProgressWidget: WidgetDef = {

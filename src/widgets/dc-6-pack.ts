@@ -6,7 +6,7 @@ import { chip, h, lifeCard, titleOr, mono, str } from "./life-kit";
 import { linkAction } from "./link-action";
 import { INSET, MLAB, bindItems, dcFields, empty, propField, svgEl, svgIn } from "./dc-kit";
 import * as M from "./dc-6-models";
-import { vt } from "../i18n";
+import { vt, dayMonth } from "../i18n";
 
 /* ============================================================
    Data & Charts — thẻ 40–45 của gallery (wSunburst/wSlicer/wSankey/
@@ -117,7 +117,7 @@ function slicerLive(body: HTMLElement, c: Record<string, unknown>, ctx: WidgetCt
     checks: o.checkProp ? M.distinctOf(items, o.checkProp) : [],
     dateLabel: o.dateProp ? str(c.dateLabel, vt("Khoảng ngày")) : "",
     state,
-    rangeText: state.days === null ? vt("Tất cả ngày") : `${M.ddmm(M.addDaysYmd(today, -(state.days - 1)))} → ${M.ddmm(today)}`,
+    rangeText: state.days === null ? vt("Tất cả ngày") : `${dayMonth(M.addDaysYmd(today, -(state.days - 1)))} → ${dayMonth(today)}`,
   });
   const set = (s: M.SlicerState) => {
     ctx.setFilterGroup?.(ownerId, M.slicerClauses(s, o, today));

@@ -25,7 +25,7 @@ import { paintLine } from "./dc-2-pack";
 import { paintArea } from "./dc-4-pack";
 import { deltaOf, type Delta } from "../data/compare-period";
 import { paintDelta } from "./compare-delta";
-import { vt, monthShort } from "../i18n";
+import { vt, monthShort, dayMonth } from "../i18n";
 
 export const LINE_STYLES = ["area", "card", "stacked", "spark", "rows"] as const;
 type LineStyle = (typeof LINE_STYLES)[number];
@@ -121,7 +121,6 @@ function fillWindow(rows: AggRow[], n: number, g: DateGranularity, measures: Mea
 }
 
 const monthLabel = (ym: string) => monthShort(Number(ym.slice(5)));
-const dayLabel = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
 
 /* ---------- Mô hình từng Kiểu dáng ---------- */
 
@@ -164,7 +163,7 @@ function stackedGroups(rows: AggRow[], n: number, g: DateGranularity, top: numbe
   return {
     keys,
     group: {
-      periods: keys.map(g === "month" ? monthLabel : dayLabel),
+      periods: keys.map(g === "month" ? monthLabel : (d: string) => dayMonth(d)),
       series: names.map((name) => ({ name, values: keys.map((k) => inRange.find((r) => r.breakdown === name && r.dimension === k)?.values[0] ?? 0) })),
     },
   };
@@ -204,7 +203,7 @@ function lineModel(rows: AggRow[], ctx: ChartModelCtx): ModelResult<LineModel> {
     const values = fillWindow(rows, days, g, ctx.spec.measures.slice(0, 1)).map((r) => r.values[0] ?? 0);
     if (!values.some((v) => v)) return allNull;
     const step = (days - 1) / 4;
-    const labels = [0, 1, 2, 3, 4].map((k) => ({ i: k * step, text: (g === "month" ? monthLabel : dayLabel)(keys[Math.round(k * step)]) }));
+    const labels = [0, 1, 2, 3, 4].map((k) => ({ i: k * step, text: (g === "month" ? monthLabel : dayMonth)(keys[Math.round(k * step)]) }));
     return { kind: "ok", model: { style, values, labels } };
   }
   if (style === "stacked") {
@@ -260,10 +259,9 @@ function lineAreaSvg(series: SeriesModel[], days: number, granularity: DateGranu
   const refPaths = refSvg(refs, w, h, scale);
   const today = new Date();
   const start = periodStart(days, granularity);
-  const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
   // Đang phóng: nhãn hai đầu lấy từ khoá mốc ("YYYY-MM" → MM/YYYY, "YYYY-MM-DD" → DD/MM).
-  const keyText = (k: string) => (k.length === 7 ? `${k.slice(5)}/${k.slice(0, 4)}` : dayLabel(k));
-  const [fromText, toText] = zoomKeys ? [keyText(zoomKeys[0]), keyText(zoomKeys[zoomKeys.length - 1])] : [fmt(start), fmt(today)];
+  const keyText = (k: string) => (k.length === 7 ? `${k.slice(5)}/${k.slice(0, 4)}` : dayMonth(k));
+  const [fromText, toText] = zoomKeys ? [keyText(zoomKeys[0]), keyText(zoomKeys[zoomKeys.length - 1])] : [dayMonth(start), dayMonth(today)];
   return `<svg viewBox="0 0 ${w} ${h + 20}" class="pdw-linearea-svg" preserveAspectRatio="none" aria-hidden="true">
     ${refPaths}
     ${paths}

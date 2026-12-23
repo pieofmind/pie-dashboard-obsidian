@@ -334,7 +334,8 @@
 .pd-chip-p5 { background: color-mix(in srgb, var(--pd-t5) 40%, transparent); color: var(--text-muted); }
 /* Trạng thái = chấm + chữ, không pill nền (ADR-0011). */
 .pd-chip-amber, .pd-chip-red, .pd-chip-green { background: none; padding-left: 0; display: inline-flex; align-items: center; gap: 5px; }
-.pd-chip-amber::before, .pd-chip-red::before, .pd-chip-green::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+/* .pdw-lp-status đã tự vẽ chấm (life-kit chip). */
+.pd-chip-amber:not(.pdw-lp-status)::before, .pd-chip-red:not(.pdw-lp-status)::before, .pd-chip-green:not(.pdw-lp-status)::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .pd-chip-amber { color: var(--pd-warn); }
 .pd-chip-red { color: var(--pd-bad); }
 .pd-chip-green { color: var(--pd-ok); }

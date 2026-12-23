@@ -2,6 +2,7 @@
 // Nav mặc định TỰ liệt kê dashboard (bấm = chuyển); cấu hình được với hành động note/command/url.
 import { linkAction, type LinkActionResult } from "./link-action";
 import { str as toText } from "../data/json-read";
+import { periodFraction } from "../data/local-date";
 
 export interface NavItemCfg {
   label?: string;
@@ -227,13 +228,6 @@ export function itemKind(item: NavItemCfg | null | undefined): NavRowKind {
 
 /** % đã qua của Năm / Quý / Tuần (tuần bắt đầu thứ Hai), 0–100. */
 export function periodProgress(d: Date): [number, number, number] {
-  const frac = (a: Date, b: Date) => Math.round(((d.getTime() - a.getTime()) / (b.getTime() - a.getTime())) * 100);
-  const y = d.getFullYear();
-  const q = Math.floor(d.getMonth() / 3) * 3;
-  const mon = new Date(y, d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
-  return [
-    frac(new Date(y, 0, 1), new Date(y + 1, 0, 1)),
-    frac(new Date(y, q, 1), new Date(y, q + 3, 1)),
-    frac(mon, new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7)),
-  ];
+  const pct = (key: string) => Math.floor(periodFraction(key, d) * 100);
+  return [pct("year"), pct("quarter"), pct("week")];
 }

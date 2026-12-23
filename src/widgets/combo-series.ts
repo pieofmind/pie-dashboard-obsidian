@@ -8,7 +8,7 @@ import { DC_AGGS, type CollectionItem } from "../data/source-types";
 import { addDays, itemDay, lastMonths, readNum } from "../data/day-series";
 import { groupLabel } from "../data/aggregate";
 import { formatCompact, formatEn } from "../data/format-number";
-import { monthShort } from "../i18n";
+import { monthShort, dayMonth } from "../i18n";
 
 /** Dùng CHUNG danh sách phép tính của dc-* (source-types) — cấm chép bản sao (guard verify:agg-registry). */
 export type ComboAgg = (typeof DC_AGGS)[number];
@@ -78,8 +78,6 @@ function reduce(group: CollectionItem[], prop: string, agg: ComboAgg): number {
   }
 }
 
-const dm = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
-
 /** Thứ Hai của tuần chứa `ymd` (tính trên chuỗi ngày, không qua múi giờ). */
 function mondayOf(ymd: string): string {
   const dow = new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)).getDay(); // 0 = CN
@@ -97,7 +95,7 @@ export function periodKeys(today: string, g: ComboGranularity, n: number): { key
   const step = g === "week" ? 7 : 1;
   return Array.from({ length: n }, (_, i) => {
     const k = addDays(last, -step * (n - 1 - i));
-    return { key: k, label: dm(k) };
+    return { key: k, label: dayMonth(k) };
   });
 }
 

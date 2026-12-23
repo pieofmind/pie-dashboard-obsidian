@@ -13,7 +13,7 @@ import { DRAFT_ID, userThemes } from "./theme-store";
 import { applyThemeSurface, getThemePreset } from "./themes";
 import type { DashboardView } from "./view";
 import { openDashboardSwitcher } from "./view-switcher";
-import { locale, vt } from "./i18n";
+import { locale, vt, lang } from "./i18n";
 
 /** Obsidian đang ở theme tối? (class do chính Obsidian gắn lên body). */
 export function obsidianIsDark(dv: DashboardView): boolean {
@@ -144,7 +144,7 @@ export function renderSidebar(dv: DashboardView, root: HTMLElement): void {
   const upd = () => {
     const d = new Date();
     time.setText(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
-    date.setText(d.toLocaleDateString(locale(), { weekday: "long", day: "2-digit", month: "2-digit" }));
+    date.setText(d.toLocaleDateString(locale(), { weekday: "long", day: "2-digit", month: lang() === "en" ? "short" : "2-digit" }));
     periodProgress(d).forEach((pct, i) => {
       const C = 2 * Math.PI * RINGS[i][1];
       arcs[i].setAttr("stroke-dasharray", `${(C * pct) / 100} ${C}`);

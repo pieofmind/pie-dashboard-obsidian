@@ -5,7 +5,7 @@ import { svgEl, svgIn } from "./dc-kit";
 import { h } from "./life-kit";
 import { categoryColor } from "./chart-models";
 import type { BoxStat, Fmt, MosaicModel, ParetoModel, SpcModel, StackModel, TrendModel } from "./stat-models";
-import { locale, vt } from "../i18n";
+import { vt, dayMonth } from "../i18n";
 
 type Svg = SVGSVGElement;
 const AX = { "font-size": 10, fill: "var(--pd-faint)", "font-family": "var(--font-mono)" };
@@ -234,19 +234,19 @@ export function drawGantt(s: Svg, W: number, H: number, tasks: GanttTask[], t0: 
   for (let d = 0; d <= spanDays; d += step) {
     const xx = x(t0 + d * DAY), dt = new Date(t0 + d * DAY);
     svgEl(s, "line", { x1: xx, x2: xx, y1: T - 4, y2: B, stroke: "var(--pd-hair)" });
-    if ((d / step) % Math.max(1, Math.ceil(54 / Math.max(1, x(t0 + step * DAY) - x(t0)))) === 0) svgEl(s, "text", { x: xx + 3, y: T - 8, ...AX }, `${dt.getDate()}/${dt.getMonth() + 1}`);
+    if ((d / step) % Math.max(1, Math.ceil(54 / Math.max(1, x(t0 + step * DAY) - x(t0)))) === 0) svgEl(s, "text", { x: xx + 3, y: T - 8, ...AX }, dayMonth(dt, { pad: false }));
   }
   tasks.forEach((t, i) => {
     const yc = T + bh * i + bh / 2, hh = Math.min(16, bh * 0.55);
     svgEl(s, "text", { x: L - 8, y: yc + 4, "text-anchor": "end", ...LBL }, fit(t.label, L - 8));
     if (t.milestone) {
-      tip(svgEl(s, "path", { d: `M${x(t.end)},${yc - 7}l7,7l-7,7l-7,-7z`, fill: "var(--pd-warn)" }), vt("{label} — mốc {v1}", { label: t.label, v1: new Date(t.end).toLocaleDateString(locale()) }));
+      tip(svgEl(s, "path", { d: `M${x(t.end)},${yc - 7}l7,7l-7,7l-7,-7z`, fill: "var(--pd-warn)" }), vt("{label} — mốc {v1}", { label: t.label, v1: dayMonth(new Date(t.end), { year: true, pad: false }) }));
       return;
     }
     const x0 = x(t.start), w = Math.max(hh, x(t.end) - x0);
     svgEl(s, "rect", { x: x0, y: yc - hh / 2, width: w, height: hh, rx: hh / 2, fill: tint(ACCENT, 22) });
     const done = svgEl(s, "rect", { x: x0, y: yc - hh / 2, width: Math.max(t.p ? hh : 0, w * t.p), height: hh, rx: hh / 2, fill: t.late ? "var(--pd-bad)" : ACCENT });
-    tip(done, vt("{label}: {start} → {end} · xong {pct}%", { label: t.label, start: new Date(t.start).toLocaleDateString(locale()), end: new Date(t.end).toLocaleDateString(locale()), pct: Math.round(t.p * 100) }) + (t.late ? vt(" · trễ so tiến độ") : ""));
+    tip(done, vt("{label}: {start} → {end} · xong {pct}%", { label: t.label, start: dayMonth(new Date(t.start), { year: true, pad: false }), end: dayMonth(new Date(t.end), { year: true, pad: false }), pct: Math.round(t.p * 100) }) + (t.late ? vt(" · trễ so tiến độ") : ""));
     svgEl(s, "text", { x: x0 + w + 6, y: yc + 4, ...AX, fill: "var(--pd-muted)" }, `${Math.round(t.p * 100)}%`);
   });
   if (today >= t0 && today <= t1) {

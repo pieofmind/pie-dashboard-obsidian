@@ -1,4 +1,4 @@
-import { locale, vt } from "../i18n";
+import { locale, vt, dayMonth, lang } from "../i18n";
 // Trả lời nhanh của thanh tìm kiếm: đồng xu/xúc xắc/số ngẫu nhiên, ngày tháng, giờ nơi khác (hàm thuần),
 // cùng cách nhận câu hỏi thời tiết / cổ phiếu (gọi mạng ở search-pack).
 
@@ -28,10 +28,8 @@ export const CITY_TZ: Record<string, [string, string]> = {
   "sao paulo": [vt("São Paulo"), "America/Sao_Paulo"], utc: ["UTC", "UTC"],
 };
 
-const p2 = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
 const DOW = [vt("Chủ nhật"), vt("Thứ Hai"), vt("Thứ Ba"), vt("Thứ Tư"), vt("Thứ Năm"), vt("Thứ Sáu"), vt("Thứ Bảy")];
-const dayLabel = (d: Date) => `${DOW[d.getDay()]}, ${ymd(d)}`;
+const dayLabel = (d: Date) => `${DOW[d.getDay()]}, ${dayMonth(d, { year: true })}`;
 const DAY = 86400000;
 const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
@@ -94,7 +92,7 @@ export function worldTimeAnswer(raw: string, now: Date): Answer | null {
   const city = m ? CITY_TZ[m[1].trim()] : undefined;
   if (!city) return null;
   const t = new Intl.DateTimeFormat(locale(), { timeZone: city[1], hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
-  const day = new Intl.DateTimeFormat(locale(), { timeZone: city[1], weekday: "long", day: "2-digit", month: "2-digit" }).format(now);
+  const day = new Intl.DateTimeFormat(locale(), { timeZone: city[1], weekday: "long", day: "2-digit", month: lang() === "en" ? "short" : "2-digit" }).format(now);
   return { kind: "worldtime", expr: vt("Giờ ở {v0}", { v0: city[0] }), value: `${t} · ${day}` };
 }
 

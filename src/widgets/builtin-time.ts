@@ -10,23 +10,10 @@ import { periodBars, periodRows, timetable } from "./workspace-render";
 import { loadBound } from "./bound-rows";
 import { timetableRowsFromItems } from "../data/manual-data-migration";
 import { isUrl, resolveVaultImage } from "./builtin-media";
-import { vt } from "../i18n";
+import { periodFraction } from "../data/local-date";
+import { vt, dayMonth } from "../i18n";
 
 const CLOCK_PERIOD_LABELS: Record<string, string> = { year: "Year", month: "Month", week: "Week", day: "Day" };
-
-function clockPeriodFraction(key: string, d: Date): number {
-  const dayF = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
-  if (key === "day") return dayF;
-  if (key === "week") return (((d.getDay() + 6) % 7) + dayF) / 7;
-  if (key === "month") {
-    const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    return (d.getDate() - 1 + dayF) / dim;
-  }
-  const y = d.getFullYear();
-  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-  const doy = (d.getTime() - new Date(y, 0, 0).getTime()) / 86400000;
-  return doy / (leap ? 366 : 365);
-}
 
 /** Toạ độ trên vòng tròn (0° = 12 giờ) — polar() của prototype. */
 function clockPolar(cx: number, cy: number, r: number, deg: number): [number, number] {
@@ -149,10 +136,10 @@ export const clockWidget: WidgetDef = {
         digT!.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + (faceHands ? ":" + pad(d.getSeconds()) : "");
         digS?.setText(":" + pad(d.getSeconds()));
         // Ngày THẬT hôm nay, live theo tick — nhãn cấu hình thay dòng ngày nếu có.
-        digD!.setText((c.label as string) || (rail ? `${VI_WEEKDAYS[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` : vt("{v0}, {v1} tháng {v2} {v3}", { v0: VI_WEEKDAYS[d.getDay()], v1: d.getDate(), v2: d.getMonth() + 1, v3: d.getFullYear() })));
+        digD!.setText((c.label as string) || (rail ? `${VI_WEEKDAYS[d.getDay()]}, ${dayMonth(d, { year: true, pad: false })}` : vt("{v0}, {v1} tháng {v2} {v3}", { v0: VI_WEEKDAYS[d.getDay()], v1: d.getDate(), v2: d.getMonth() + 1, v3: d.getFullYear() })));
       }
       progRows.forEach(({ key, fill, pct: lbl }) => {
-        const pct = Math.min(100, Math.max(0, clockPeriodFraction(key, d) * 100));
+        const pct = Math.min(100, Math.max(0, periodFraction(key, d) * 100));
         fill.style.width = pct.toFixed(1) + "%";
         lbl.setText(`${Math.floor(pct)}%`);
       });

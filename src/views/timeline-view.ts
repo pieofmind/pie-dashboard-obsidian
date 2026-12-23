@@ -3,6 +3,7 @@ import { CollectionItem, CollectionViewConfig } from "../data/source-types";
 import { openItem } from "./open-item";
 import { statusTone } from "./property-renderers";
 import { chip, h, mono } from "../widgets/life-kit";
+import { dayMonth } from "../i18n";
 
 function itemTime(it: CollectionItem, view: CollectionViewConfig): number {
   const prop = view.dateProp || "date";
@@ -13,8 +14,7 @@ function itemTime(it: CollectionItem, view: CollectionViewConfig): number {
 
 function formatDate(ts: number): string {
   if (ts === Number.MAX_SAFE_INTEGER) return "—";
-  const d = new Date(ts);
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return dayMonth(new Date(ts));
 }
 
 /** Render CollectionItem[] thành timeline dọc theo date/dateProp. */

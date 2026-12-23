@@ -2,7 +2,7 @@ import type { WidgetDef } from "../registry";
 import { animPaused } from "../prefs";
 import { h, lifeCard, mono, str } from "./life-kit";
 import { str as toText } from "../data/json-read";
-import { locale, vt } from "../i18n";
+import { locale, vt, dayMonth } from "../i18n";
 
 /* ============================================================
    S2.3 — Time pack (4 widget đồng hồ/thời gian)
@@ -47,7 +47,7 @@ export const countdownWidget: WidgetDef = {
     const head = h(body, "div", "font-size:12.5px;color:var(--pd-muted);margin-bottom:12px");
     head.appendText(vt("Đến "));
     h(head, "b", "color:var(--pd-text)", label);
-    head.appendText(` · ${pad2(target.getDate())}/${pad2(target.getMonth() + 1)}/${target.getFullYear()}`);
+    head.appendText(` · ${dayMonth(target, { year: true })}`);
     const row = h(body, "div", "display:flex;gap:9px");
     const box = (l: string) => {
       const b = h(row, "div", `flex:1;text-align:center;background:${INSET};border:1px solid var(--pd-card-border);border-radius:var(--pd-radius-sm);padding:12px 4px`);

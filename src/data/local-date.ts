@@ -14,6 +14,19 @@ export function toLocalYmd(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** Phần đã qua (0–1) của năm/tháng/tuần (từ thứ Hai)/ngày chứa `d`. In % thì làm tròn XUỐNG: chưa hết kỳ thì chưa 100%. */
+export function periodFraction(key: string, d: Date): number {
+  const [y, m, day] = [d.getFullYear(), d.getMonth(), d.getDate()];
+  const mon = day - ((d.getDay() + 6) % 7);
+  const [from, to] =
+    key === "day" ? [new Date(y, m, day), new Date(y, m, day + 1)]
+    : key === "week" ? [new Date(y, m, mon), new Date(y, m, mon + 7)]
+    : key === "month" ? [new Date(y, m, 1), new Date(y, m + 1, 1)]
+    : key === "quarter" ? [new Date(y, m - (m % 3), 1), new Date(y, m - (m % 3) + 3, 1)]
+    : [new Date(y, 0, 1), new Date(y + 1, 0, 1)];
+  return (d.getTime() - from.getTime()) / (to.getTime() - from.getTime());
+}
+
 /** Hôm nay theo lịch địa phương, dạng `YYYY-MM-DD`. */
 export function todayLocalYmd(): string {
   return toLocalYmd(new Date());

@@ -1,7 +1,7 @@
 // Thanh tìm kiếm: phân loại câu gõ + tính nhẩm + tỷ giá + URL Wikipedia. Hàm thuần, test trong Node.
 import { formatEn } from "../data/format-number";
 import { evalCalc } from "./calc-eval";
-import { vt } from "../i18n";
+import { vt, dayMonth } from "../i18n";
 
 export type SearchQuery =
   | { kind: "empty" }
@@ -163,7 +163,7 @@ export function histLabel(at: number, now: number): string {
   if (diff <= 0) return `${p2(a.getHours())}:${p2(a.getMinutes())}`;
   if (diff === 1) return vt("hôm qua");
   if (diff < 7) return DAYS[a.getDay()];
-  return `${p2(a.getDate())}/${p2(a.getMonth() + 1)}`;
+  return dayMonth(a);
 }
 
 /** Đưa câu vừa tìm lên đầu lịch sử, bỏ trùng, giữ tối đa `max`. */

@@ -107,8 +107,6 @@ export function slicerFromClauses(cl: FilterClause[], o: { chipProp: string; che
 export function addDaysYmd(ymd: string, n: number): string {
   return addDays(ymd, n);
 }
-/** "2026-07-01" → "01/07". */
-export const ddmm = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
 
 /* ---------- 42. Sankey: nguồn → đích ---------- */
 export interface SankeyModel { src: [string, number][]; dst: [string, number][]; flows: number[][] }
