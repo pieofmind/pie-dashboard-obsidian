@@ -17,9 +17,11 @@ The interface is in English and Vietnamese. It follows Obsidian's language setti
 
 ## Getting started
 
-1. Enable the plugin, then open it from the ribbon icon or with the command "Pie Dashboard: Mở trang chính" (open the main page).
-2. Pick a template, or start from an empty dashboard.
+1. Enable the plugin, then open it from the ribbon icon or with the command "Pie Dashboard: Open home page".
+2. Install a dashboard pack, pick a template, or start from an empty dashboard.
 3. Switch to Edit mode to add widgets. Each widget has its own settings panel, where you choose its data source.
+
+For a short tour inside the app, run the command "Pie Dashboard: Quick tour". The full user guide is available in [English](docs/user-guide.md) and [Vietnamese](docs/user-guide.vi.md).
 
 ## Files it writes
 
