@@ -229,12 +229,17 @@ export class StoreCore {
     // Chế độ file: data.json cố ý không có dashboard — DashboardFileSync nạp từ note sau onLayoutReady.
     if (this.data.dashboards.length === 0 && !this.isFileMode()) {
       const physical = await this.readPhysicalData();
-      if (this.isDegradedPhysical(physical)) {
-        // (c) File có nội dung thực nhưng không ra dashboard = hỏng → khôi phục từ .bak.
-        await this.recoverFromBackup();
+      const backup = await this.readBackup();
+      if (physical === null) {
+        this.useWithoutWriting(backup);
         return;
       }
-      // First-run thật (không file / file rỗng): tạo dashboard mặc định như cũ.
+      // (c) File hỏng, HOẶC rỗng/mất mà còn .bak tốt (app tắt giữa lúc ghi): không phải cài mới → khôi phục.
+      if (backup || this.isDegradedPhysical(physical)) {
+        await this.recoverFromBackup(backup, physical);
+        return;
+      }
+      // First-run thật (không file / file rỗng, không có .bak): tạo dashboard mặc định như cũ.
       const seed = defaultDashboardSeed();
       const first: DashboardDef = {
         ...StoreCore.newDashboard(vt("Trung tâm điều hành")),
@@ -287,15 +292,15 @@ export class StoreCore {
     }
   }
 
-  /** Đọc nội dung data.json vật lý trên đĩa; lỗi/không có → "" (best-effort). */
-  protected async readPhysicalData(): Promise<string> {
+  /** Đọc nội dung data.json vật lý trên đĩa; không có → "", có mà đọc lỗi → null (dữ liệu có thể còn nguyên). */
+  protected async readPhysicalData(): Promise<string | null> {
     try {
       const adapter = this.plugin.app.vault.adapter;
       const dataPath = `${this.dataDir()}/data.json`;
       return (await adapter.exists(dataPath)) ? await adapter.read(dataPath) : "";
     } catch (err) {
       console.warn("[PieDashboard] read physical data.json failed", err);
-      return "";
+      return null;
     }
   }
 
@@ -317,36 +322,38 @@ export class StoreCore {
     }
   }
 
+  /** Bản .bak dùng được (≥1 dashboard, hoặc chế độ file); không có/hỏng → null. */
+  protected async readBackup(): Promise<PluginData | null> {
+    try {
+      const adapter = this.plugin.app.vault.adapter;
+      const bakPath = `${this.dataDir()}/data.json.bak`;
+      if (!(await adapter.exists(bakPath))) return null;
+      const migrated = migrate(JSON.parse(await adapter.read(bakPath)));
+      return migrated.dashboards.length > 0 || migrated.dashboardStorage === "files" ? migrated : null;
+    } catch (err) {
+      console.warn("[PieDashboard] backup parse failed", err);
+      return null;
+    }
+  }
+
+  /** data.json có trên đĩa mà đọc không được: chạy bằng .bak trong bộ nhớ, KHÔNG ghi gì cả phiên để giữ file gốc. */
+  protected useWithoutWriting(backup: PluginData | null): void {
+    this.degraded = true;
+    this.data = backup ?? StoreCore.empty();
+    new Notice(vt("Pie Dashboard: không đọc được data.json. Phiên này không lưu thay đổi để giữ nguyên file — hãy khởi động lại Obsidian."), 0);
+  }
+
   /**
-   * DEGRADED recovery: data.json hỏng nhưng file có nội dung.
+   * DEGRADED recovery: data.json hỏng, rỗng hoặc mất.
    * - Nếu .bak hợp lệ (≥1 dashboard): chép file hỏng sang .corrupt (forensics), nạp .bak, vá lại data.json.
    *   Đặt backedUpThisSession=true để persist KHÔNG chép bản rác đè .bak tốt.
    * - Nếu .bak không hợp lệ/không có: KHÔNG tạo default, KHÔNG persist, đặt cờ degraded để chặn mọi ghi đè.
    */
-  protected async recoverFromBackup(): Promise<void> {
-    const dir = this.dataDir();
-    const adapter = this.plugin.app.vault.adapter;
-    const bakPath = `${dir}/data.json.bak`;
-    const dataPath = `${dir}/data.json`;
-
-    let recovered: PluginData | null = null;
-    try {
-      if (await adapter.exists(bakPath)) {
-        const bakRaw: unknown = JSON.parse(await adapter.read(bakPath));
-        const migrated = migrate(bakRaw);
-        if (migrated.dashboards.length > 0 || migrated.dashboardStorage === "files") recovered = migrated;
-      }
-    } catch (err) {
-      console.warn("[PieDashboard] backup parse failed", err);
-    }
-
+  protected async recoverFromBackup(recovered: PluginData | null, physical: string): Promise<void> {
     if (recovered) {
       // Giữ file hỏng cho user (forensics); lỗi thì bỏ qua.
       try {
-        if (await adapter.exists(dataPath)) {
-          const corrupt = await adapter.read(dataPath);
-          await adapter.write(`${dir}/data.json.corrupt`, corrupt);
-        }
+        if (this.isDegradedPhysical(physical)) await this.plugin.app.vault.adapter.write(`${this.dataDir()}/data.json.corrupt`, physical);
       } catch (err) {
         console.warn("[PieDashboard] corrupt snapshot skip", err);
       }

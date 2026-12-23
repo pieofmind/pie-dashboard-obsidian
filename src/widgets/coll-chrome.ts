@@ -118,7 +118,7 @@ export function collChrome(el: HTMLElement, o: CollChromeOpts): CollChrome {
       filterBtn.onclick = onClick;
     },
     setCount(n) {
-      footText?.setText(`${o.sourceTag} · ${n} note`);
+      footText?.setText(`${o.sourceTag} · ${vt("{n} note", { n })}`);
     },
   };
 }

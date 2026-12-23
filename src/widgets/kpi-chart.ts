@@ -21,7 +21,7 @@ interface KpiModel {
   /** #65 — màu số theo quy tắc định dạng có điều kiện của Field (biến Vai trò); không khớp = màu nhấn. */
   ink?: string;
   /** Thanh tỷ lệ: số hiện / mốc khi bỏ bộ lọc riêng. */
-  meter?: { ratio: number; total: number; unit: string };
+  meter?: { ratio: number; total: string; unit: string };
 }
 
 /** "red"/"bad" = số xấu thật (Quá hạn); tên sắc cũ → ô Theme gần nhất. */
@@ -62,13 +62,16 @@ export const kpiChart: ChartDef<KpiModel> = {
     if (v === null || v === undefined) return { kind: "empty", reason: "allNull" };
     const c = ctx.config;
     const total = ctx.baseline?.[0]?.values[0];
-    const meter = typeof total === "number" && total > 0 ? { ratio: Math.min(1, v / total), total, unit: toText(c.unit || vt("mục")) } : undefined;
+    const text = (n: number) => (ctx.formatExplicit ? ctx.format(n) : String(n));
+    // "mục" chỉ đúng khi Đếm; tổng tiền/điểm không phải số mục.
+    const unit = toText(c.unit || (ctx.spec.measures[0]?.agg === "count" ? vt("mục") : ""));
+    const meter = typeof total === "number" && total > 0 ? { ratio: Math.min(1, v / total), total: text(total), unit } : undefined;
     // #59 — Xu hướng gõ tay chỉ cho KPI chưa Bind (mẫu, không có `items`); đã Bind thì % tự tính khi So sánh bật.
     const cmp = ctx.compare;
     const label = toText(c.label || vt("Nhãn")) + (cmp?.currentText ? ` · ${cmp.currentText}` : "");
     const delta = cmp ? deltaOf(v, cmp.rows?.[0]?.values[0], cmp) : undefined;
     const trend = !ctx.rollup && !ctx.items && c.trend ? toText(c.trend) : undefined;
-    return { kind: "ok", model: { label, value: ctx.formatExplicit ? ctx.format(v) : String(v), trend, delta, accent: kpiAccent(c), ink: ctx.color?.rule?.(v, 0), meter } };
+    return { kind: "ok", model: { label, value: text(v), trend, delta, accent: kpiAccent(c), ink: ctx.color?.rule?.(v, 0), meter } };
   },
   paint(el, m) {
     el.setAttribute("data-accent", m.accent);
@@ -77,7 +80,7 @@ export const kpiChart: ChartDef<KpiModel> = {
     if (m.delta) paintDelta(el.createDiv({ cls: "pdw-kpi-trend" }), m.delta);
     if (!m.meter) return;
     el.createDiv({ cls: "pdw-kpi-meter" }).createEl("i").style.width = `${m.meter.ratio * 100}%`;
-    if (!m.trend && !m.delta) el.querySelector(".pdw-kpi-row")?.createSpan({ cls: "pdw-kpi-trend", text: vt("trên {total} {unit}", { total: m.meter.total, unit: m.meter.unit }) });
+    if (!m.trend && !m.delta) el.querySelector(".pdw-kpi-row")?.createSpan({ cls: "pdw-kpi-trend", text: vt("trên {total} {unit}", { total: m.meter.total, unit: m.meter.unit }).trim() });
   },
 };
 
