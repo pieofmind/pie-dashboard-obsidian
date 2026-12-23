@@ -16,6 +16,13 @@ export class AdapterUnavailableError extends Error {
   }
 }
 
+/** Nguồn không đọc được trên máy này: nói rõ cần bật plugin nào, thay vì chỉ "chưa khả dụng". */
+export function sourceUnavailable(kind: string): AdapterUnavailableError {
+  return new AdapterUnavailableError(
+    kind === "dataview" ? vt("Cần cài và bật plugin Dataview để đọc nguồn này.") : vt("Nguồn \"{kind}\" chưa khả dụng", { kind })
+  );
+}
+
 /**
  * S16.3 (AD-12 R8, AC6) — cfg.collectionId khai báo nhưng Entity không tìm thấy trong store (đã
  * xoá, data.json hỏng...). Ném ra để widget hiện .pd-widget-error thật; CẤM bắt lỗi này rồi âm
@@ -49,7 +56,7 @@ export class UnresolvedPlaceholderError extends Error {
  */
 export class RemoteFetchError extends Error {
   constructor(readonly host: string, readonly cause: unknown, readonly retry: () => void) {
-    super(vt("{host} không phản hồi. Chưa có số đã lưu cho Entity này.", { host }));
+    super(vt("Không lấy được dữ liệu từ {host}. Chưa có số đã lưu cho Entity này.", { host }));
     this.name = "RemoteFetchError";
     Object.setPrototypeOf(this, RemoteFetchError.prototype);
   }

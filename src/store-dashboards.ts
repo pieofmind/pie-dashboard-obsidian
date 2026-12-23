@@ -200,6 +200,11 @@ export class StoreDashboards extends StoreTemplates {
     if (h && dash) this.editHistory.set(dashboardId, recordStep(h, dash.widgets));
   }
 
+  /** Dấu của bước sửa gần nhất: lịch sử bất biến nên có bước mới (hoặc hết phiên Edit) là dấu khác. */
+  editHistoryMark(dashboardId: string): object | undefined {
+    return this.editHistory.get(dashboardId);
+  }
+
   /** #67 — Undo một bước sửa; false = không còn bước (hoặc không ở Edit). Chỉ đổi widget, không đụng Entity/Quan hệ. */
   async undoWidgets(dashboardId: string): Promise<boolean> {
     return this.moveHistory(dashboardId, undoStep);

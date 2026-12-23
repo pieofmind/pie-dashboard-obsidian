@@ -7,5 +7,6 @@
   "components/06-control-life-theme.css",
   "components/07-background-search-home.css",
   "components/08-calendar-dialogs.css",
-  "components/09-data-model.css"
+  "components/09-data-model.css",
+  "components/10-tour.css"
 ]

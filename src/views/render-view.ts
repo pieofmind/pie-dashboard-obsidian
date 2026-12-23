@@ -7,6 +7,7 @@ import { renderCalendar } from "./calendar-view";
 import { renderBoard } from "./board-view";
 import { renderTimeline } from "./timeline-view";
 import { vt } from "../i18n";
+import { addEditButton } from "../widgets/widget-error";
 
 /** Dispatch view type → renderer. */
 export function renderView(
@@ -17,7 +18,8 @@ export function renderView(
 ): void {
   el.empty();
   if (!items.length) {
-    el.createDiv({ cls: "pdw-empty", text: vt("Không có mục nào khớp nguồn") });
+    const box = el.createDiv({ cls: "pdw-empty", text: vt("Không có mục nào khớp nguồn — kiểm tra thư mục, tag hoặc bộ lọc") });
+    addEditButton(box);
     return;
   }
   switch (view.view) {

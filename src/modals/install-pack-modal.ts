@@ -110,7 +110,14 @@ export class InstallPackModal extends PdModal {
       });
     }
     let button!: HTMLButtonElement;
-    new Setting(el)
+    const actions = new Setting(el);
+    if (this.firstRun) {
+      actions.addButton((b) => b.setButtonText(vt("Quay lại")).onClick(() => {
+        this.contentEl.empty();
+        this.onOpen();
+      }));
+    }
+    actions
       .addButton((b) => {
         button = b.buttonEl;
         b.setButtonText(vt("Cài")).setCta().onClick(() => this.submit());

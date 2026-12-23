@@ -516,6 +516,9 @@ button.pd-ap-custom:hover { background: var(--pop-blk2, var(--pd-card-2)); }
 .pd-main.pd-phone-preview { max-width: 390px; margin: 0 auto; outline: 1px dashed var(--pd-card-border); }
 
 /* Trình hướng dẫn lần đầu (bộ cài Gói). */
+.pd-dash-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 64px 16px; text-align: center; }
+.pd-dash-empty-title { font-size: 16px; font-weight: 600; }
+.pd-dash-empty-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 .pd-wiz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
 .pd-wiz-card { border: 1px solid var(--pd-card-border, var(--background-modifier-border)); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
 .pd-wiz-card:hover { border-color: var(--interactive-accent); }

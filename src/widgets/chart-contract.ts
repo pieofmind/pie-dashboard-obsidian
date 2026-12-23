@@ -15,7 +15,7 @@ import { sideFilters } from "../data/join-filters";
 import { dateFieldOf, lastDateGap } from "../data/aggregate";
 import { effectiveDateFilters, readDateScope } from "../data/date-scope";
 import type { DataCapability } from "../data/data-panel";
-import { renderWidgetError } from "./widget-error";
+import { addEditButton, renderWidgetError } from "./widget-error";
 import { formatWith, resolveNumberFormat } from "../data/number-format";
 import type { FieldSpec } from "../types";
 import { categoryColor, roleVar, scaleColor, seriesColor } from "./chart-models";
@@ -53,9 +53,9 @@ export type EmptyReason = "noRows" | "incompleteSpec" | "allNull" | "noDateField
 
 /** Câu hiện trong khối rỗng chuẩn. */
 export const EMPTY_TEXT: Record<EmptyReason, string> = {
-  noRows: vt("Chưa có dòng nào"),
+  noRows: vt("Chưa có dòng nào — kiểm tra thư mục, tag hoặc bộ lọc của nguồn"),
   incompleteSpec: vt("Chưa đủ Chỉ số — chọn Field cho Chỉ số trong phần Sửa"),
-  allNull: vt("Mọi giá trị đều trống"),
+  allNull: vt("Mọi giá trị đều trống — chọn Field khác cho Chỉ số trong phần Sửa"),
   noDateField: vt("Phép Gần nhất cần Field ngày — chọn Field ngày cho View hoặc thêm Field kiểu ngày vào Entity"),
 };
 
@@ -218,10 +218,10 @@ function colorsOf(spec: DataSpec, propStatus: Record<string, StatusScale> | unde
   };
 }
 
-function paintResult<M>(el: HTMLElement, def: ChartDef<M>, result: ModelResult<M>, io: ChartPaintIO): boolean {
+function paintResult<M>(el: HTMLElement, def: ChartDef<M>, result: ModelResult<M>, io: ChartPaintIO, openConfig?: () => void): boolean {
   el.empty();
   if (result.kind === "empty") {
-    el.createDiv({ cls: "pd-chart-empty", text: EMPTY_TEXT[result.reason], attr: { "data-reason": result.reason } });
+    addEditButton(el.createDiv({ cls: "pd-chart-empty", text: EMPTY_TEXT[result.reason], attr: { "data-reason": result.reason } }), openConfig);
     return false;
   }
   def.paint(el, result.model, io);
@@ -412,7 +412,7 @@ export function chartWidget<M>(def: ChartDef<M>): WidgetDef & { switchGroup: Swi
           const bounds = sliderOn(config) ? sliderBounds(allRows) : undefined;
           const rows = filterByRange(allRows, bounds ? ctx.tempMetrics?.range : undefined);
           const overall = def.overall && !joined ? plainAgg(items, { measures: spec.measures }) : undefined;
-          if (paintResult(el, def, run(rows, rawCount(items), colorsOf(spec, resolved.view.propStatus, ctx.labelSlot, resolved.view.propRules), baseline, overall, items, compare, modelSpec, measureProp ? resolved.view.propStatus?.[measureProp]?.ok : undefined), io)) {
+          if (paintResult(el, def, run(rows, rawCount(items), colorsOf(spec, resolved.view.propStatus, ctx.labelSlot, resolved.view.propRules), baseline, overall, items, compare, modelSpec, measureProp ? resolved.view.propStatus?.[measureProp]?.ok : undefined), io, ctx.openConfig)) {
             attachToolbar(el, ctx, def, config, rows, spec, fields, drill, savedSpec);
             if (bounds && !ctx.editMode) renderMetricSlider(el, bounds, ctx.tempMetrics?.range, (n) => format(n), (range) => ctx.setTempMetrics?.(mergeTemp(ctx.tempMetrics, { range })));
           }

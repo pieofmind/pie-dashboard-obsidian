@@ -20,7 +20,8 @@ const DEBOUNCE_MS = 2500;
 export class DashboardChecker {
   private timer: number | null = null;
   private running = false;
-  private lastText = "";
+  /** Báo cáo đã ghi gần nhất, dựng với giờ trống: so được ở mọi ngôn ngữ mà không dò chữ "Lúc"/"At". */
+  private lastBody = "";
   /** Kết quả lần kiểm trước, theo id dashboard — để lần sau chỉ kiểm lại cái vừa đổi. */
   private last = new Map<string, DashboardResult>();
   private pending: Set<string> | null = new Set();
@@ -65,7 +66,7 @@ export class DashboardChecker {
         this.last.set(d.id, r);
         results.push(r);
       }
-      await this.write(renderCheckReport(results, stamp()));
+      await this.write(renderCheckReport(results, stamp()), renderCheckReport(results, ""));
     } finally {
       this.running = false;
     }
@@ -127,8 +128,8 @@ export class DashboardChecker {
     return this.store.getCollection(c.collectionId as string)?.source ?? null;
   }
 
-  private async write(text: string): Promise<void> {
-    if (text.replace(/^Lúc .*$/m, "") === this.lastText.replace(/^Lúc .*$/m, "")) return; // chỉ khác giờ → khỏi ghi
+  private async write(text: string, body: string): Promise<void> {
+    if (body === this.lastBody) return; // chỉ khác giờ → khỏi ghi
     const folder = (this.store.getSettings().dashboardFolder || "").replace(/^\/+|\/+$/g, "");
     const path = normalizePath(`${folder ? folder + "/" : ""}${CHECK_NOTE_NAME}`);
     try {
@@ -137,7 +138,7 @@ export class DashboardChecker {
       if (hit instanceof TFile) await this.app.vault.modify(hit, text);
       else if (!hit) await this.app.vault.create(path, text);
       else return;
-      this.lastText = text;
+      this.lastBody = body;
     } catch (err) {
       console.error(vt("[PieDashboard] không ghi được note kiểm dashboard"), err);
       new Notice(vt("Pie Dashboard: không ghi được note kiểm dashboard — xem Console."));

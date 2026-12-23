@@ -2,7 +2,7 @@ import { Menu, Notice, setIcon } from "obsidian";
 import { openSetupWizard } from "./setup-wizard-run";
 import { RenameDashboardModal } from "./modals/rename-dashboard-modal";
 import { TemplatePickerModal } from "./modals/template-picker-modal";
-import { confirmModal } from "./modals/confirm-modal";
+import { confirmDeleteDashboard } from "./modals/confirm-modal";
 import { normalizeDashboardName } from "./dashboard-name";
 import { DashboardDef } from "./types";
 import type { DashboardView } from "./view";
@@ -171,7 +171,7 @@ export async function deleteDashboardFromSwitcher(dv: DashboardView, d: Dashboar
     new Notice(vt("Phải giữ lại ít nhất 1 dashboard"));
     return;
   }
-  const ok = await confirmModal(dv.app, vt("Xoá dashboard \"{name}\"?", { name: d.name }));
+  const ok = await confirmDeleteDashboard(dv.app, d.name);
   if (!ok) return;
   const wasActive = dv.store.getActiveId() === d.id;
   const removed = await dv.store.removeDashboard(d.id);
@@ -246,7 +246,7 @@ export async function deleteActiveDashboard(dv: DashboardView): Promise<void> {
     new Notice(vt("Phải giữ lại ít nhất 1 dashboard"));
     return;
   }
-  const ok = await confirmModal(dv.app, vt("Xoá dashboard \"{name}\"?", { name: active.name }));
+  const ok = await confirmDeleteDashboard(dv.app, active.name);
   if (!ok) return;
   const removed = await dv.store.removeDashboard(active.id);
   if (!removed) {

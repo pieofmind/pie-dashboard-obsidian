@@ -3,6 +3,7 @@ import { App, Notice, Setting } from "obsidian";
 import { PdModal } from "../pd-modal";
 import { DashboardDef } from "../types";
 import { vt } from "../i18n";
+import { confirmDeleteDashboard } from "./confirm-modal";
 
 export class DashboardManagerModal extends PdModal {
   constructor(
@@ -50,6 +51,7 @@ export class DashboardManagerModal extends PdModal {
         )
         .addExtraButton((b) =>
           b.setIcon("trash-2").setTooltip(vt("Xoá dashboard")).onClick(async () => {
+            if (!(await confirmDeleteDashboard(this.app, dashboard.name))) return;
             const ok = await this.onDelete(dashboard.id);
             if (!ok) new Notice(vt("Không thể xoá dashboard này"));
             else {

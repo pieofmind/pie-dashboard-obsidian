@@ -40,3 +40,9 @@ export class ConfirmModal extends PdModal {
 export function confirmModal(app: App, message: string, opts: ConfirmOpts = {}): Promise<boolean> {
   return new Promise((resolve) => new ConfirmModal(app, message, opts, resolve).open());
 }
+
+/** Hỏi trước khi xoá dashboard, nói luôn cách lấy lại. */
+export function confirmDeleteDashboard(app: App, name: string): Promise<boolean> {
+  const how = vt("File của dashboard bị xoá theo cài đặt \"Deleted files\" của Obsidian (mặc định: thùng rác của máy). Muốn lấy lại, đưa file đó về thư mục dashboard. Dữ liệu trong vault không bị xoá.");
+  return confirmModal(app, `${vt("Xoá dashboard \"{name}\"?", { name })}\n${how}`, { okText: vt("Xoá"), warning: true });
+}

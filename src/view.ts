@@ -66,6 +66,10 @@ export class DashboardView extends ItemView {
   unhugged = new Set<string>();
   renderCmp: Component | null = null;
   saveTimer: number | null = null;
+  /** Thông báo "Đã xoá widget · Hoàn tác" đang hiện. */
+  undoNotice: Notice | null = null;
+  /** Khối mời thêm widget / cài Gói khi dashboard chưa có widget. */
+  emptyEl: HTMLElement | null = null;
   /** Popover Dashboard switcher đang mở (S1.2) — null nếu đóng. */
   switcherEl: HTMLElement | null = null;
   /** Panel Widget palette đang mở (S1.3) — null nếu đóng. */
@@ -172,7 +176,8 @@ export class DashboardView extends ItemView {
     readonly registry: WidgetRegistry,
     readonly data: CollectionService,
     /** Dashboard vừa vẽ xong → hẹn kiểm lại chính nó (note Kiểm dashboard khỏi bị cũ). */
-    private onRendered?: () => void
+    private onRendered?: () => void,
+    private onInstallPack?: () => void
   ) {
     super(leaf);
   }
@@ -371,6 +376,7 @@ export class DashboardView extends ItemView {
   /** Dựng lại toàn bộ view (toolbar + grid) từ store. */
   renderAll(): void {
     this.destroyGrid();
+    this.hideUndoNotice();
     // root.empty() bên dưới xoá luôn popover/palette đang mount rời (nếu có) → reset ref.
     this.switcherEl = null;
     this.paletteEl = null;
@@ -451,6 +457,7 @@ export class DashboardView extends ItemView {
     const ws = active?.widgets ?? [];
     const shown = this.layoutMode === "narrow" ? stackForNarrow(ws) : this.layoutMode === "medium" ? widenForMedium(ws) : ws;
     shown.forEach((w) => addWidgetEl(this, w));
+    this.syncEmpty();
 
     // FAB nổi góc dưới-phải của body (mọi mode) — không cuộn.
     this.renderFab(body);
@@ -470,6 +477,33 @@ export class DashboardView extends ItemView {
     this.animateRailIn = false;
     renderAppliedPanel(this);
     this.onRendered?.();
+  }
+
+  hideUndoNotice(): void {
+    this.undoNotice?.hide();
+    this.undoNotice = null;
+  }
+
+  /** Dashboard chưa có widget → mời thêm widget / cài Gói; có rồi, hoặc chỉ được xem, thì không hiện. */
+  syncEmpty(): void {
+    this.emptyEl?.remove();
+    this.emptyEl = null;
+    const active = this.store.getActive();
+    if (!this.gridEl || !active || active.widgets.length || active.role === "viewer") return;
+    const box = createDiv({ cls: "pd-dash-empty" });
+    box.createDiv({ cls: "pd-dash-empty-title", text: vt("Dashboard này chưa có widget") });
+    box.createDiv({ cls: "pd-hint", text: vt("Thêm từng widget, hoặc cài một Gói để có sẵn dashboard cùng thư mục dữ liệu.") });
+    const row = box.createDiv({ cls: "pd-dash-empty-row" });
+    row.createEl("button", { cls: "mod-cta", text: vt("Thêm widget") }).onclick = (e) => this.startAddWidget(e);
+    if (this.onInstallPack) row.createEl("button", { text: vt("Cài Gói") }).onclick = () => this.onInstallPack?.();
+    this.gridEl.before(box);
+    this.emptyEl = box;
+  }
+
+  /** Thêm widget là sửa board → vào Sửa trước (khoá/read-only tự chặn ở đó). */
+  private startAddWidget(e: MouseEvent): void {
+    if (!this.editMode) this.enterEditMode(e);
+    if (this.editMode) openAddMenu(this);
   }
 
   /** Bật Edit mode. Nếu dashboard bị khoá (latch, không phải viewer) → menu mở khoá tại FAB. */
@@ -542,15 +576,11 @@ export class DashboardView extends ItemView {
     );
     top.createDiv({ cls: "pd-ri-sep" });
     // 2 · Thêm widget (CTA nổi bật)
-    this.railItem(top, "plus", vt("Thêm widget"), "pd-ri-primary", (e) => {
-      // Rail luôn hiện; thêm widget là sửa board → vào Sửa trước (khoá/read-only tự chặn ở đó).
-      if (!this.editMode) this.enterEditMode(e);
-      if (this.editMode) openAddMenu(this);
-    });
+    this.railItem(top, "plus", vt("Thêm widget"), "pd-ri-primary", (e) => this.startAddWidget(e));
     // 3 · Dữ liệu (Entity / View / Data)
-    this.railItem(top, "database", vt("Dữ liệu"), "", (e) => openDataMenu(this, e));
+    this.railItem(top, "database", vt("Dữ liệu"), "pd-ri-data", (e) => openDataMenu(this, e));
     // 4 · Giao diện (Style / Template)
-    this.railItem(top, "palette", vt("Giao diện"), "", (e) => openAppearanceMenu(this, e));
+    this.railItem(top, "palette", vt("Giao diện"), "pd-ri-look", (e) => openAppearanceMenu(this, e));
 
     const bottom = rail.createDiv({ cls: "pd-ri-grp" });
     // 5 · Khoá / mở khoá layout

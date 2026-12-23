@@ -36,6 +36,7 @@ export async function addWidget(dv: DashboardView, type: string): Promise<void> 
 
 export function addWidgetEl(dv: DashboardView, inst: WidgetInstance): void {
   if (!dv.grid || !dv.gridEl) return;
+  dv.emptyEl?.remove();
   const item = dv.gridEl.createDiv({ cls: "grid-stack-item" });
   item.setAttribute("gs-id", inst.id);
   item.setAttribute("gs-x", String(inst.x));
@@ -165,6 +166,29 @@ export async function deleteWidget(dv: DashboardView, widgetId: string, el: HTML
   dv.hugObservers.delete(widgetId);
   dv.grid.removeWidget(el, true);
   await dv.store.removeWidget(active.id, widgetId);
+  dv.syncEmpty();
+  showDeleteUndo(dv, active.id);
+}
+
+/** Báo đã xoá kèm nút Hoàn tác (máy không bàn phím không có Cmd/Ctrl+Z). Dùng chung ngăn xếp Undo của phiên Edit. */
+function showDeleteUndo(dv: DashboardView, dashboardId: string): void {
+  dv.hideUndoNotice();
+  const mark = dv.store.editHistoryMark(dashboardId);
+  if (!mark) return;
+  const frag = createFragment((f) => {
+    f.createSpan({ text: vt("Đã xoá widget ") });
+    f.createEl("button", { text: vt("Hoàn tác") }).onclick = () => {
+      dv.hideUndoNotice();
+      void undoDelete(dv, dashboardId, mark);
+    };
+  });
+  dv.undoNotice = new Notice(frag, 10000);
+}
+
+/** Chỉ lùi khi lần xoá vẫn là bước sửa gần nhất; đã sửa gì khác thì báo, không lùi nhầm bước đó. */
+export async function undoDelete(dv: DashboardView, dashboardId: string, mark: object): Promise<void> {
+  if (dv.store.getActive()?.id === dashboardId && dv.store.editHistoryMark(dashboardId) === mark) return runHistory(dv, "undo");
+  new Notice(vt("Đã có thay đổi khác sau khi xoá — bấm Cmd/Ctrl+Z để lùi từng bước."));
 }
 
 /** #67 — ghi ngay bố cục đang chờ debounce (phần đồng bộ của saveLayout đã cập nhật store). */
@@ -180,6 +204,7 @@ export function checkpointLayout(dv: DashboardView): void {
   const active = dv.store.getActive();
   if (!active) return;
   void flushLayoutSave(dv);
+  dv.hideUndoNotice();
   dv.store.checkpointWidgets(active.id);
 }
 

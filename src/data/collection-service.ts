@@ -14,7 +14,7 @@ import { applyQuery } from "./query";
 import { CollectionItem, CollectionQuery, CollectionViewConfig, DataSourceDef, DataSourceKind, RawRecord } from "./source-types";
 import type { PartialEntitySchema } from "./entity-schema";
 import { Connection } from "../types";
-import { AdapterUnavailableError, EntityTooLargeError, RemoteFetchError, RollupBuildingError, RollupUnsupportedError, UnresolvedPlaceholderError, type RollupProgress } from "./errors";
+import { AdapterUnavailableError, sourceUnavailable, EntityTooLargeError, RemoteFetchError, RollupBuildingError, RollupUnsupportedError, UnresolvedPlaceholderError, type RollupProgress } from "./errors";
 import { dataTier, type DataTier } from "./large-data";
 import { cacheKeyHash, type CachedScan, type RemoteDiskCache } from "./remote-cache";
 import { sourcePlaceholders } from "./source-placeholder";
@@ -550,7 +550,7 @@ export class CollectionService {
   /** Kéo từng trang, gộp ngay rồi bỏ dòng thô; xong thì giữ bộ nhớ + ghi đĩa. */
   private async runRollup(source: DataSourceDef, plan: RollupPlan, key: string, build: RollupBuild, base?: RawRecord[], seed?: RawRecord[]): Promise<void> {
     const adapter = this.adapters.resolve(this.app, source.kind);
-    if (!adapter) throw new AdapterUnavailableError(vt("Nguồn \"{kind}\" chưa khả dụng", { kind: source.kind }));
+    if (!adapter) throw sourceUnavailable(source.kind);
     const statusKey = stableStringify(source);
     const connId = (source as { connectionId?: string }).connectionId;
     const started = Date.now();
@@ -650,7 +650,7 @@ export class CollectionService {
     if (cached) return cached.p;
     const adapter = this.adapters.resolve(this.app, source.kind);
     // S15.5 (AD-3) — typed: khác lỗi mạng/parse thường (nguồn KHÔNG có adapter nào đọc được).
-    if (!adapter) throw new AdapterUnavailableError(vt("Nguồn \"{kind}\" chưa khả dụng", { kind: source.kind }));
+    if (!adapter) throw sourceUnavailable(source.kind);
     const connId = (source as { connectionId?: string }).connectionId;
     const started = Date.now();
     const p = adapter.query(this.app, source).then(
@@ -716,7 +716,7 @@ export class CollectionService {
     const running = this.inflight.get(key);
     if (running) return running;
     const adapter = this.adapters.resolve(this.app, source.kind);
-    if (!adapter) return Promise.reject(new AdapterUnavailableError(vt("Nguồn \"{kind}\" chưa khả dụng", { kind: source.kind })));
+    if (!adapter) return Promise.reject(sourceUnavailable(source.kind));
     const connId = (source as { connectionId?: string }).connectionId;
     const started = Date.now();
     this.setStatus(statusKey, { refreshing: true, offline: false });

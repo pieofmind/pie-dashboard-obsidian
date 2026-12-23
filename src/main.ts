@@ -30,7 +30,8 @@ import { runManualDataMigration } from "./manual-data-sync";
 import { LINK_MISSING_DASHBOARD, STATE_LINK_ACTION, parseStateLink } from "./data/state-link";
 import { evaluateMeasures, type MeasureStatus } from "./data/measure-alerts";
 import { effectiveFields } from "./data/effective-schema";
-import { vt } from "./i18n";
+import { lang, vt } from "./i18n";
+import { Tour } from "./tour";
 
 /** Mở/đổi dashboard → kiểm lại CHÍNH nó (người dùng vừa thêm bản ghi thì note kiểm phải mới). */
 const DEBOUNCE_AFTER_RENDER = 2000;
@@ -65,6 +66,7 @@ export default class PieDashboardPlugin extends Plugin {
   private syncReady: Promise<void> = Promise.resolve();
   /** Tự kiểm dashboard rồi ghi kết quả ra note — mắt của agent (nó ghi file mà không thấy dashboard). */
   private checker!: DashboardChecker;
+  private tour?: Tour;
   /** Lịch sử đồng bộ của kết nối (file riêng, không vào settings/sao lưu). */
   history!: ConnectionHistoryStore;
 
@@ -145,7 +147,14 @@ export default class PieDashboardPlugin extends Plugin {
 
     this.registerView(
       VIEW_TYPE_DASHBOARD,
-      (leaf: WorkspaceLeaf) => new DashboardView(leaf, this.store, this.registry, this.data, () => { const id = this.store.getActiveId(); if (id) this.checker?.schedule(DEBOUNCE_AFTER_RENDER, [id]); })
+      (leaf: WorkspaceLeaf) => {
+        const view: DashboardView = new DashboardView(leaf, this.store, this.registry, this.data, () => {
+          const id = this.store.getActiveId();
+          if (id) this.checker?.schedule(DEBOUNCE_AFTER_RENDER, [id]);
+          if (this.store.getSettings().tourPending && !this.tour?.running) this.startTour(view);
+        }, () => this.openInstallPack());
+        return view;
+      }
     );
 
     this.addRibbonIcon("layout-dashboard", vt("Mở Pie Dashboard"), () => void this.activateView());
@@ -177,6 +186,7 @@ export default class PieDashboardPlugin extends Plugin {
         void this.revealDashboardView().then((view) => view.openSwitcherFromCommand());
       },
     });
+    this.addCommand({ id: "tour", name: vt("Xem hướng dẫn nhanh"), callback: () => void this.openTour() });
     this.addCommand({
       id: "install-pack",
       name: vt("Cài Gói dashboard…"),
@@ -252,6 +262,7 @@ export default class PieDashboardPlugin extends Plugin {
   }
 
   onunload(): void {
+    this.tour?.stop();
     // Obsidian tự detach view; chỉ cần ghi nốt lịch sử đồng bộ còn trong bộ nhớ.
     void this.history?.flush();
   }
@@ -309,7 +320,22 @@ export default class PieDashboardPlugin extends Plugin {
     const s = this.store.getSettings();
     if (s.firstRunDone) return;
     await this.store.updateSettings({ firstRunDone: true });
-    if (this.store.getAll().every((d) => d.widgets.length === 0)) this.openInstallPack(true);
+    if (this.store.getAll().some((d) => d.widgets.length > 0)) return;
+    // Tour chờ tới khi có dashboard trên màn; cờ chỉ tắt khi xem xong hoặc bỏ qua, nên đóng app giữa chừng không mất.
+    await this.store.updateSettings({ tourPending: true });
+    this.openInstallPack(true);
+    const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_DASHBOARD)[0]?.view;
+    if (view instanceof DashboardView) this.startTour(view);
+  }
+
+  private startTour(view: DashboardView): void {
+    this.tour?.stop();
+    this.tour = new Tour(view.contentEl, lang() === "vi" ? "user-guide.vi.md" : "user-guide.md", () => void this.store.updateSettings({ tourPending: false }));
+  }
+
+  /** Lệnh / nút "Xem hướng dẫn nhanh": mở dashboard rồi chạy tour. */
+  async openTour(): Promise<void> {
+    this.startTour(await this.revealDashboardView());
   }
 
   private async runPackInstall(plan: PackInstallPlan): Promise<void> {

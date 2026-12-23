@@ -83,6 +83,7 @@
    Khác .pdw-empty (rỗng thật, trung tính) — đây là lỗi thật nên dùng tông --pd-bad, có viền báo hiệu. */
 .pd-widget-error {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--pd-gap-inline);
   padding: var(--pd-pad-tight);
@@ -92,6 +93,10 @@
   color: var(--pd-bad);
   font-size: var(--pd-fs-sub);
 }
+
+.pd-error-reason { flex-basis: 100%; overflow-wrap: anywhere; font-size: 11.5px; color: var(--text-muted); }
+button.pd-fix-btn { height: auto; padding: 3px 10px; font-size: 12px; font-style: normal; }
+.pdw-empty > button.pd-fix-btn { margin-left: 8px; }
 
 /* ============ Widget: Placeholder ============ */
 .pdw-placeholder { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: var(--pd-s1); }

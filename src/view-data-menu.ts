@@ -363,6 +363,10 @@ export function openConfig(dv: DashboardView, inst: WidgetInstance): void {
   // store tạo widget object MỚI (immutable) nên closure thành cũ. Dùng thẳng closure inst thì
   // mở lại luôn thấy config CŨ — title vừa lưu "biến mất", lưu bao nhiêu lần cũng vô nghĩa
   // (Nguyên gặp 2026-07-23). Luôn lấy bản hiện tại theo id.
+  if (dv.store.getActive()?.role === "viewer") {
+    new Notice(vt("Dashboard này đang ở chế độ read-only"));
+    return;
+  }
   const fresh = dv.store.getActive()?.widgets.find((w) => w.id === inst.id) ?? inst;
   const def = dv.registry.get(fresh.type);
   if (!def) return;

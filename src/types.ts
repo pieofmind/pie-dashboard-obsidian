@@ -272,6 +272,8 @@ export interface PluginSettings {
   homeOnStartup?: boolean;
   /** Đã qua (hoặc bỏ qua) trình hướng dẫn lần đầu. */
   firstRunDone?: boolean;
+  /** Cài mới, chưa xem tour hướng dẫn nhanh. */
+  tourPending?: boolean;
   /** Chế độ riêng tư: plugin không gọi mạng (kết nối remote, thời tiết, nhúng web, ảnh URL ngoài). */
   offline?: boolean;
   /** Thay tab mới (trống) bằng dashboard nhà. Mặc định tắt. */

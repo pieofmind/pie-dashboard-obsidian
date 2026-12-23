@@ -8,6 +8,7 @@ import { AdapterUnavailableError, EntityTooLargeError, MissingCollectionError, R
 import { RelationJoinError } from "../data/relations";
 import { renderRollupNeed, renderRollupWait } from "./rollup-cards";
 import { renderTooLarge } from "./too-large-card";
+import { CHANGE_ENTITY_EVENT } from "../data/large-data";
 import { vt } from "../i18n";
 
 /** Nút "Cài dữ liệu mẫu" cho Source còn `{{folder:KEY}}` — main.ts đăng ký (cần app + store); null = không có nút. */
@@ -29,6 +30,29 @@ export function addPlaceholderFixButton(el: HTMLElement, placeholders: string[])
   });
 }
 
+/**
+ * Nút "Sửa widget" mở cài đặt của chính widget. Widget không cầm `openConfig` thì phát sự kiện cho view mở;
+ * ngoài lưới dashboard (xem trước trong hộp cài đặt) không ai nghe nên không vẽ nút.
+ */
+export function addEditButton(box: HTMLElement, openConfig?: () => void): void {
+  const run = openConfig ?? (box.closest?.(".grid-stack-item") ? () => void box.dispatchEvent(new CustomEvent(CHANGE_ENTITY_EVENT, { bubbles: true })) : undefined);
+  if (!run) return;
+  const btn = box.createEl("button", { cls: "pd-fix-btn", text: vt("Sửa widget") });
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    run();
+  });
+}
+
+const REASON_MAX = 200;
+
+/** Lý do gốc cho người dùng đọc: bỏ đường dẫn và tham số của URL (có thể mang token), cắt ngắn. */
+export function errorReason(err: unknown): string {
+  const text = (err instanceof Error ? err.message : typeof err === "string" ? err : "").trim();
+  const safe = text.replace(/(https?:\/\/)(?:[^\s/@]*@)?([^\s/?#"']+)[^\s"']*/gi, "$1$2");
+  return safe.length > REASON_MAX ? `${safe.slice(0, REASON_MAX)}…` : safe;
+}
+
 /** Log CÓ tiền tố chuẩn của plugin — không nuốt lỗi im lặng (AD-3). */
 export function logWidgetLoadError(context: string, err: unknown): void {
   console.error(vt("[PieDashboard] {context}: tải dữ liệu lỗi", { context }), err);
@@ -46,18 +70,22 @@ export function renderWidgetError(target: HTMLElement, err: unknown, context: st
   if (err instanceof EntityTooLargeError) return renderTooLarge(target, err, opts?.openConfig); // #81
   logWidgetLoadError(context, err);
   if (err instanceof RemoteFetchError) return renderLoadFail(target, err);
+  const known = err instanceof UnresolvedPlaceholderError || err instanceof MissingCollectionError || err instanceof RelationJoinError;
   const box = target.createDiv({
     cls: "pd-widget-error",
     text:
       // #63 màn 14 — Entity đã xoá: nói rõ thay vì "lỗi tải" chung. #61 — biểu thức sai / không nối
       // được (RelationJoinError) cũng nói rõ: thông điệp đã là tiếng Việt đọc được.
-      err instanceof UnresolvedPlaceholderError || err instanceof MissingCollectionError || err instanceof RelationJoinError
+      known
         ? err.message
         : err instanceof AdapterUnavailableError
           ? vt("Nguồn dữ liệu chưa khả dụng.")
           : vt("Lỗi tải dữ liệu — kiểm tra lại nguồn trong phần Sửa."),
   });
+  const reason = known ? "" : errorReason(err);
+  if (reason) box.createDiv({ cls: "pd-error-reason", text: reason });
   if (err instanceof UnresolvedPlaceholderError) addPlaceholderFixButton(box, err.placeholders);
+  addEditButton(box, opts?.openConfig);
 }
 
 /** Lucide "wifi-off" vẽ tay: file này không import "obsidian" (setIcon) để test chạy trần trong Node. */
@@ -81,6 +109,8 @@ function renderLoadFail(target: HTMLElement, err: RemoteFetchError): void {
   for (const d of WIFI_OFF_PATHS) svg.createSvg("path", { attr: { d } });
   box.createEl("b", { cls: "pd-load-fail-title", text: vt("Chưa tải được nguồn") });
   box.createSpan({ cls: "pd-load-fail-msg", text: err.message });
+  const reason = errorReason(err.cause);
+  if (reason) box.createSpan({ cls: "pd-load-fail-msg pd-error-reason", text: reason });
   const btn = box.createEl("button", { cls: "pd-load-fail-btn", text: vt("Thử lại") });
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
